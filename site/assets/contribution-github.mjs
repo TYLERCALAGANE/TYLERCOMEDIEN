@@ -109,8 +109,7 @@ export async function readAccess(token = "") {
   return file && { value: decodeDocument(file.content), sha: file.sha };
 }
 
-export async function saveAccess(token, payload) {
-  const previous = await readAccess(token);
+export async function saveAccess(token, payload, previous) {
   const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2) + "\n");
   await github(token, accessRoute, {
     method: "PUT",

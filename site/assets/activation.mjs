@@ -1,5 +1,5 @@
-import { chiffrerAcces, codeAleatoire } from "./contribution-acces.mjs";
-import { saveAccess } from "./contribution-github.mjs";
+import { chiffrerAcces, codeAleatoire, ouvrirAcces } from "./contribution-acces.mjs";
+import { readAccess, saveAccess } from "./contribution-github.mjs?v=2";
 
 const form = document.querySelector("#configurer");
 const status = document.querySelector("#activation-statut");
@@ -11,24 +11,31 @@ let pending;
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const token = form.elements.jeton.value.trim();
+  const existingCode = form.elements.codeActuel.value.trim();
   if (!/^github_pat_[A-Za-z0-9_]{20,}$/.test(token)) {
     status.textContent = "Utilise un jeton GitHub à permissions fines, qui commence par github_pat_.";
     return;
   }
-  if (pending?.token !== token) {
-    const code = codeAleatoire();
-    pending = { code, token };
+  if (pending?.token !== token || pending.existingCode !== existingCode) {
+    pending = { code: existingCode || codeAleatoire(), token, existingCode };
   }
   submit.disabled = true;
   status.textContent = "Chiffrement et activation de l’accès…";
   try {
-    await saveAccess(token, await chiffrerAcces(token, pending.code));
+    const previous = await readAccess(token);
+    if (existingCode) {
+      if (!previous) throw new Error("Aucun code actuel à conserver.");
+      await ouvrirAcces(previous.value, existingCode);
+    }
+    await saveAccess(token, await chiffrerAcces(token, pending.code), previous);
     codeElement.textContent = pending.code;
     pending = undefined;
     form.reset();
     form.hidden = true;
     result.hidden = false;
-    status.textContent = "L’espace Tyler est activé.";
+    status.textContent = existingCode
+      ? "Jeton renouvelé. Le code d’accès reste le même."
+      : "L’espace Tyler est activé.";
   } catch (problem) {
     status.textContent = problem.message || "L’activation a échoué. Réessaie.";
   } finally {

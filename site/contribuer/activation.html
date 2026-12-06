@@ -10,7 +10,7 @@
   <link rel="icon" href="../assets/monogramme.svg">
   <link rel="stylesheet" href="../assets/style.css?v=3">
   <link rel="stylesheet" href="../assets/contribution.css?v=1">
-  <script type="module" src="../assets/activation.mjs?v=1"></script>
+  <script type="module" src="../assets/activation.mjs?v=2"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -29,10 +29,12 @@
       <a class="button button-outline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Ouvrir GitHub <span aria-hidden="true">↗</span></a>
     </section>
     <form class="edition-panel" id="configurer">
-      <h2>2. Générer l’accès partagé</h2>
+      <h2>2. Activer ou renouveler l’accès</h2>
       <label>Jeton GitHub du dépôt <input name="jeton" type="password" maxlength="400" autocomplete="off" spellcheck="false" required></label>
+      <label>Code d’accès actuel (facultatif) <input name="codeActuel" type="password" maxlength="32" autocomplete="off" spellcheck="false"></label>
+      <p class="edition-note">Renseigne ton code actuel pour le conserver avec le nouveau jeton. Laisse ce champ vide pour créer un nouveau code.</p>
       <p class="edition-note">Le navigateur chiffre le jeton. GitHub reçoit seulement la configuration chiffrée, avec le jeton utilisé pour authentifier la demande.</p>
-      <button class="button" type="submit">Générer le code</button>
+      <button class="button" type="submit">Enregistrer le jeton</button>
     </form>
     <p class="edition-status" id="activation-statut" role="status" aria-live="polite"></p>
     <div class="edition-panel edition-code" id="code-resultat" hidden>

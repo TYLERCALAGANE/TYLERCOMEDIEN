@@ -25,4 +25,4 @@ L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer ou
 
 Le propriétaire GitHub active l’accès une fois sur `contribuer/activation.html` avec un jeton à permissions fines pour l’organisation `TYLERCALAGANE`, le seul dépôt `TYLERCOMEDIEN` et les droits `Contents: Read and write`. La page génère un code aléatoire et chiffre le jeton dans le navigateur. Seul le fichier chiffré `contenu/acces-edition.json` est enregistré dans le dépôt. Au déverrouillage, le navigateur conserve le jeton en mémoire jusqu’à la déconnexion ou la fermeture de la page, et l’utilise pour s’authentifier auprès de GitHub.
 
-Pour renouveler l’accès, utiliser un nouveau jeton sur la même page, transmettre le nouveau code à Tyler en privé, puis révoquer l’ancien jeton dans GitHub.
+Pour renouveler l’accès, utiliser un nouveau jeton sur la même page, saisir le code d’accès actuel pour le conserver, puis révoquer l’ancien jeton dans GitHub. Si le code a été perdu, laisser son champ vide pour en créer un nouveau.
