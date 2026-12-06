@@ -1,5 +1,6 @@
 (() => {
   const stage = document.querySelector(".hero-stage");
+  const scene = stage?.closest(".hero-visual");
   const canvas = stage?.querySelector("canvas");
   const control = document.querySelector(".hero-motion");
   const context = canvas?.getContext("2d");
@@ -93,8 +94,8 @@
 
   function paintFaces(faces, centerY, scale, sweep, reflected) {
     const metal = context.createLinearGradient(0, centerY - 64 * scale, 0, centerY + 69 * scale);
-    metal.addColorStop(0, "#f7e8d5");
-    metal.addColorStop(.31, "#a9c2d7");
+    metal.addColorStop(0, "#f3d9b8");
+    metal.addColorStop(.31, "#a5bed4");
     metal.addColorStop(.49, "#dce8f1");
     metal.addColorStop(.52, "#6a839c");
     metal.addColorStop(.83, "#b4c6d6");
@@ -141,7 +142,7 @@
     const pitch = -.15 + .055 * Math.sin(time / 2400);
     const scale = Math.min(width * .86 / wordWidth, height * .0049);
     const centerX = width * .51;
-    const centerY = height * .46;
+    const centerY = height * .49;
     const floor = centerY + scale * 70;
     const sweep = width * (-.22 + 1.44 * Math.min(1, (phase + 2100) / 5700));
     const faces = projectWord(yaw, pitch, scale, centerX, centerY);
@@ -189,10 +190,12 @@
 
   function syncMotion() {
     const enabled = !reducedMotion.matches && !paused;
+    const moving = enabled && seen && !document.hidden;
+    scene?.classList.toggle("is-moving", moving);
     control.hidden = reducedMotion.matches;
     control.setAttribute("aria-pressed", String(enabled));
 
-    if (enabled && seen && !document.hidden) {
+    if (moving) {
       if (!animation) animation = window.requestAnimationFrame(tick);
     } else {
       window.cancelAnimationFrame(animation);

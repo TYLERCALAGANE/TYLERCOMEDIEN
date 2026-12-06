@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob:; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#10161e">
+  <title>Espace Tyler | Tyler Calagane</title>
+  <link rel="icon" href="../assets/monogramme.svg">
+  <link rel="stylesheet" href="../assets/style.css?v=3">
+  <link rel="stylesheet" href="../assets/contribution.css?v=1">
+  <script type="module" src="../assets/contribuer.mjs?v=1"></script>
+</head>
+<body class="edition">
+  <header class="header">
+    <a class="signature" href="../" aria-label="Tyler Calagane, accueil">TC<span>.</span></a>
+    <a class="text-link" href="../">Voir le portfolio <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap edition-main">
+    <div class="edition-heading">
+      <h1>Espace Tyler</h1>
+      <button id="quitter" class="button button-outline" type="button" hidden>Se déconnecter</button>
+    </div>
+
+    <form id="connexion" class="edition-panel edition-login" hidden>
+      <label>Code d’accès <input name="code" type="password" maxlength="32" autocomplete="off" required></label>
+      <button class="button" type="submit">Ouvrir l’espace</button>
+    </form>
+    <div id="activation" class="edition-panel edition-login" hidden>
+      <p>L’accès au portfolio peut être activé par son propriétaire GitHub.</p>
+      <a class="button" href="activation.html">Activer depuis GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <p id="statut" class="edition-status" role="status" aria-live="polite">Vérification de l’accès…</p>
+
+    <div id="gestion" class="edition-grid" hidden>
+      <section class="edition-panel" aria-labelledby="titre-liste">
+        <h2 id="titre-liste">Rubrique</h2>
+        <label class="sr-only" for="rubrique">Choisir une rubrique</label>
+        <select id="rubrique"></select>
+        <button id="ajouter" class="button" type="button">Ajouter un média</button>
+        <ul id="liste-fiches" class="edition-list"></ul>
+      </section>
+
+      <form id="fiche" class="edition-panel edition-form" hidden>
+        <h2 id="titre-fiche" tabindex="-1">Ajouter un média</h2>
+        <label>Titre <input name="titre" maxlength="120" required></label>
+        <label>Description <textarea name="description" rows="3" maxlength="1400"></textarea></label>
+        <div class="edition-fields">
+          <label>Crédit <input name="credit" maxlength="120"></label>
+          <label>Date <input name="date" type="date"></label>
+        </div>
+        <div id="media-existant" class="edition-existing" hidden></div>
+        <label id="libelle-fichier">Fichier <input name="fichier" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm"></label>
+        <p class="edition-note">JPEG, PNG, WebP, PDF, MP4 ou WebM. 25 Mio maximum.</p>
+        <div id="apercu-media" class="edition-preview" hidden></div>
+        <label>Ou lien HTTPS <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://"></label>
+        <label class="edition-check">
+          <input name="accord" type="checkbox" required>
+          <span>Ce contenu et ces crédits peuvent être diffusés sur le portfolio public.</span>
+        </label>
+        <div class="edition-actions">
+          <button class="button" type="submit">Publier</button>
+          <button class="button button-outline" id="annuler" type="button">Annuler</button>
+          <button class="button button-outline button-danger" id="retirer" type="button" hidden>Retirer du site</button>
+        </div>
+        <div id="retrait" class="edition-confirm" hidden>
+          <p>Retirer cette fiche et son média de la rubrique publique ?</p>
+          <p class="edition-note">Le retrait s’applique à la vitrine. Les versions précédentes restent dans l’historique GitHub.</p>
+          <button class="button button-danger" id="confirmer-retrait" type="button">Confirmer le retrait</button>
+          <button class="button button-outline" id="annuler-retrait" type="button">Garder la fiche</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

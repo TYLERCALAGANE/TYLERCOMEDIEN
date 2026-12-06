@@ -1,0 +1,62 @@
+.edition {
+  min-height: 100vh;
+  background: linear-gradient(90deg, #0b1118f2, #0b1118e0),
+    #0b1118 url("plateau-tyler.jpg") center top / max(100%, 56rem) auto no-repeat;
+}
+[hidden] { display: none !important; }
+.edition-main { padding-block: clamp(2.4rem, 6vw, 5rem); max-width: 67rem; }
+.edition-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem 2rem; margin-bottom: 1.65rem; }
+.edition-heading h1 { margin: 0; font-size: clamp(2.85rem, 7vw, 5rem); line-height: .96; letter-spacing: -.045em; }
+.edition h2 { font-size: clamp(1.7rem, 4vw, 2.45rem); line-height: 1.05; }
+.edition-grid { display: grid; grid-template-columns: minmax(13rem, .68fr) minmax(0, 1.32fr); gap: 1rem; align-items: start; }
+.edition-panel { padding: clamp(1rem, 3vw, 2rem); background: #101923ed; border: 1px solid #9bb9cd32; display: grid; gap: 1rem; }
+.edition-login { max-width: 31rem; }
+.edition label, .edition select { display: block; min-width: 0; font-size: .88rem; font-weight: 600; }
+.edition label > :is(input,textarea) { margin-top: .35rem; }
+.edition :is(input:not([type="checkbox"]),textarea,select) {
+  width: 100%; min-width: 0; color: var(--ink); background: #0c151e;
+  border: 1px solid #8eafc160; padding: .66rem .75rem; border-radius: .2rem;
+  font: inherit; font-size: 1rem;
+}
+.edition :is(input,textarea,select,button):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.edition :is(button,input,select) { min-height: 2.7rem; }
+.edition button { border: 0; justify-self: start; cursor: pointer; }
+.edition button:disabled { opacity: .56; cursor: wait; }
+.edition input[type="file"] { font-size: .89rem; }
+.edition input[type="file"]::file-selector-button {
+  border: 1px solid #8eafc160; padding: .4rem .55rem; margin-right: .55rem;
+  color: var(--ink); background: #1b2b39; font: inherit; cursor: pointer;
+}
+.edition .button { max-width: 100%; }
+.edition .button-outline { border: 1px solid #829fb566; color: var(--ink); background: #12202d; }
+.edition .button-outline:hover { background: #1c3041; }
+.edition .button-danger { color: #ffc2b3; background: #3b2425; }
+.edition .button-danger:hover { background: #563032; }
+.edition .button-danger:active { background: #632f30; }
+.edition-actions, .edition-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.edition-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8.5rem, .65fr); gap: .85rem; }
+.edition .edition-check { display: flex; gap: .65rem; align-items: center; font-weight: 490; }
+.edition .edition-check input { flex: 0 0 1.15rem; min-height: auto; margin: 0; accent-color: var(--gold); }
+.edition-status { color: var(--gold); margin-block: 1rem; line-height: 1.5; }
+.edition-status:empty { display: none; }
+.edition-note { color: var(--muted); font-size: .83rem; line-height: 1.45; }
+.edition-preview :is(img,video) { display: block; max-width: 100%; max-height: 15rem; border-radius: .2rem; }
+.edition-list { list-style: none; margin: 0; padding: 0; }
+.edition-list li { border-top: 1px solid var(--line); padding-block: .45rem; }
+.edition-list li button { text-align: left; background: transparent; padding: .3rem 0; color: var(--ink); font: inherit; min-height: 2.1rem; }
+.edition-list li button:hover { color: var(--gold); }
+.edition-list li > span { color: var(--muted); font-size: .9rem; }
+.edition-existing, .edition-confirm {
+  background: #172635; padding: .7rem .85rem; border: 1px solid #9bb9cd32; font-size: .87rem; line-height: 1.4;
+}
+.edition-existing a { text-decoration: underline; text-underline-offset: .2em; }
+.activation-main { max-width: 43rem; }
+.activation-main .edition-panel + .edition-panel { margin-top: .9rem; }
+.activation-steps { margin: 0; padding-inline-start: 1.4rem; color: var(--muted); line-height: 1.55; }
+.activation-steps li + li { margin-top: .35rem; }
+.edition-code code { overflow-wrap: anywhere; color: var(--gold); font-size: clamp(.85rem, 3vw, 1.15rem); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 40rem) {
+  .edition-grid { grid-template-columns: 1fr; }
+  .edition-heading { margin-bottom: 1.25rem; }
+}

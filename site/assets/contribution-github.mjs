@@ -1,0 +1,124 @@
+const upstream = "https://api.github.com/repos/TYLERCALAGANE/TYLERCOMEDIEN";
+const branch = "main";
+const accessRoute = "/contents/contenu/acces-edition.json";
+const error = (status, message) => Object.assign(new Error(message), { status });
+const idPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+const pathFor = (rubrique, id) => `contenu/fiches/${rubrique}/${id}.json`;
+
+async function github(token, route, { method = "GET", data, optional = false } = {}) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (data !== undefined) headers["Content-Type"] = "application/json";
+  const response = await fetch(upstream + route, {
+    method,
+    headers,
+    cache: "no-store",
+    redirect: "error",
+    body: data === undefined ? undefined : JSON.stringify(data),
+  });
+  if (response.status === 404 && optional) return null;
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw error(response.status, "Accès GitHub refusé. Vérifie que le jeton est actif et autorise l’écriture dans TYLERCOMEDIEN.");
+    }
+    if (method === "PATCH" && (response.status === 409 || response.status === 422)) {
+      throw error(409, "La rubrique a changé entre-temps. Actualise-la avant de réessayer.");
+    }
+    throw error(502, "La publication GitHub est momentanément indisponible.");
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+function decodeDocument(encoded) {
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded), letter => letter.charCodeAt(0))));
+}
+
+async function readEntry(token, rubrique, id, revision = branch) {
+  if (!/^[a-z]+(?:-[a-z]+)*$/.test(rubrique) || !idPattern.test(id)) throw error(400, "Identifiant de fiche invalide.");
+  const file = await github(token, `/contents/${pathFor(rubrique, id)}?ref=${revision}`, { optional: true });
+  if (!file) return null;
+  return { version: file.sha, fiche: decodeDocument(file.content) };
+}
+
+async function gitBlobId(content) {
+  const encoder = new TextEncoder();
+  const size = encoder.encode(content).byteLength;
+  const digest = await crypto.subtle.digest("SHA-1", encoder.encode(`blob ${size}\0${content}`));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function getEntry(token, rubrique, id) {
+  const saved = await readEntry(token, rubrique, id);
+  if (!saved) throw error(404, "Cette fiche a été retirée.");
+  return saved;
+}
+
+export function encodeBase64(bytes) {
+  if (typeof bytes.toBase64 === "function") return bytes.toBase64();
+  let encoded = "";
+  const size = 0x6000;
+  for (let offset = 0; offset < bytes.length; offset += size) {
+    encoded += btoa(String.fromCharCode(...bytes.subarray(offset, offset + size)));
+  }
+  return encoded;
+}
+
+function managedFiles(fiche, id) {
+  const owned = new RegExp(`^contributions/${id}(?:-[0-9a-f-]{36})?\\.(?:jpg|jpeg|png|webp|pdf|mp4|webm)$`);
+  return (fiche?.medias || [])
+    .filter(media => media.type !== "lien" && owned.test(media.source))
+    .map(media => `contenu/medias/${media.source}`);
+}
+
+export async function publishEntry(token, { rubrique, id, version, fiche, upload }) {
+  if (!/^[a-z]+(?:-[a-z]+)*$/.test(rubrique) || !idPattern.test(id)) throw error(400, "Identifiant de fiche invalide.");
+  const ref = await github(token, `/git/ref/heads/${branch}`);
+  const head = await github(token, `/git/commits/${ref.object.sha}`);
+  const current = await readEntry(token, rubrique, id, head.sha);
+  if ((current?.version || "") !== (version || "")) {
+    throw error(409, "La fiche a changé. Actualise-la avant de réessayer.");
+  }
+  if (!current && !fiche) throw error(404, "Cette fiche a déjà été retirée.");
+
+  const path = pathFor(rubrique, id);
+  const item = { path, mode: "100644", type: "blob" };
+  const content = fiche ? JSON.stringify(fiche, null, 2) + "\n" : null;
+  const entries = [{
+    ...item, ...(fiche ? { content } : { sha: null }),
+  }];
+  if (upload) {
+    const blob = await github(token, "/git/blobs", { method: "POST",
+      data: { content: encodeBase64(upload.bytes), encoding: "base64" } });
+    entries.push({ ...item, path: `contenu/medias/${upload.source}`, sha: blob.sha });
+  }
+  const keep = managedFiles(fiche, id);
+  for (const old of new Set(managedFiles(current?.fiche, id))) {
+    if (!keep.includes(old)) entries.push({ ...item, path: old, sha: null });
+  }
+  const tree = await github(token, "/git/trees", { method: "POST", data: { base_tree: head.tree.sha, tree: entries } });
+  const action = fiche ? (current ? "Modifier" : "Ajouter") : "Retirer";
+  const commit = await github(token, "/git/commits", { method: "POST", data: {
+    message: `${action} une fiche du portfolio (${rubrique})`, tree: tree.sha, parents: [head.sha],
+  } });
+  await github(token, `/git/refs/heads/${branch}`, { method: "PATCH", data: { sha: commit.sha, force: false } });
+  return { id, revision: commit.sha, version: fiche ? await gitBlobId(content) : null };
+}
+
+export async function readAccess(token = "") {
+  const file = await github(token, accessRoute + "?ref=" + branch, { optional: true });
+  return file && { value: decodeDocument(file.content), sha: file.sha };
+}
+
+export async function saveAccess(token, payload) {
+  const previous = await readAccess(token);
+  const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2) + "\n");
+  await github(token, accessRoute, {
+    method: "PUT",
+    data: {
+      branch,
+      message: previous ? "Renouveler l’accès de contribution" : "Activer la contribution au portfolio",
+      content: encodeBase64(bytes),
+      ...(previous ? { sha: previous.sha } : {}),
+    },
+  });
+}

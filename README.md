@@ -19,4 +19,10 @@ Ouvrir http://localhost:8000. La sortie `dist/` est régénérée à chaque cons
 
 L’action Pages reconstruit et déploie la vitrine après un changement sur `main`. Les métadonnées de la version de travail excluent la page de l’indexation par les moteurs de recherche.
 
-L’interface de contribution et son service d’authentification seront raccordés ensuite. Pour une publication depuis l’interface, le service enregistrera la fiche et ses fichiers ensemble, puis le déploiement reconstruira le catalogue.
+## Contribution
+
+L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer ou retirer une fiche. Les deux utilisent le même code. Le formulaire enregistre la fiche et son média dans un seul commit, puis vérifie la mise en ligne à partir du catalogue.
+
+Le propriétaire GitHub active l’accès une fois sur `contribuer/activation.html` avec un jeton à permissions fines pour l’organisation `TYLERCALAGANE`, le seul dépôt `TYLERCOMEDIEN` et les droits `Contents: Read and write`. La page génère un code aléatoire et chiffre le jeton dans le navigateur. Seul le fichier chiffré `contenu/acces-edition.json` est enregistré dans le dépôt. Au déverrouillage, le navigateur conserve le jeton en mémoire jusqu’à la déconnexion ou la fermeture de la page, et l’utilise pour s’authentifier auprès de GitHub.
+
+Pour renouveler l’accès, utiliser un nouveau jeton sur la même page, transmettre le nouveau code à Tyler en privé, puis révoquer l’ancien jeton dans GitHub.

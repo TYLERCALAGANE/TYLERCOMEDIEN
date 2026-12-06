@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#10161e">
+  <title>Activation | Espace Tyler</title>
+  <link rel="icon" href="../assets/monogramme.svg">
+  <link rel="stylesheet" href="../assets/style.css?v=3">
+  <link rel="stylesheet" href="../assets/contribution.css?v=1">
+  <script type="module" src="../assets/activation.mjs?v=1"></script>
+</head>
+<body class="edition">
+  <header class="header">
+    <a class="signature" href="../" aria-label="Tyler Calagane, accueil">TC<span>.</span></a>
+    <a class="text-link" href="./">Espace Tyler <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap edition-main activation-main">
+    <div class="edition-heading"><h1>Activer l’édition</h1></div>
+    <section class="edition-panel" aria-labelledby="activation-titre">
+      <h2 id="activation-titre">1. Créer le jeton du dépôt</h2>
+      <ol class="activation-steps">
+        <li>Dans GitHub, crée un <strong>Fine-grained personal access token</strong>.</li>
+        <li>Choisis <strong>TYLERCALAGANE</strong> comme propriétaire, puis <strong>Only select repositories</strong> et <strong>TYLERCOMEDIEN</strong>.</li>
+        <li>Dans les autorisations du dépôt, donne uniquement <strong>Contents · Read and write</strong>. Choisis une date d’expiration.</li>
+      </ol>
+      <a class="button button-outline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Ouvrir GitHub <span aria-hidden="true">↗</span></a>
+    </section>
+    <form class="edition-panel" id="configurer">
+      <h2>2. Générer l’accès partagé</h2>
+      <label>Jeton GitHub du dépôt <input name="jeton" type="password" maxlength="400" autocomplete="off" spellcheck="false" required></label>
+      <p class="edition-note">Le navigateur chiffre le jeton. GitHub reçoit seulement la configuration chiffrée, avec le jeton utilisé pour authentifier la demande.</p>
+      <button class="button" type="submit">Générer le code</button>
+    </form>
+    <p class="edition-status" id="activation-statut" role="status" aria-live="polite"></p>
+    <div class="edition-panel edition-code" id="code-resultat" hidden>
+      <h2>Code d’accès commun</h2>
+      <code id="code-nouveau"></code>
+      <div class="edition-actions">
+        <button type="button" class="button" id="copier-code">Copier le code</button>
+        <a class="button button-outline" href="./">Ouvrir l’espace Tyler</a>
+      </div>
+      <p class="edition-note">Conserve ce code et communique-le directement à Tyler. Après un renouvellement, révoque l’ancien jeton dans GitHub.</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,5 +1,6 @@
 """Construit le portfolio statique et son catalogue depuis les fiches éditoriales."""
 from datetime import date
+from hashlib import sha1
 from html import escape
 from pathlib import Path
 import json
@@ -63,6 +64,9 @@ def lire_fiches(rubrique):
             raise ValueError(f"Titre manquant : {chemin}")
         if fiche.get("date"):
             fiche["date"] = date.fromisoformat(fiche["date"]).isoformat()
+        octets = chemin.read_bytes()
+        fiche["id"] = chemin.stem
+        fiche["version"] = sha1(f"blob {len(octets)}\0".encode() + octets).hexdigest()
         fiches.append(fiche)
     return sorted(fiches, key=lambda fiche: fiche.get("date") or "", reverse=True)
 
@@ -127,9 +131,12 @@ def construire():
     if SORTIE.exists():
         shutil.rmtree(SORTIE)
     shutil.copytree(ROOT / "site" / "assets", SORTIE / "assets")
+    shutil.copytree(ROOT / "site" / "contribuer", SORTIE / "contribuer")
     if MEDIAS.exists():
         shutil.copytree(MEDIAS, SORTIE / "medias")
     (SORTIE / "index.html").write_text(page, encoding="utf-8")
+    config = {"rubriques": rubriques}
+    (SORTIE / "catalogue.json").write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
