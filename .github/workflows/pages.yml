@@ -1,0 +1,35 @@
+name: Publier le portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v6
+      - name: Configurer Pages
+        uses: actions/configure-pages@v5
+      - name: Reconstruire le catalogue et la vitrine
+        run: python3 outils/construire.py
+      - name: Préparer la vitrine publiée
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - name: Déployer sur GitHub Pages
+        id: deploiement
+        uses: actions/deploy-pages@v4

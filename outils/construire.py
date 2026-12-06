@@ -1,0 +1,140 @@
+"""Construit le portfolio statique et son catalogue depuis les fiches éditoriales."""
+from datetime import date
+from html import escape
+from pathlib import Path
+import json
+import re
+import shutil
+from urllib.parse import quote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENU = ROOT / "contenu"
+MEDIAS = CONTENU / "medias"
+SORTIE = ROOT / "dist"
+FORMATS = {
+    "image": {".jpg", ".jpeg", ".png", ".webp"},
+    "video": {".mp4", ".webm"},
+    "pdf": {".pdf"},
+}
+
+
+def lire_json(chemin):
+    return json.loads(chemin.read_text(encoding="utf-8"))
+
+
+def source_media(media):
+    source = media["source"]
+    genre = media["type"]
+    if genre == "lien":
+        url = urlsplit(source)
+        if url.scheme != "https" or not url.hostname or url.username or url.password:
+            raise ValueError(f"Lien HTTPS invalide : {source}")
+        return source
+
+    relatif = Path(source)
+    fichier = MEDIAS / relatif
+    if (
+        relatif.is_absolute()
+        or ".." in relatif.parts
+        or not fichier.resolve().is_relative_to(MEDIAS.resolve())
+        or fichier.suffix.lower() not in FORMATS.get(genre, ())
+        or not fichier.is_file()
+    ):
+        raise ValueError(f"Média absent ou format incompatible : {source}")
+    return "medias/" + quote(relatif.as_posix())
+
+
+def afficher_media(media):
+    source = escape(source_media(media))
+    libelle = escape(media["libelle"])
+    genre = media["type"]
+    if genre == "image":
+        return f'<img src="{source}" alt="{libelle}" loading="lazy" decoding="async">'
+    if genre == "video":
+        return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"></video>'
+    return f'<a href="{source}">{libelle}</a>'
+
+
+def lire_fiches(rubrique):
+    fiches = []
+    for chemin in sorted((CONTENU / "fiches" / rubrique).glob("*.json")):
+        fiche = lire_json(chemin)
+        if not isinstance(fiche.get("titre"), str) or not fiche["titre"].strip():
+            raise ValueError(f"Titre manquant : {chemin}")
+        if fiche.get("date"):
+            fiche["date"] = date.fromisoformat(fiche["date"]).isoformat()
+        fiches.append(fiche)
+    return sorted(fiches, key=lambda fiche: fiche.get("date") or "", reverse=True)
+
+
+def afficher_fiche(fiche, niveau):
+    titre = escape(fiche["titre"])
+    date_fiche = fiche.get("date")
+    credit = fiche.get("credit")
+    details = []
+    if date_fiche:
+        annee, mois, jour = date_fiche.split("-")
+        details.append(f'<time datetime="{date_fiche}">{jour}/{mois}/{annee}</time>')
+    if credit:
+        details.append(escape(credit))
+    contexte = f"<p>{' · '.join(details)}</p>" if details else ""
+    description = fiche.get("description")
+    legende = f"<p>{escape(description)}</p>" if description else ""
+    medias = "".join(f"<li>{afficher_media(media)}</li>" for media in fiche.get("medias", []))
+    galerie = f'<ul class="media">{medias}</ul>' if medias else ""
+    return (
+        f'<li class="fiche"><h{niveau}>{titre}</h{niveau}>'
+        f'{contexte}{legende}{galerie}</li>'
+    )
+
+
+def afficher_rubrique(rubrique, niveau):
+    identifiant = rubrique["id"]
+    titre = escape(rubrique["titre"])
+    resume = escape(rubrique["resume"])
+    fiches = "".join(afficher_fiche(fiche, niveau + 1) for fiche in rubrique["fiches"])
+    liste = f'<ul class="fiches">{fiches}</ul>' if fiches else ""
+    return (
+        f'<section class="collection" id="{identifiant}" aria-labelledby="titre-{identifiant}">'
+        f'<h{niveau} id="titre-{identifiant}">{titre}</h{niveau}>'
+        f'<p class="resume">{resume}</p>{liste}</section>'
+    )
+
+
+def construire():
+    rubriques = lire_json(CONTENU / "rubriques.json")
+    identifiants = [rubrique["id"] for rubrique in rubriques]
+    if len(set(identifiants)) != len(identifiants) or any(
+        not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", identifiant) for identifiant in identifiants
+    ):
+        raise ValueError("Identifiants de rubrique invalides ou dupliqués")
+    for rubrique in rubriques:
+        rubrique["fiches"] = lire_fiches(rubrique["id"])
+
+    ecran = {"cinema", "series", "publicites", "emissions"}
+    cartes = "".join(afficher_rubrique(item, 3) for item in rubriques if item["id"] in ecran)
+    collections = "".join(afficher_rubrique(item, 2) for item in rubriques if item["id"] not in ecran)
+
+    modele = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    portrait = ROOT / "site" / "assets" / "portrait.webp"
+    visuel = (
+        '<figure class="hero-visual"><img src="assets/portrait.webp" alt="Tyler Calagane"></figure>'
+        if portrait.is_file()
+        else '<div class="hero-visual placeholder" aria-hidden="true"><span>TC</span></div>'
+    )
+    page = (
+        modele.replace("<!-- HERO_VISUAL -->", visuel)
+        .replace("<!-- SCREEN_SECTIONS -->", f'<div class="screen-grid">{cartes}</div>')
+        .replace("<!-- PORTFOLIO_SECTIONS -->", collections)
+    )
+
+    if SORTIE.exists():
+        shutil.rmtree(SORTIE)
+    shutil.copytree(ROOT / "site" / "assets", SORTIE / "assets")
+    if MEDIAS.exists():
+        shutil.copytree(MEDIAS, SORTIE / "medias")
+    (SORTIE / "index.html").write_text(page, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    construire()
