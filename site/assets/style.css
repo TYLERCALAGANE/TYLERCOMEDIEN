@@ -95,7 +95,10 @@ h1 em { display: block; font-weight: 400; margin: .14em 0 0 -.02em; }
 }
 h2 { font-size: clamp(2.6rem, 6vw, 5.5rem); line-height: .92; letter-spacing: -.048em; }
 .intro { padding-block: clamp(3rem, 7vw, 6rem); display: grid; grid-template-columns: 1fr 1.33fr; gap: 1.5rem 3rem; align-items: start; }
-.intro p { font: clamp(1.35rem, 2.45vw, 2.05rem)/1.22 var(--serif); max-width: 24ch; margin-bottom: 1.1rem; }
+.bio p { font: 1rem/1.65 var(--sans); max-width: 64ch; margin-bottom: 1rem; }
+.bio p:first-child { font: clamp(1.35rem, 2.45vw, 2.05rem)/1.22 var(--serif); max-width: 28ch; }
+.bio .bio-source { font-size: .78rem; color: var(--muted); margin: .9rem 0 0; }
+.bio-source a { text-decoration: underline; text-underline-offset: .2em; }
 .portfolio { padding-block: clamp(3rem, 7vw, 6rem); background: #1d2224; }
 .portfolio h2 { margin-bottom: 2.25rem; }
 .screen-grid, .collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
