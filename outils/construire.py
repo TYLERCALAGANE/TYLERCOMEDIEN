@@ -117,13 +117,9 @@ def construire():
 
     modele = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     portrait = ROOT / "site" / "assets" / "portrait.webp"
-    visuel = (
-        '<figure class="hero-visual"><img src="assets/portrait.webp" alt="Tyler Calagane"></figure>'
-        if portrait.is_file()
-        else '<div class="hero-visual placeholder" aria-hidden="true"><span>TC</span></div>'
-    )
+    photo = '<img class="hero-portrait" src="assets/portrait.webp" alt="">' if portrait.is_file() else ""
     page = (
-        modele.replace("<!-- HERO_VISUAL -->", visuel)
+        modele.replace("<!-- HERO_PORTRAIT -->", photo)
         .replace("<!-- SCREEN_SECTIONS -->", f'<div class="screen-grid">{cartes}</div>')
         .replace("<!-- PORTFOLIO_SECTIONS -->", collections)
     )

@@ -8,7 +8,8 @@
   <meta name="theme-color" content="#141718">
   <title>Tyler Calagane | Comédien &amp; figurant</title>
   <link rel="icon" href="assets/monogramme.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=2">
+  <script src="assets/lettrage.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -33,7 +34,16 @@
           <a class="text-link" href="#contact">Contacter Tyler <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <!-- HERO_VISUAL -->
+      <div class="hero-visual" aria-hidden="true">
+        <!-- HERO_PORTRAIT -->
+        <div class="hero-stage">
+          <span class="hero-word">TYLER</span>
+          <canvas class="hero-lettering"></canvas>
+        </div>
+      </div>
+      <button class="hero-motion" type="button" aria-label="Animation du lettrage" aria-pressed="true" hidden>
+        <span class="hero-motion-icon" aria-hidden="true"></span>
+      </button>
     </section>
 
     <section class="intro wrap" id="a-propos" aria-labelledby="intro-titre">
