@@ -32,6 +32,7 @@
     if (state) app.dataset.monogramme = state;
     else delete app.dataset.monogramme;
     trigger.setAttribute("aria-pressed", String(Boolean(state)));
+    trigger.setAttribute("aria-label", state ? "Afficher le lettrage TYLER" : "Présenter le monogramme TC");
     dismiss.hidden = state !== "open";
     document.dispatchEvent(new Event("monogramme:change"));
   }
@@ -350,7 +351,7 @@
   trigger.setAttribute("role", "button");
   trigger.setAttribute("aria-label", "Présenter le monogramme TC");
   trigger.setAttribute("aria-pressed", "false");
-  trigger.title = "Afficher ou masquer le monogramme TC";
+  trigger.title = "Basculer entre le monogramme TC et le lettrage TYLER";
   trigger.addEventListener("click", event => {
     event.preventDefault();
     if (app.dataset.monogramme) {
@@ -381,6 +382,10 @@
       });
     } else if (app.dataset.rubrique !== "accueil" && app.dataset.monogramme) {
       close();
+    } else if (app.dataset.rubrique === "accueil" && !app.dataset.monogramme) {
+      // The landing composition always starts with the large monogram.
+      scene.hidden = false;
+      settle();
     }
   });
   document.addEventListener("keydown", event => {
@@ -400,4 +405,9 @@
     if (app.dataset.monogramme === "flight") settle();
     else if (app.dataset.monogramme === "restore") close();
   });
+
+  if (app.dataset.rubrique === "accueil") {
+    scene.hidden = false;
+    settle();
+  }
 })();
