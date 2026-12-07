@@ -1,8 +1,10 @@
 .edition {
   min-height: 100vh;
-  background: linear-gradient(90deg, #0b1118f2, #0b1118e0),
-    #0b1118 url("plateau-tyler.jpg") center top / max(100%, 56rem) auto no-repeat;
+  background: linear-gradient(90deg, #0b1420f2, #0b1420d8),
+    #0b1420 url("plateau-tyler.jpg") center top / max(100%, 56rem) auto no-repeat;
 }
+.edition .signature { display: block; width: 3.6rem; border-radius: .4rem; overflow: hidden; box-shadow: 0 .35rem 1.3rem #0308139c; }
+.edition .signature img { display: block; width: 100%; height: auto; }
 [hidden] { display: none !important; }
 .edition-main { padding-block: clamp(2.4rem, 6vw, 5rem); max-width: 67rem; }
 .edition-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem 2rem; margin-bottom: 1.65rem; }

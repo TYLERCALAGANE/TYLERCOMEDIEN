@@ -1,6 +1,6 @@
 .portfolio-app {
   --side: clamp(1.35rem, 4vw, 4.5rem);
-  background: #0c151e;
+  background: #0b1420;
 }
 .portfolio-app [hidden] { display: none !important; }
 .portfolio-app .decor { position: fixed; inset: 0; z-index: -1; height: auto; background-position: 54% 60%; }
@@ -205,7 +205,7 @@
     grid-column: 1; grid-row: 1; padding: 1.1rem var(--side) .8rem;
     gap: .8rem; overflow: visible; background: linear-gradient(#07111de8, #07111d6b); max-height: 55dvh;
   }
-  .portfolio-app .rail-title > a { font-size: clamp(2.3rem, 8vw, 3.4rem); margin-top: .4rem; }
+  .portfolio-app .rail-title > a:not(.brand-mark) { font-size: clamp(2.3rem, 8vw, 3.4rem); margin-top: .4rem; }
   .portfolio-app .rail-title em { display: inline; margin-left: .1em; }
   .portfolio-app .rubriques-nav { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; font-size: .73rem; }
   .portfolio-app .rubriques-nav a { text-align: center; padding: .56rem .2rem; white-space: normal; }
@@ -220,7 +220,7 @@
   .portfolio-app .rubriques-nav a { padding-block: .4rem; font-size: .7rem; }
   .portfolio-app .header { gap: .5rem; padding-top: .7rem; }
   .portfolio-app .rail-title .role { font-size: .53rem; }
-  .portfolio-app .rail-title > a { font-size: 2.25rem; }
+  .portfolio-app .rail-title > a:not(.brand-mark) { font-size: 2.25rem; }
   .portfolio-app .hero-stage { inset: 28% 0 42% 2%; }
 }
 
@@ -254,3 +254,22 @@
 .portfolio-app .filtres a:hover,
 .portfolio-app .filtres a:focus-visible,
 .portfolio-app .filtres a[aria-current] { transform: translateY(-2px); }
+
+/* The approved steel monogram anchors the identity on every portfolio view. */
+.portfolio-app .rail-title .brand-mark {
+  display: block; width: clamp(3.35rem, 5vw, 4.5rem); margin: 0 0 clamp(.55rem, 1.8vh, 1.25rem);
+  border: 1px solid #d5e4ed30; border-radius: .45rem; overflow: hidden;
+  box-shadow: 0 .45rem 1.7rem #02060e8c, inset 0 1px #eff7ff40;
+}
+.portfolio-app .rail-title .brand-mark img { display: block; width: 100%; height: auto; }
+.portfolio-app .rail-title > a:not(.brand-mark) { color: #f0f3f5; }
+.portfolio-app .role { color: #c5d2dc; }
+.portfolio-app .media a { color: #d2e0e9; border-bottom-color: #b5c8d657; }
+.portfolio-app .contact-links a { border-bottom-color: #b5c8d677; }
+.portfolio-app .filtres a:hover, .portfolio-app .filtres a[aria-current] { border-color: #b7cadb99; }
+@media (max-width: 48rem) {
+  .portfolio-app .rail-title .brand-mark { width: 2.8rem; margin-bottom: .35rem; }
+}
+@media (max-width: 28rem) {
+  .portfolio-app .rail-title .brand-mark { width: 2.25rem; margin-bottom: .2rem; }
+}

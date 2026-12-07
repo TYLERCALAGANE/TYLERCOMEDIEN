@@ -1,9 +1,9 @@
 :root {
   color-scheme: dark;
-  --bg: #10161e;
-  --ink: #f3efe6;
-  --muted: #c2bcb1;
-  --gold: #d2ae7b;
+  --bg: #0b1420;
+  --ink: #f0f3f5;
+  --muted: #b7c5d0;
+  --gold: #bacbd8;
   --line: #ffffff29;
   --serif: 'Baskerville', 'Times New Roman', serif;
   --sans: system-ui, -apple-system, sans-serif;
@@ -72,8 +72,8 @@ h1 em { display: block; font-weight: 400; margin: .14em 0 0 -.02em; }
 }
 .hero-stage { position: absolute; inset: 0 4% 0 39%; display: grid; place-items: center; }
 .hero-word {
-  position: absolute; transform: translateY(-18%); color: #9fb6cb;
-  font: 800 clamp(3rem, 10vw, 10.5rem)/1 var(--sans); letter-spacing: .12em;
+  position: absolute; transform: translateY(-18%); color: #c1ccd3;
+  font: 600 clamp(3rem, 10vw, 10.5rem)/1 var(--serif); letter-spacing: .06em;
   text-indent: .12em; text-shadow: 0 .15em .22em #050b12b3;
 }
 .hero-lettering { position: absolute; width: 100%; height: 100%; }
