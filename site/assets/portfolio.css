@@ -160,9 +160,9 @@
 }
 .studio-beam {
   position: absolute; display: block; transform-origin: 50% 0;
-  filter: blur(32px);
+  filter: blur(28px); opacity: .7;
   mask-image: linear-gradient(#000 0%, #000b 45%, transparent 98%);
-  animation: studio-pivot 18s ease-in-out infinite paused;
+  will-change: transform;
 }
 .studio-beam::before {
   content: ""; position: absolute; inset: 0;
@@ -171,45 +171,32 @@
 }
 .studio-beam-left {
   left: 510px; top: 452px; margin-left: -260px; width: 520px; height: 530px;
-  --beam-start: -58deg; --beam-end: -42deg;
-  --beam-fill: linear-gradient(90deg, transparent 8%, #fff0cf27 43%, #ffe1af46 51%, #cbd9ee1c 61%, transparent 93%);
+  transform: rotate(-50deg);
+  --beam-fill: linear-gradient(90deg, transparent 8%, #fff0cf32 43%, #ffe1af76 51%, #cbd9ee2d 61%, transparent 93%);
 }
 .studio-beam-right {
   left: 1450px; top: 449px; margin-left: -270px; width: 540px; height: 520px;
-  --beam-start: 39deg; --beam-end: 57deg;
-  animation-delay: -4s;
-  --beam-fill: linear-gradient(90deg, transparent 8%, #c8dff326 42%, #f6e5c143 51%, #fff1d923 59%, transparent 92%);
+  transform: rotate(48deg);
+  --beam-fill: linear-gradient(90deg, transparent 8%, #c8dff332 42%, #f6e5c173 51%, #fff1d935 59%, transparent 92%);
 }
 .studio-beam-high {
   left: 675px; top: 264px; margin-left: -230px; width: 460px; height: 610px;
-  --beam-start: -36deg; --beam-end: -19deg;
-  animation-delay: -8s;
-  --beam-fill: linear-gradient(90deg, transparent 8%, #f4deb621 43%, #f9e3bc39 51%, #ced8e51a 62%, transparent 93%);
+  transform: rotate(-28deg);
+  --beam-fill: linear-gradient(90deg, transparent 8%, #f4deb633 43%, #f9e3bc69 51%, #ced8e52d 62%, transparent 93%);
 }
 .studio-beam-blue {
   left: 1512px; top: -50px; margin-left: -330px; width: 660px; height: 950px;
-  --beam-start: 23deg; --beam-end: 42deg;
-  animation-delay: -5s;
-  --beam-fill: linear-gradient(90deg, transparent 5%, #c6e8ff29 39%, #b4e1ff53 50%, #e1edff21 64%, transparent 95%);
+  transform: rotate(30deg);
+  --beam-fill: linear-gradient(90deg, transparent 5%, #c6e8ff35 39%, #b4e1ff80 50%, #e1edff30 64%, transparent 95%);
 }
 .studio-floor-light {
   position: absolute; left: 490px; top: 620px; width: 850px; height: 350px;
   background: radial-gradient(ellipse at 42% 63%, #e7c39227, transparent 42%),
     radial-gradient(ellipse at 72% 54%, #bad8f229, transparent 50%);
-  animation: studio-floor-sweep 18s ease-in-out infinite paused;
-}
-.hero-visual.is-moving .studio-beam, .hero-visual.is-moving .studio-floor-light { animation-play-state: running; }
-@keyframes studio-pivot {
-  0%, 100% { transform: rotate(var(--beam-start)); opacity: .43; }
-  50% { transform: rotate(var(--beam-end)); opacity: .79; }
-}
-@keyframes studio-floor-sweep {
-  0%, 100% { transform: translateX(-36px); opacity: .42; }
-  50% { transform: translateX(72px); opacity: .8; }
+  opacity: .55;
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-beam, .studio-floor-light { animation: none; opacity: .38; }
-  .studio-beam { transform: rotate(var(--beam-start)); }
+  .studio-beam, .studio-floor-light { opacity: .38; }
 }
 .portfolio-app.navigation-active {
   grid-template-columns: clamp(14.5rem, 19.5vw, 21rem) minmax(0, 1fr);
@@ -376,16 +363,10 @@
   mask: var(--metal-mask, none) center / 100% 100% no-repeat;
   mix-blend-mode: screen;
   opacity: 0;
-  animation: monogram-metal-waves 18s ease-in-out infinite;
-  animation-play-state: paused;
+  background-position: var(--studio-sweep, 50%) 50%;
   transition: opacity .55s ease;
 }
 .portfolio-app[data-monogramme="open"] .monogram-card.has-metal-mask::after { opacity: .88; }
-.portfolio-app[data-monogramme="open"]:not(.monogram-motion-paused) .monogram-card::after { animation-play-state: running; }
-@keyframes monogram-metal-waves {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .portfolio-app[data-monogramme="open"] .monogram-card::after { opacity: .3; animation: none; background-position: 50% 50%; }
+  .portfolio-app[data-monogramme="open"] .monogram-card::after { opacity: .3; background-position: 50% 50%; }
 }

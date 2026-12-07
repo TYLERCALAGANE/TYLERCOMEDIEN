@@ -110,6 +110,63 @@
   let animation = 0;
   let elapsed = 0;
   let previous = 0;
+  const studioBeams = [...(scene?.querySelectorAll(".studio-beam") || [])];
+  const studioFloor = scene?.querySelector(".studio-floor-light");
+  const beamBases = [-50, 48, -28, 30];
+  const beamMotion = studioBeams.map((element, index) => ({
+    element, base: beamBases[index], from: beamBases[index], target: beamBases[index],
+    start: 0, duration: 0,
+  }));
+  let lightFrame = 0;
+  let lightPrevious = 0;
+  let lightElapsed = 0;
+  let lightSweep = .5;
+
+  function nextAngle(beam) {
+    let target;
+    do {
+      target = beam.base - 25 + Math.random() * 50;
+    } while (Math.abs(target - beam.from) < 13);
+    return target;
+  }
+
+  function drawLights() {
+    if (!beamMotion.length) return;
+    const angles = beamMotion.map(beam => {
+      if (!beam.duration) {
+        beam.target = nextAngle(beam);
+        beam.duration = 1800 + Math.random() * 1600;
+      }
+      const progress = Math.min(1, (lightElapsed - beam.start) / beam.duration);
+      const ease = progress * progress * (3 - 2 * progress);
+      const angle = beam.from + (beam.target - beam.from) * ease;
+      beam.element.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+      beam.element.style.opacity = (.65 + .22 * (1 - Math.abs(angle - beam.base) / 25)).toFixed(2);
+      if (progress === 1) {
+        beam.from = beam.target;
+        beam.target = nextAngle(beam);
+        beam.start = lightElapsed;
+        beam.duration = 1800 + Math.random() * 1600;
+      }
+      return angle;
+    });
+    // The upper right projector drives the sweep across both metal signatures.
+    lightSweep = Math.max(0, Math.min(1, (angles[3] - 5) / 50));
+    document.body.style.setProperty("--studio-sweep", `${(lightSweep * 100).toFixed(2)}%`);
+    if (studioFloor) {
+      const shift = (angles[0] + 50) * 1.3 + (angles[1] - 48) * 1.3 + (angles[3] - 30) * .8;
+      studioFloor.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+      studioFloor.style.opacity = (.55 + .3 * lightSweep).toFixed(2);
+    }
+  }
+
+  function tickLights(now) {
+    lightFrame = requestAnimationFrame(tickLights);
+    if (lightPrevious && now - lightPrevious < 32) return;
+    lightElapsed += lightPrevious ? Math.min(now - lightPrevious, 100) : 0;
+    lightPrevious = now;
+    drawLights();
+  }
 
   function flattenRing(commands, left) {
     const points = [commands[0]];
@@ -275,7 +332,7 @@
     const centerY = height * centerRatio;
     const floor = height * floorRatio;
     // Let the steel catch the same slow sweep as the moving studio beams.
-    const sweep = width * (.5 - .72 * Math.cos(2 * Math.PI * phase / 18000));
+    const sweep = width * (-.22 + 1.44 * lightSweep);
     const faces = projectWord(yaw, pitch, scale, centerX, centerY);
 
     context.clearRect(0, 0, width, height);
@@ -429,6 +486,25 @@
       animation = 0;
       previous = 0;
       if (reducedMotion.matches) draw(0);
+    }
+    if (ambientMotion) {
+      if (!lightFrame) lightFrame = requestAnimationFrame(tickLights);
+    } else {
+      cancelAnimationFrame(lightFrame);
+      lightFrame = 0;
+      lightPrevious = 0;
+      if (reducedMotion.matches) {
+        for (const beam of beamMotion) {
+          beam.element.style.transform = `rotate(${beam.base}deg)`;
+          beam.element.style.opacity = ".38";
+        }
+        lightSweep = .5;
+        document.body.style.setProperty("--studio-sweep", "50%");
+        if (studioFloor) {
+          studioFloor.style.transform = "translate3d(0, 0, 0)";
+          studioFloor.style.opacity = ".38";
+        }
+      }
     }
   }
 
