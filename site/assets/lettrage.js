@@ -126,8 +126,8 @@
   function nextAngle(beam) {
     let target;
     do {
-      target = beam.base - 45 + Math.random() * 90;
-    } while (Math.abs(target - beam.from) < 23);
+      target = beam.base - 65 + Math.random() * 130;
+    } while (Math.abs(target - beam.from) < 32);
     return target;
   }
 
@@ -137,7 +137,7 @@
     const angles = beamMotion.map(beam => {
       if (!beam.duration) {
         beam.target = nextAngle(beam);
-        beam.intensityTarget = .8 + Math.random() * .4;
+        beam.intensityTarget = .75 + Math.random() * .65;
         beam.duration = 1800 + Math.random() * 1600;
       }
       const progress = Math.min(1, (lightElapsed - beam.start) / beam.duration);
@@ -146,26 +146,26 @@
       const intensity = beam.intensityFrom + (beam.intensityTarget - beam.intensityFrom) * ease;
       intensities.push(intensity);
       beam.element.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-      beam.element.style.opacity = (.75 * intensity).toFixed(3);
+      beam.element.style.opacity = (.68 * intensity).toFixed(3);
       if (progress === 1) {
         beam.from = beam.target;
         beam.intensityFrom = beam.intensityTarget;
         beam.target = nextAngle(beam);
-        beam.intensityTarget = .8 + Math.random() * .4;
+        beam.intensityTarget = .75 + Math.random() * .65;
         beam.start = lightElapsed;
         beam.duration = 1800 + Math.random() * 1600;
       }
       return angle;
     });
     // The upper right projector drives the sweep across both metal signatures.
-    lightSweep = Math.max(0, Math.min(1, (angles[3] + 15) / 90));
+    lightSweep = Math.max(0, Math.min(1, (angles[3] + 35) / 130));
     lightIntensity = intensities[3] ?? 1;
     document.body.style.setProperty("--studio-sweep", `${(lightSweep * 100).toFixed(2)}%`);
-    document.body.style.setProperty("--studio-glint-opacity", (.8 * lightIntensity).toFixed(3));
+    document.body.style.setProperty("--studio-glint-opacity", (.7 * lightIntensity).toFixed(3));
     if (studioFloor) {
       const shift = (angles[0] + 50) * 1.3 + (angles[1] - 48) * 1.3 + (angles[3] - 30) * .8;
       studioFloor.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
-      studioFloor.style.opacity = ((.55 + .3 * lightSweep) *
+      studioFloor.style.opacity = ((.58 + .13 * lightSweep) *
         (intensities.reduce((sum, intensity) => sum + intensity, 0) / intensities.length)).toFixed(3);
     }
   }
@@ -313,7 +313,7 @@
         target.fill("evenodd");
         if (!reflected) {
           target.save();
-          target.globalAlpha = .8 * lightIntensity;
+          target.globalAlpha = .7 * lightIntensity;
           target.fillStyle = sheen;
           target.fill("evenodd");
           target.restore();
@@ -514,7 +514,7 @@
         lightSweep = .5;
         lightIntensity = 1;
         document.body.style.setProperty("--studio-sweep", "50%");
-        document.body.style.setProperty("--studio-glint-opacity", ".8");
+        document.body.style.setProperty("--studio-glint-opacity", ".7");
         if (studioFloor) {
           studioFloor.style.transform = "translate3d(0, 0, 0)";
           studioFloor.style.opacity = ".38";
