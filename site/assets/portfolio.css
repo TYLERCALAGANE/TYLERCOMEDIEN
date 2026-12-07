@@ -272,3 +272,29 @@
 @media (max-width: 28rem) {
   .portfolio-app .rail-title .brand-mark { width: 2.25rem; margin-bottom: .2rem; }
 }
+
+.portfolio-app[data-monogramme] .hero-stage { visibility: hidden; }
+.portfolio-app[data-monogramme="flight"] .brand-mark img { opacity: .4; }
+.portfolio-app .brand-mark[aria-pressed="true"] { border-color: #e2d2b88a; }
+.monogram-scene { position: absolute; inset: 0; pointer-events: none; }
+.monogram-particles { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; }
+.monogram-shade, .monogram-flight {
+  position: fixed; z-index: 2; top: 0; left: 0; width: 24rem; max-width: 80vw;
+  aspect-ratio: 930 / 900; transform: var(--monogram-position); transform-origin: center;
+}
+.monogram-shade { background: radial-gradient(ellipse at 50% 54%, #02060bc9 0%, #02060b87 27%, transparent 65%); }
+.monogram-flight { mix-blend-mode: screen; perspective: 700px; }
+.monogram-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.monogram-card > * {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+  background: url("identite-tc.jpg") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 4%, #000 98%, transparent);
+  mask-composite: intersect;
+}
+.monogram-front, .monogram-back { backface-visibility: hidden; filter: contrast(1.22); }
+.monogram-front { transform: translateZ(8px); }
+.monogram-back { transform: rotateY(180deg) translateZ(8px); }
+.monogram-depth { filter: grayscale(1) brightness(.48) contrast(1.7); }
+.monogram-depth:first-child { transform: translateZ(-5px); }
+.monogram-depth:nth-child(3) { transform: translateZ(5px); }

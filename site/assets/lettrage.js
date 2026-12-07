@@ -404,8 +404,9 @@
 
   function syncMotion() {
     const enabled = !reducedMotion.matches && !paused;
-    const moving = enabled && seen && !document.hidden;
-    scene?.classList.toggle("is-moving", moving);
+    const ambientMotion = enabled && seen && !document.hidden;
+    const moving = ambientMotion && !document.body.hasAttribute("data-monogramme");
+    scene?.classList.toggle("is-moving", ambientMotion);
     control.hidden = reducedMotion.matches;
     control.setAttribute("aria-pressed", String(enabled));
 
@@ -424,6 +425,7 @@
     syncMotion();
   });
   document.addEventListener("visibilitychange", syncMotion);
+  document.addEventListener("monogramme:change", syncMotion);
   reducedMotion.addEventListener("change", syncMotion);
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry]) => {

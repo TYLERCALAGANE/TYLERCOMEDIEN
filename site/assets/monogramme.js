@@ -1,0 +1,307 @@
+(() => {
+  const app = document.querySelector(".portfolio-app");
+  const trigger = app?.querySelector(".brand-mark");
+  const scene = app?.querySelector(".monogram-scene");
+  const decor = app?.querySelector(".decor");
+  const word = decor?.querySelector(".hero-lettering");
+  const flight = scene?.querySelector(".monogram-flight");
+  const card = scene?.querySelector(".monogram-card");
+  const logo = scene?.querySelector(".monogram-front");
+  const canvas = scene?.querySelector(".monogram-particles");
+  const ink = canvas?.getContext("2d");
+  if (!trigger || !scene || !decor || !word || !flight || !card || !logo || !ink) return;
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = matchMedia("(max-width: 48rem)");
+  const motionControl = app.querySelector(".hero-motion");
+  const duration = 1800;
+  const silver = ["#f0f7ff", "#cbd2dc", "#98a5b7", "#adbecd"];
+  const gold = ["#fff0c8", "#dfb970", "#c39959"];
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const mix = (start, end, amount) => start + (end - start) * amount;
+  const smooth = value => value * value * (3 - 2 * value);
+
+  let frame = 0;
+  let waitingForHome = false;
+  let layout;
+
+  function setState(state) {
+    if (state) app.dataset.monogramme = state;
+    else delete app.dataset.monogramme;
+    trigger.setAttribute("aria-pressed", String(Boolean(state)));
+    document.dispatchEvent(new Event("monogramme:change"));
+  }
+
+  function measure() {
+    const { width, height } = decor.getBoundingClientRect();
+    const icon = trigger.getBoundingClientRect();
+    const baseWidth = flight.offsetWidth;
+    const baseHeight = flight.offsetHeight;
+
+    // Project the chair coordinates from the reference photo using its cover crop.
+    const pictureScale = Math.max(width / 1536, height / 1024);
+    const pictureLeft = (width - 1536 * pictureScale) * (narrow.matches ? .89 : .5);
+    const pictureTop = (height - 1024 * pictureScale) * (narrow.matches ? .5 : .61);
+    const chairLeft = pictureLeft + 1193 * pictureScale;
+    const chairTop = pictureTop + 558 * pictureScale;
+
+    let destination;
+    if (narrow.matches) {
+      const headerBottom = app.querySelector(".header").getBoundingClientRect().bottom;
+      const landingTop = headerBottom + 12;
+      const landingBottom = Math.min(chairTop - 8, height - 46);
+      const aboveChair = landingBottom - landingTop;
+      if (aboveChair >= width * .39) {
+        const size = Math.min(width * .60, aboveChair);
+        destination = { x: width * .48, y: (landingTop + landingBottom) / 2, size };
+      } else {
+        const leftSpace = chairLeft - 20;
+        const size = Math.min(width * .49, Math.max(50, leftSpace), Math.max(50, height - landingTop - 48));
+        destination = { x: size / 2 + 9, y: Math.min(height - 43 - size / 2, landingTop + size * .60), size };
+      }
+    } else {
+      const railRight = app.querySelector(".header").getBoundingClientRect().right;
+      const size = Math.min(width * .30, height * .48, Math.max(88, chairLeft - railRight - 36));
+      const x = clamp(width * .625, railRight + size / 2 + 16, chairLeft - size / 2 - 16);
+      destination = { x, y: height * .42, size };
+    }
+
+    return {
+      width, height, baseWidth, baseHeight, destination,
+      origin: { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2, size: icon.width },
+    };
+  }
+
+  function flightAt(progress) {
+    const { width, height, origin, destination } = layout;
+    const t = smooth(clamp(progress, 0, 1));
+    const u = 1 - t;
+    const dx = destination.x - origin.x;
+    const x = u ** 3 * origin.x + 3 * u ** 2 * t * (origin.x + dx * .37) +
+      3 * u * t ** 2 * (destination.x - dx * .12) + t ** 3 * destination.x;
+    const arc = Math.min(height * .17, width * .19);
+    const firstY = mix(origin.y, destination.y, .08) - arc * .35;
+    const secondY = destination.y - arc;
+    const y = u ** 3 * origin.y + 3 * u ** 2 * t * firstY +
+      3 * u * t ** 2 * secondY + t ** 3 * destination.y;
+    return { x, y, size: mix(origin.size, destination.size, t) };
+  }
+
+  function placeLogo({ x, y, size }, progress) {
+    const { baseWidth, baseHeight } = layout;
+    const t = smooth(progress);
+    const roll = 360 * t;
+    const yaw = 360 * smooth(Math.min(1, progress * 1.16));
+    const pitch = 23 * Math.sin(progress * Math.PI) - 13 * Math.sin(progress * Math.PI * 2);
+    scene.style.setProperty("--monogram-position",
+      `translate3d(${x - baseWidth / 2}px, ${y - baseHeight / 2}px, 0) scale(${size / baseWidth})`);
+    card.style.transform = `rotateZ(${roll}deg) rotateY(${yaw}deg) rotateX(${pitch}deg)`;
+  }
+
+  function resizeParticles() {
+    const density = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(layout.width * density);
+    canvas.height = Math.round(layout.height * density);
+    ink.setTransform(density, 0, 0, density, 0, 0);
+  }
+
+  function grainColor() {
+    const palette = Math.random() < .39 ? gold : silver;
+    return palette[Math.floor(Math.random() * palette.length)];
+  }
+
+  function snapshotWord() {
+    const rect = word.getBoundingClientRect();
+    if (!word.width || !rect.width || !rect.height) return null;
+    const pixels = document.createElement("canvas");
+    pixels.width = Math.ceil(rect.width);
+    pixels.height = Math.ceil(rect.height);
+    const sample = pixels.getContext("2d", { willReadFrequently: true });
+    if (!sample) return null;
+    sample.drawImage(word, 0, 0, pixels.width, pixels.height);
+    const center = parseFloat(getComputedStyle(word.parentElement).getPropertyValue("--lettering-center")) || .32;
+    const limit = Math.min(pixels.height, Math.ceil(pixels.height * (center + .23)));
+    const block = Math.max(3, Math.round(pixels.width / 285));
+    const data = sample.getImageData(0, 0, pixels.width, limit).data;
+    const cells = [];
+    const grains = [];
+
+    for (let y = 0; y + block <= limit; y += block) {
+      for (let x = 0; x + block <= pixels.width; x += block) {
+        const middle = Math.floor(block / 2);
+        const pixel = 4 * ((y + middle) * pixels.width + x + middle);
+        const alpha = data[pixel + 3];
+        if (alpha < 22) continue;
+        const delay = 95 + (x / pixels.width) * 465 + Math.random() * 315;
+        cells.push({ x, y, delay });
+        if (alpha > 110 && Math.random() < .69) {
+          grains.push({
+            x: rect.left + x + middle, y: rect.top + y + middle, delay,
+            vx: 24 + Math.random() * 148, vy: -74 + Math.random() * 134,
+            size: .7 + Math.random() * 2.45, lifetime: 280 + Math.random() * 630,
+            color: grainColor(), bright: Math.random() < .08,
+          });
+        }
+      }
+    }
+    return { rect, pixels, cells, grains, block, limit };
+  }
+
+  function createTrail() {
+    const trail = [];
+    const count = layout.width < 600 ? 180 : 300;
+    for (let index = 0; index < count; index++) {
+      const progress = .03 + index / count * .86;
+      const point = flightAt(progress);
+      const angle = Math.random() * 2 * Math.PI;
+      const spread = Math.random() * point.size * .26;
+      trail.push({
+        x: point.x + Math.cos(angle) * spread, y: point.y + Math.sin(angle) * spread,
+        delay: duration * progress, lifetime: 260 + Math.random() * 540,
+        vx: -18 + Math.cos(angle) * 75, vy: Math.sin(angle) * 58,
+        size: .7 + Math.random() * 3, bright: Math.random() < .17, color: grainColor(),
+      });
+    }
+    return trail;
+  }
+
+  function drawWord(snapshot, time) {
+    if (!snapshot) return;
+    const { rect, pixels, cells, block, limit } = snapshot;
+    const atmosphere = 1 - clamp(time / 650, 0, 1);
+    if (atmosphere > 0) {
+      ink.globalAlpha = atmosphere;
+      ink.drawImage(pixels, 0, limit, pixels.width, pixels.height - limit,
+        rect.left, rect.top + limit, pixels.width, pixels.height - limit);
+      ink.globalAlpha = 1;
+    }
+    if (time >= 920) return;
+    ink.globalAlpha = 1 - smooth(clamp((time - 490) / 430, 0, 1));
+    ink.drawImage(pixels, 0, 0, pixels.width, limit, rect.left, rect.top, pixels.width, limit);
+    ink.globalAlpha = 1;
+    for (const { x, y, delay } of cells) {
+      if (time >= delay) ink.clearRect(rect.left + x, rect.top + y, block, block);
+    }
+  }
+
+  function drawGrains(grains, time) {
+    for (const { x, y, vx, vy, delay, size, lifetime, color, bright } of grains) {
+      const age = time - delay;
+      if (age < 0 || age >= lifetime) continue;
+      const life = age / lifetime;
+      const seconds = age / 1000;
+      const px = x + vx * seconds;
+      const py = y + vy * seconds + 64 * seconds ** 2;
+      const flicker = .68 + .32 * Math.sin(age * .055 + size * 8);
+      ink.globalAlpha = (1 - life) * flicker;
+      ink.fillStyle = color;
+      if (bright && size > 1.6) {
+        const span = size * (1.3 + flicker);
+        ink.fillRect(px - span, py - .35, span * 2, .7);
+        ink.fillRect(px - .35, py - span, .7, span * 2);
+      }
+      ink.fillRect(px - size / 2, py - size / 2, size, size);
+    }
+    ink.globalAlpha = 1;
+  }
+
+  function settle() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    layout = measure();
+    ink.clearRect(0, 0, layout.width, layout.height);
+    canvas.hidden = true;
+    placeLogo(layout.destination, 1);
+    setState("open");
+  }
+
+  function close() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    scene.hidden = true;
+    canvas.hidden = true;
+    waitingForHome = false;
+    setState("");
+  }
+
+  function reveal() {
+    const animated = !reducedMotion.matches && motionControl?.getAttribute("aria-pressed") !== "false";
+    scene.hidden = false;
+    layout = measure();
+    if (!animated) {
+      settle();
+      return;
+    }
+
+    const snapshot = snapshotWord();
+    const trail = createTrail();
+    canvas.hidden = false;
+    resizeParticles();
+    placeLogo(layout.origin, 0);
+    setState("flight");
+    const start = performance.now();
+
+    function animate(now) {
+      const time = now - start;
+      if (time >= duration + 530) {
+        settle();
+        return;
+      }
+      const progress = Math.min(1, time / duration);
+      placeLogo(flightAt(progress), progress);
+      ink.clearRect(0, 0, layout.width, layout.height);
+      drawWord(snapshot, time);
+      if (snapshot) drawGrains(snapshot.grains, time);
+      drawGrains(trail, time);
+      frame = requestAnimationFrame(animate);
+    }
+
+    frame = requestAnimationFrame(animate);
+  }
+
+  trigger.setAttribute("role", "button");
+  trigger.setAttribute("aria-label", "Présenter le monogramme TC");
+  trigger.setAttribute("aria-pressed", "false");
+  trigger.title = "Afficher ou masquer le monogramme TC";
+  trigger.addEventListener("click", event => {
+    event.preventDefault();
+    if (app.dataset.monogramme || waitingForHome) {
+      close();
+    } else if (app.dataset.rubrique !== "accueil") {
+      waitingForHome = true;
+      location.hash = "accueil";
+    } else {
+      reveal();
+    }
+  });
+  trigger.addEventListener("keydown", event => {
+    if (event.key === " ") {
+      event.preventDefault();
+      if (!event.repeat) trigger.click();
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    if (waitingForHome && app.dataset.rubrique === "accueil") {
+      waitingForHome = false;
+      trigger.focus({ preventScroll: true });
+      // Let the home composition replace the dimmed view behind the previous section.
+      requestAnimationFrame(() => {
+        if (app.dataset.rubrique === "accueil" && !app.dataset.monogramme) reveal();
+      });
+    } else if (app.dataset.rubrique !== "accueil" && app.dataset.monogramme) {
+      close();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && app.dataset.monogramme) close();
+  });
+  window.addEventListener("resize", () => {
+    if (app.dataset.monogramme) settle();
+  });
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches && app.dataset.monogramme === "flight") settle();
+  });
+  motionControl?.addEventListener("click", () => {
+    if (motionControl.getAttribute("aria-pressed") === "false" && app.dataset.monogramme === "flight") settle();
+  });
+})();
