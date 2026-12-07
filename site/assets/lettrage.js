@@ -8,49 +8,77 @@
 
   // Custom capitals in a 100-unit cap height. The T follows the monogram:
   // a long curved crossbar, a slightly tapered stem and a flared foot.
-  const glyphs = [
-    { width: 96, rings: [[
+  const glyphs = {
+    T: { width: 96, rings: [[
       [0, 0], [96, 0], [94, 18], [91, 18], [87, 10, 81, 8, 71, 8],
-      [58, 8], [56, 8, 55, 10, 55, 14], [54, 80],
-      [54, 92, 56, 95, 67, 97], [67, 100], [29, 100], [29, 97],
-      [40, 95, 42, 92, 42, 80], [41, 14], [41, 10, 40, 8, 38, 8], [25, 8],
+      [59, 8], [57, 8, 56, 10, 56, 14], [55, 80],
+      [55, 92, 57, 95, 67, 97], [67, 100], [29, 100], [29, 97],
+      [39, 95, 41, 92, 41, 80], [40, 14], [40, 10, 39, 8, 37, 8], [25, 8],
       [15, 8, 9, 10, 5, 18], [2, 18],
     ]] },
-    { width: 88, rings: [[
+    Y: { width: 88, rings: [[
       [0, 0], [33, 0], [33, 3], [26, 4, 24, 6, 28, 12], [48, 47],
       [68, 13], [72, 6, 72, 4, 64, 3], [64, 0], [88, 0], [88, 3],
-      [82, 4, 78, 8, 73, 16], [51, 54], [51, 81],
-      [51, 92, 53, 95, 63, 97], [63, 100], [26, 100], [26, 97],
-      [36, 95, 38, 92, 38, 81], [38, 56], [13, 14],
+      [82, 4, 78, 8, 73, 16], [52, 54], [52, 81],
+      [52, 92, 54, 95, 63, 97], [63, 100], [26, 100], [26, 97],
+      [35, 95, 37, 92, 37, 81], [37, 56], [13, 14],
       [9, 7, 5, 4, 0, 3],
     ]] },
-    { width: 72, rings: [[
-      [0, 0], [38, 0], [38, 3], [28, 5, 25, 8, 25, 19], [25, 87],
-      [25, 92, 27, 93, 33, 93], [49, 93], [58, 93, 64, 89, 69, 80],
+    L: { width: 72, rings: [[
+      [0, 0], [38, 0], [38, 3], [29, 5, 26, 8, 26, 19], [26, 87],
+      [26, 92, 28, 93, 33, 93], [49, 93], [58, 93, 64, 89, 69, 80],
       [72, 80], [68, 100], [0, 100], [0, 97],
-      [10, 95, 12, 91, 12, 81], [12, 19], [12, 8, 10, 5, 0, 3],
+      [9, 95, 11, 91, 11, 81], [11, 19], [11, 8, 9, 5, 0, 3],
     ]] },
-    { width: 74, rings: [[
+    E: { width: 74, rings: [[
       [0, 0], [69, 0], [71, 18], [68, 18], [64, 10, 58, 7, 48, 7],
-      [25, 7], [25, 44], [43, 44], [51, 44, 55, 42, 57, 34], [60, 34],
-      [60, 61], [57, 61], [55, 54, 51, 51, 43, 51], [25, 51], [25, 87],
-      [25, 91, 27, 93, 34, 93], [50, 93], [60, 93, 66, 89, 71, 80],
+      [26, 7], [26, 44], [43, 44], [51, 44, 55, 42, 57, 34], [60, 34],
+      [60, 61], [57, 61], [55, 54, 51, 51, 43, 51], [26, 51], [26, 87],
+      [26, 91, 28, 93, 34, 93], [50, 93], [60, 93, 66, 89, 71, 80],
       [74, 80], [70, 100], [0, 100], [0, 97],
-      [10, 95, 12, 91, 12, 81], [12, 19], [12, 8, 10, 5, 0, 3],
+      [9, 95, 11, 91, 11, 81], [11, 19], [11, 8, 9, 5, 0, 3],
     ]] },
-    { width: 88, rings: [[
+    R: { width: 88, rings: [[
       [0, 0], [40, 0], [63, 0, 75, 9, 75, 25], [75, 38, 67, 47, 53, 51],
       [77, 85], [81, 92, 85, 95, 88, 97], [88, 100], [66, 100],
-      [64, 96, 61, 91, 57, 85], [37, 54], [25, 54], [25, 81],
-      [25, 92, 27, 95, 37, 97], [37, 100], [0, 100], [0, 97],
-      [10, 95, 12, 91, 12, 81], [12, 19], [12, 8, 10, 5, 0, 3],
+      [64, 96, 61, 91, 57, 85], [37, 54], [26, 54], [26, 81],
+      [26, 92, 28, 95, 37, 97], [37, 100], [0, 100], [0, 97],
+      [9, 95, 11, 91, 11, 81], [11, 19], [11, 8, 9, 5, 0, 3],
     ], [
-      [25, 7], [25, 47], [35, 47], [52, 47, 61, 40, 61, 26],
+      [26, 7], [26, 47], [35, 47], [52, 47, 61, 40, 61, 26],
       [61, 13, 53, 7, 38, 7],
     ]] },
-  ];
+    C: { width: 91, rings: [[
+      [87, 2], [89, 26], [85, 26], [79, 12, 68, 5, 53, 5],
+      [31, 5, 17, 24, 17, 50], [17, 77, 32, 95, 54, 95],
+      [70, 95, 81, 88, 88, 74], [91, 75], [88, 92],
+      [76, 98, 65, 101, 52, 101], [20, 101, 1, 80, 1, 51],
+      [1, 21, 22, -1, 52, -1], [66, -1, 76, 3, 80, 5], [84, 5],
+    ]] },
+    A: { width: 95, rings: [[
+      [47, 0], [55, 0], [87, 85], [90, 93, 92, 96, 95, 97], [95, 100],
+      [61, 100], [61, 97], [72, 95, 74, 92, 70, 82], [63, 64],
+      [29, 64], [21, 84], [18, 93, 20, 95, 30, 97], [30, 100],
+      [0, 100], [0, 97], [7, 95, 11, 90, 15, 81],
+    ], [[46, 19], [32, 57], [60, 57]]] },
+    G: { width: 101, rings: [[
+      [87, 2], [89, 26], [85, 26], [79, 12, 68, 5, 53, 5],
+      [31, 5, 17, 24, 17, 50], [17, 77, 32, 95, 54, 95],
+      [64, 95, 73, 92, 79, 88], [79, 72], [79, 62, 76, 59, 65, 58],
+      [65, 55], [101, 55], [101, 58], [96, 59, 93, 62, 93, 72], [93, 90],
+      [81, 97, 67, 101, 52, 101], [20, 101, 1, 80, 1, 51],
+      [1, 21, 22, -1, 52, -1], [66, -1, 76, 3, 80, 5], [84, 5],
+    ]] },
+    N: { width: 97, rings: [[
+      [0, 0], [24, 0], [78, 75], [78, 18], [78, 8, 75, 5, 65, 3], [65, 0],
+      [97, 0], [97, 3], [88, 5, 85, 8, 85, 18], [85, 100], [78, 100],
+      [19, 19], [19, 82], [19, 92, 22, 95, 32, 97], [32, 100], [0, 100],
+      [0, 97], [9, 95, 12, 92, 12, 82], [12, 16], [12, 8, 8, 5, 0, 3],
+    ]] },
+  };
   const tracking = 14;
-  const wordWidth = glyphs.reduce((sum, glyph) => sum + glyph.width + tracking, -tracking);
+  const heroGlyphs = [..."TYLER"].map(letter => glyphs[letter]);
+  const wordWidth = heroGlyphs.reduce((sum, glyph) => sum + glyph.width + tracking, -tracking);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const reflection = document.createElement("canvas");
   const reflectionContext = reflection.getContext("2d");
@@ -67,7 +95,7 @@
       const x = random() * grain.width;
       const y = random() * grain.height;
       const length = 2 + random() * 12;
-      grainContext.fillStyle = index % 2 ? "#ffffff13" : "#0c182319";
+      grainContext.fillStyle = index % 2 ? "#ffffff09" : "#0c18230c";
       grainContext.fillRect(x, y, length, .55);
       if (x + length > grain.width) grainContext.fillRect(x - grain.width, y, length, .55);
     }
@@ -113,7 +141,7 @@
   }
 
   let left = -wordWidth / 2;
-  const letters = glyphs.map(glyph => {
+  const letters = heroGlyphs.map(glyph => {
     const rings = glyph.rings.map(commands => {
       const wall = flattenRing(commands, left);
       const normals = wall.map((point, index) => inwardNormal(point, wall[(index + 1) % wall.length]));
@@ -166,17 +194,17 @@
       const front = [];
       const rear = [];
       for (const { wall, surface, normals } of letter) {
-        const face = surface.map(point => project(point, 13));
-        const rim = wall.map(point => project(point, 10.5));
-        const backRim = wall.map(point => project(point, -10.5));
-        const back = surface.map(point => project(point, -13));
+        const face = surface.map(point => project(point, 17));
+        const rim = wall.map(point => project(point, 14.5));
+        const backRim = wall.map(point => project(point, -14.5));
+        const back = surface.map(point => project(point, -17));
         front.push(face);
         rear.push([...back].reverse());
 
         for (let index = 0; index < wall.length; index++) {
           const next = (index + 1) % wall.length;
           const [nx, ny] = normals[index];
-          const light = nx * (.54 * cosY - .33 * sinY) + ny * .83;
+          const light = nx * (-.35 * cosY + .48 * sinY) + ny * .68;
           addFace([[rim[index], backRim[index], backRim[next], rim[next]]], "wall", light);
           addFace([[face[index], rim[index], rim[next], face[next]]], "bevel", light + .25 * cosY);
           addFace([[backRim[index], back[index], back[next], backRim[next]]], "bevel", light - .25 * cosY);
@@ -189,21 +217,22 @@
   }
 
   function paintFaces(target, faces, centerY, scale, sweep, reflected) {
-    const metal = target.createLinearGradient(width * .47, centerY - 62 * scale, width * .54, centerY + 63 * scale);
-    metal.addColorStop(0, "#b3bac0");
-    metal.addColorStop(.19, "#e5e8e9");
-    metal.addColorStop(.40, "#adb8c0");
-    metal.addColorStop(.56, "#788692");
-    metal.addColorStop(.80, "#c3cdd5");
-    metal.addColorStop(1, "#a1adb8");
+    // The amber projector and silvery blue bounce from the original lettering.
+    const metal = target.createLinearGradient(0, centerY - 64 * scale, 0, centerY + 69 * scale);
+    metal.addColorStop(0, "#f3d9b8");
+    metal.addColorStop(.31, "#a5bed4");
+    metal.addColorStop(.49, "#dce8f1");
+    metal.addColorStop(.52, "#6a839c");
+    metal.addColorStop(.83, "#b4c6d6");
+    metal.addColorStop(1, "#7d95ae");
 
-    const sheen = target.createLinearGradient(sweep - width * .24, centerY + 53 * scale,
-      sweep + width * .24, centerY - 53 * scale);
-    sheen.addColorStop(0, "#faf5eb00");
-    sheen.addColorStop(.32, "#faf5eb08");
-    sheen.addColorStop(.49, "#faf5ebb0");
-    sheen.addColorStop(.58, "#f2f4f85c");
-    sheen.addColorStop(1, "#faf5eb00");
+    const sheen = target.createLinearGradient(sweep - width * .17, centerY + 89 * scale,
+      sweep + width * .17, centerY - 89 * scale);
+    sheen.addColorStop(0, "#ffe8c700");
+    sheen.addColorStop(.39, "#ffe8c700");
+    sheen.addColorStop(.52, "#ffe8c7c7");
+    sheen.addColorStop(.64, "#ffe8c700");
+    sheen.addColorStop(1, "#ffe8c700");
 
     for (const { rings, material, light } of faces) {
       target.beginPath();
@@ -224,8 +253,9 @@
           }
         }
       } else {
-        const brightness = material === "bevel" ? 57 + 33 * light : 36 + 28 * light;
-        target.fillStyle = `hsl(211, 13%, ${Math.max(14, Math.min(93, brightness))}%)`;
+        const brightness = material === "bevel" ? 59 + 34 * light : 34 + 27 * light;
+        const saturation = material === "bevel" ? 17 : 24;
+        target.fillStyle = `hsl(211, ${saturation}%, ${Math.max(14, Math.min(93, brightness))}%)`;
         target.fill();
         target.strokeStyle = target.fillStyle;
         target.lineWidth = .4;
@@ -244,24 +274,25 @@
     const centerX = width * .51;
     const centerY = height * centerRatio;
     const floor = height * floorRatio;
-    const sweep = width * (phase < 6500 ? .43 + phase / 6500 * .71 : 1.14);
+    const sweep = width * (-.22 + 1.44 * Math.min(1, (phase + 2100) / 5700));
     const faces = projectWord(yaw, pitch, scale, centerX, centerY);
 
     context.clearRect(0, 0, width, height);
 
     context.save();
-    context.translate(centerX, floor + scale * 5);
-    context.scale(1, .10);
-    const shadowRadius = width * (.14 + .25 * Math.abs(Math.cos(yaw)));
+    context.translate(centerX, floor + scale * 7);
+    context.scale(1, .16);
+    const shadowRadius = width * (.27 + .15 * Math.abs(Math.cos(yaw)));
     const shadow = context.createRadialGradient(0, 0, 0, 0, 0, shadowRadius);
-    shadow.addColorStop(0, "#03060862");
+    shadow.addColorStop(0, "#030608db");
+    shadow.addColorStop(.52, "#03060868");
     shadow.addColorStop(1, "#03060800");
     context.fillStyle = shadow;
     context.fillRect(-shadowRadius, -shadowRadius, shadowRadius * 2, shadowRadius * 2);
     context.restore();
 
     if (reflectionContext) {
-      const squeeze = .24;
+      const squeeze = .34;
       const origin = floor + squeeze * (centerY + 49 * scale);
       reflectionContext.clearRect(0, 0, width, height);
       reflectionContext.save();
@@ -270,8 +301,8 @@
       paintFaces(reflectionContext, faces, centerY, scale, sweep, true);
       reflectionContext.restore();
 
-      const fade = reflectionContext.createLinearGradient(0, floor - 4, 0, floor + 26 * scale);
-      fade.addColorStop(0, "#ffffff20");
+      const fade = reflectionContext.createLinearGradient(0, floor + 5 * scale, 0, floor + 38 * scale);
+      fade.addColorStop(0, "#ffffff32");
       fade.addColorStop(1, "#ffffff00");
       reflectionContext.globalCompositeOperation = "destination-in";
       reflectionContext.fillStyle = fade;
@@ -302,6 +333,66 @@
     reflectionContext?.setTransform(density, 0, 0, density, 0, 0);
     draw(reducedMotion.matches ? 0 : elapsed);
     if (width && height) stage.classList.add("is-rendered");
+  }
+
+  // Keep the side signature flat and readable. Both signatures share the same outlines.
+  function drawSignature() {
+    const name = document.querySelector(".rail-name");
+    const label = name?.querySelector("canvas");
+    const ink = label?.getContext("2d");
+    if (!ink) return;
+
+    function resizeSignature() {
+      const { width: availableWidth, height: availableHeight } = label.getBoundingClientRect();
+      if (!availableWidth || !availableHeight) return;
+      const stacked = getComputedStyle(name).getPropertyValue("--name-lines").trim() === "2";
+      const rows = stacked ? ["TYLER", "CALAGANE"] : ["TYLER CALAGANE"];
+      const spacing = 7;
+      const wordSpace = 34;
+      const lineHeight = 126;
+      const artworkHeight = (rows.length - 1) * lineHeight + 102;
+      const longest = Math.max(...rows.map(row => [...row].reduce((sum, character) =>
+        sum + (glyphs[character] ? glyphs[character].width + spacing : wordSpace), -spacing)));
+      const size = Math.min((availableWidth - 3) / longest, (availableHeight - 3) / artworkHeight);
+      const density = Math.min(window.devicePixelRatio || 1, 3);
+      label.width = Math.round(availableWidth * density);
+      label.height = Math.round(availableHeight * density);
+      ink.setTransform(size * density, 0, 0, size * density, density, 1.5 * density);
+
+      rows.forEach((row, index) => {
+        ink.save();
+        ink.translate(0, index * lineHeight);
+        const silver = ink.createLinearGradient(0, 0, 0, 100);
+        silver.addColorStop(0, "#f5f4ed");
+        silver.addColorStop(.55, "#eef3f8");
+        silver.addColorStop(1, "#b5c5d3");
+        ink.fillStyle = silver;
+        let x = 0;
+        for (const character of row) {
+          const glyph = glyphs[character];
+          if (!glyph) {
+            x += wordSpace;
+            continue;
+          }
+          ink.beginPath();
+          for (const [[startX, startY], ...segments] of glyph.rings) {
+            ink.moveTo(x + startX, startY);
+            for (const segment of segments) {
+              if (segment.length === 2) ink.lineTo(x + segment[0], segment[1]);
+              else ink.bezierCurveTo(x + segment[0], segment[1], x + segment[2], segment[3], x + segment[4], segment[5]);
+            }
+            ink.closePath();
+          }
+          ink.fill("evenodd");
+          x += glyph.width + spacing;
+        }
+        ink.restore();
+      });
+      name.classList.add("has-lettering");
+    }
+
+    resizeSignature();
+    new ResizeObserver(resizeSignature).observe(name);
   }
 
   function tick(now) {
@@ -341,5 +432,6 @@
   }).observe(stage);
 
   resize();
+  drawSignature();
   syncMotion();
 })();
