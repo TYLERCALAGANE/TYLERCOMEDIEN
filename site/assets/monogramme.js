@@ -8,8 +8,11 @@
   const card = scene?.querySelector(".monogram-card");
   const logo = scene?.querySelector(".monogram-front");
   const canvas = scene?.querySelector(".monogram-particles");
+  const erosion = scene?.querySelector(".monogram-erosion");
+  const dismiss = scene?.querySelector(".monogram-dismiss");
   const ink = canvas?.getContext("2d");
-  if (!trigger || !scene || !decor || !word || !flight || !card || !logo || !ink) return;
+  const metalInk = erosion?.getContext("2d");
+  if (!trigger || !scene || !decor || !word || !flight || !card || !logo || !ink || !erosion || !dismiss) return;
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 48rem)");
@@ -29,6 +32,7 @@
     if (state) app.dataset.monogramme = state;
     else delete app.dataset.monogramme;
     trigger.setAttribute("aria-pressed", String(Boolean(state)));
+    dismiss.hidden = state !== "open";
     document.dispatchEvent(new Event("monogramme:change"));
   }
 
@@ -66,6 +70,43 @@
       destination = { x, y: height * .42, size };
     }
 
+    // The visible strokes sit inside the photo, with a small perspective zoom.
+    // Keep the actual top of the T fixed while the bottom moves down.
+    const zoom = 700 / (700 - 8);
+    const aspect = 900 / 930;
+    const top = (.041 - .5) * aspect * zoom;
+    const bottom = (.99 - .5) * aspect * zoom;
+    const right = (.915 - .5) * zoom;
+    const left = (.5 - .073) * zoom;
+    const topEdge = destination.y + top * destination.size;
+    const margin = narrow.matches ? 10 : 18;
+    const chair = [
+      { left: pictureLeft + 1254 * pictureScale, top: chairTop },
+      { left: chairLeft, top: pictureTop + 628 * pictureScale },
+    ];
+    const rail = narrow.matches ? 0 : app.querySelector(".header").getBoundingClientRect().right;
+    const availableSize = x => Math.min(
+      (x - rail - margin) / left,
+      (width - x - margin) / right,
+      (height - 44 - topEdge) / (bottom - top),
+      ...chair.map(obstacle => Math.max(
+        (obstacle.left - margin - x) / right,
+        (obstacle.top - margin - topEdge) / (bottom - top),
+      )),
+    );
+    let landingX = destination.x;
+    let largerSize = availableSize(landingX);
+    if (narrow.matches) {
+      const shiftedX = landingX - width * .11;
+      const shiftedSize = availableSize(shiftedX);
+      if (shiftedSize > Math.max(largerSize, destination.size) + width * .035) {
+        landingX = shiftedX;
+        largerSize = shiftedSize;
+      }
+    }
+    const size = Math.max(destination.size, Math.min(destination.size * 1.53, largerSize));
+    destination = { x: landingX, y: topEdge - top * size, size };
+
     return {
       width, height, baseWidth, baseHeight, destination,
       origin: { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2, size: icon.width },
@@ -98,11 +139,11 @@
     card.style.transform = `rotateZ(${roll}deg) rotateY(${yaw}deg) rotateX(${pitch}deg)`;
   }
 
-  function resizeParticles() {
+  function resizeParticles(surface, target) {
     const density = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(layout.width * density);
-    canvas.height = Math.round(layout.height * density);
-    ink.setTransform(density, 0, 0, density, 0, 0);
+    surface.width = Math.round(layout.width * density);
+    surface.height = Math.round(layout.height * density);
+    target.setTransform(density, 0, 0, density, 0, 0);
   }
 
   function grainColor() {
@@ -111,16 +152,21 @@
   }
 
   function snapshotWord() {
-    const rect = word.getBoundingClientRect();
-    if (!word.width || !rect.width || !rect.height) return null;
+    const center = parseFloat(getComputedStyle(word.parentElement).getPropertyValue("--lettering-center")) || .32;
+    return snapshotArtwork(word, center + .23);
+  }
+
+  function snapshotArtwork(source, portion = 1) {
+    const fromLogo = source === logo;
+    const rect = source.getBoundingClientRect();
+    if (!rect.width || !rect.height || (fromLogo && !logo.naturalWidth)) return null;
     const pixels = document.createElement("canvas");
     pixels.width = Math.ceil(rect.width);
     pixels.height = Math.ceil(rect.height);
     const sample = pixels.getContext("2d", { willReadFrequently: true });
     if (!sample) return null;
-    sample.drawImage(word, 0, 0, pixels.width, pixels.height);
-    const center = parseFloat(getComputedStyle(word.parentElement).getPropertyValue("--lettering-center")) || .32;
-    const limit = Math.min(pixels.height, Math.ceil(pixels.height * (center + .23)));
+    sample.drawImage(source, 0, 0, pixels.width, pixels.height);
+    const limit = Math.min(pixels.height, Math.ceil(pixels.height * portion));
     const block = Math.max(3, Math.round(pixels.width / 285));
     const data = sample.getImageData(0, 0, pixels.width, limit).data;
     const cells = [];
@@ -130,11 +176,11 @@
       for (let x = 0; x + block <= pixels.width; x += block) {
         const middle = Math.floor(block / 2);
         const pixel = 4 * ((y + middle) * pixels.width + x + middle);
-        const alpha = data[pixel + 3];
-        if (alpha < 22) continue;
+        const signal = fromLogo ? Math.max(data[pixel], data[pixel + 1], data[pixel + 2]) : data[pixel + 3];
+        if (signal < (fromLogo ? 45 : 22)) continue;
         const delay = 95 + (x / pixels.width) * 465 + Math.random() * 315;
         cells.push({ x, y, delay });
-        if (alpha > 110 && Math.random() < .69) {
+        if (signal > (fromLogo ? 80 : 110) && Math.random() < .69) {
           grains.push({
             x: rect.left + x + middle, y: rect.top + y + middle, delay,
             vx: 24 + Math.random() * 148, vy: -74 + Math.random() * 134,
@@ -165,22 +211,22 @@
     return trail;
   }
 
-  function drawWord(snapshot, time) {
+  function drawDissolve(target, snapshot, time) {
     if (!snapshot) return;
     const { rect, pixels, cells, block, limit } = snapshot;
     const atmosphere = 1 - clamp(time / 650, 0, 1);
-    if (atmosphere > 0) {
-      ink.globalAlpha = atmosphere;
-      ink.drawImage(pixels, 0, limit, pixels.width, pixels.height - limit,
+    if (atmosphere > 0 && limit < pixels.height) {
+      target.globalAlpha = atmosphere;
+      target.drawImage(pixels, 0, limit, pixels.width, pixels.height - limit,
         rect.left, rect.top + limit, pixels.width, pixels.height - limit);
-      ink.globalAlpha = 1;
+      target.globalAlpha = 1;
     }
     if (time >= 920) return;
-    ink.globalAlpha = 1 - smooth(clamp((time - 490) / 430, 0, 1));
-    ink.drawImage(pixels, 0, 0, pixels.width, limit, rect.left, rect.top, pixels.width, limit);
-    ink.globalAlpha = 1;
+    target.globalAlpha = 1 - smooth(clamp((time - 490) / 430, 0, 1));
+    target.drawImage(pixels, 0, 0, pixels.width, limit, rect.left, rect.top, pixels.width, limit);
+    target.globalAlpha = 1;
     for (const { x, y, delay } of cells) {
-      if (time >= delay) ink.clearRect(rect.left + x, rect.top + y, block, block);
+      if (time >= delay) target.clearRect(rect.left + x, rect.top + y, block, block);
     }
   }
 
@@ -211,6 +257,8 @@
     layout = measure();
     ink.clearRect(0, 0, layout.width, layout.height);
     canvas.hidden = true;
+    erosion.hidden = true;
+    flight.hidden = false;
     placeLogo(layout.destination, 1);
     setState("open");
   }
@@ -220,15 +268,55 @@
     frame = 0;
     scene.hidden = true;
     canvas.hidden = true;
+    erosion.hidden = true;
+    flight.hidden = false;
     waitingForHome = false;
     setState("");
   }
 
+  function animationEnabled() {
+    return !reducedMotion.matches && motionControl?.getAttribute("aria-pressed") !== "false";
+  }
+
+  function restoreWord() {
+    if (app.dataset.monogramme === "restore") return;
+    if (document.activeElement === dismiss) trigger.focus({ preventScroll: true });
+    if (app.dataset.monogramme !== "open" || !animationEnabled() || !metalInk) {
+      close();
+      return;
+    }
+
+    const lettering = snapshotWord();
+    const silhouette = snapshotArtwork(logo);
+    setState("restore");
+    canvas.hidden = false;
+    erosion.hidden = false;
+    resizeParticles(canvas, ink);
+    resizeParticles(erosion, metalInk);
+    flight.hidden = true;
+    const start = performance.now();
+
+    function animate(now) {
+      const time = now - start;
+      const reassembly = clamp((time - 430) / 1350, 0, 1);
+      const reverseTime = 1360 * (1 - reassembly);
+      ink.clearRect(0, 0, layout.width, layout.height);
+      metalInk.clearRect(0, 0, layout.width, layout.height);
+      drawDissolve(metalInk, silhouette, time);
+      if (silhouette) drawGrains(silhouette.grains, time);
+      drawDissolve(ink, lettering, reverseTime);
+      if (lettering) drawGrains(lettering.grains, reverseTime);
+      if (reassembly === 1) close();
+      else frame = requestAnimationFrame(animate);
+    }
+
+    frame = requestAnimationFrame(animate);
+  }
+
   function reveal() {
-    const animated = !reducedMotion.matches && motionControl?.getAttribute("aria-pressed") !== "false";
     scene.hidden = false;
     layout = measure();
-    if (!animated) {
+    if (!animationEnabled()) {
       settle();
       return;
     }
@@ -236,7 +324,7 @@
     const snapshot = snapshotWord();
     const trail = createTrail();
     canvas.hidden = false;
-    resizeParticles();
+    resizeParticles(canvas, ink);
     placeLogo(layout.origin, 0);
     setState("flight");
     const start = performance.now();
@@ -250,7 +338,7 @@
       const progress = Math.min(1, time / duration);
       placeLogo(flightAt(progress), progress);
       ink.clearRect(0, 0, layout.width, layout.height);
-      drawWord(snapshot, time);
+      drawDissolve(ink, snapshot, time);
       if (snapshot) drawGrains(snapshot.grains, time);
       drawGrains(trail, time);
       frame = requestAnimationFrame(animate);
@@ -265,7 +353,9 @@
   trigger.title = "Afficher ou masquer le monogramme TC";
   trigger.addEventListener("click", event => {
     event.preventDefault();
-    if (app.dataset.monogramme || waitingForHome) {
+    if (app.dataset.monogramme) {
+      restoreWord();
+    } else if (waitingForHome) {
       close();
     } else if (app.dataset.rubrique !== "accueil") {
       waitingForHome = true;
@@ -274,6 +364,7 @@
       reveal();
     }
   });
+  dismiss.addEventListener("click", restoreWord);
   trigger.addEventListener("keydown", event => {
     if (event.key === " ") {
       event.preventDefault();
@@ -293,15 +384,20 @@
     }
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && app.dataset.monogramme) close();
+    if (event.key === "Escape" && app.dataset.monogramme) restoreWord();
   });
   window.addEventListener("resize", () => {
-    if (app.dataset.monogramme) settle();
+    if (app.dataset.monogramme === "restore") close();
+    else if (app.dataset.monogramme) settle();
   });
   reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches && app.dataset.monogramme === "flight") settle();
+    if (!reducedMotion.matches) return;
+    if (app.dataset.monogramme === "flight") settle();
+    else if (app.dataset.monogramme === "restore") close();
   });
   motionControl?.addEventListener("click", () => {
-    if (motionControl.getAttribute("aria-pressed") === "false" && app.dataset.monogramme === "flight") settle();
+    if (motionControl.getAttribute("aria-pressed") !== "false") return;
+    if (app.dataset.monogramme === "flight") settle();
+    else if (app.dataset.monogramme === "restore") close();
   });
 })();
