@@ -97,9 +97,9 @@ def afficher_rubrique(rubrique, niveau):
     titre = escape(rubrique["titre"])
     resume = escape(rubrique["resume"])
     fiches = "".join(afficher_fiche(fiche, niveau + 1) for fiche in rubrique["fiches"])
-    liste = f'<ul class="fiches">{fiches}</ul>' if fiches else ""
+    liste = f'<ul class="fiches">{fiches}</ul>' if fiches else '<p class="rubrique-vide">La sélection de médias sera prochainement disponible.</p>'
     return (
-        f'<section class="collection" id="{identifiant}" aria-labelledby="titre-{identifiant}">'
+        f'<section class="collection{"" if niveau == 3 else " vue"}" id="{identifiant}" aria-labelledby="titre-{identifiant}"{"" if niveau == 3 else " data-vue"}>'
         f'<h{niveau} id="titre-{identifiant}">{titre}</h{niveau}>'
         f'<p class="resume">{resume}</p>{liste}</section>'
     )

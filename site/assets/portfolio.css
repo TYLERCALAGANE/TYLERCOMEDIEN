@@ -1,0 +1,140 @@
+.portfolio-app {
+  --side: clamp(1.35rem, 4vw, 4.5rem);
+  background: #0c151e;
+}
+.portfolio-app [hidden] { display: none !important; }
+.portfolio-app .decor { position: fixed; inset: 0; z-index: -1; height: auto; background-position: 54% 60%; }
+.portfolio-app .decor::after {
+  background: linear-gradient(90deg, #070e17ec, #070e1780 43%, #070e1708 72%),
+    linear-gradient(0deg, #08121fe6, transparent 38%, #08121f70);
+}
+.portfolio-app .hero-stage { inset: 12% 3% 15% 40%; transition: opacity .5s; }
+.portfolio-app .header {
+  min-height: 5.3rem; padding: 1.15rem var(--side); gap: 2rem;
+  background: linear-gradient(#0a121db3, #0a121d10); border-bottom-color: #b6c4d01f;
+}
+.portfolio-app .signature { font-size: 2.45rem; }
+.portfolio-app .rubriques-nav { gap: clamp(.85rem, 2.15vw, 2.2rem); }
+.rubriques-nav a { position: relative; white-space: nowrap; padding: .6rem 0; color: #e0e5e9bb; transition: color .2s; }
+.rubriques-nav a::after {
+  content: ''; position: absolute; bottom: .1rem; left: 0; width: 0; height: 1px;
+  background: var(--gold); transition: width .2s;
+}
+.rubriques-nav a[aria-current="page"] { color: #f7e9d4; }
+.rubriques-nav a[aria-current="page"]::after, .rubriques-nav a:hover::after { width: 100%; }
+.portfolio-app main { padding: clamp(1rem, 3vh, 2rem) var(--side); }
+.portfolio-app .vue {
+  width: min(100%, 76rem); margin-inline: auto; padding: clamp(1.5rem, 4vw, 4rem);
+  background: #0b1825c7; border: 1px solid #afc5d527; border-radius: .65rem;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.portfolio-app .hero {
+  isolation: auto; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: transparent; padding-left: 0; padding-block: 2rem; min-height: 35rem; overflow: visible;
+}
+.portfolio-app .hero-copy { width: min(100%, 34rem); }
+.portfolio-app .role { letter-spacing: .19em; font-size: .73rem; }
+.portfolio-app h1 { font-size: clamp(5.3rem, 10.1vw, 10rem); line-height: .78; margin-block: 1.4rem; }
+.portfolio-app h2 { font-size: clamp(2.6rem, 5vw, 4.7rem); line-height: 1; }
+.portfolio-app .hero-detail { margin-top: 1.8rem; color: #e3e7eacc; font-size: .98rem; letter-spacing: .035em; }
+.portfolio-app .actions { margin-top: 2rem; }
+.portfolio-app .button { border-radius: .2rem; font-weight: 550; }
+.portfolio-app .intro { grid-template-columns: minmax(10rem, .6fr) minmax(0, 1fr); gap: 2rem 5rem; }
+.portfolio-app .bio p { color: #e1e6e9cc; font-size: .95rem; line-height: 1.7; }
+.portfolio-app .bio p:first-child { font: 1.65rem/1.3 var(--serif); color: var(--ink); }
+.portfolio-app .bio .bio-source { font-size: .75rem; }
+.portfolio-app .portfolio h2 { margin: 0 0 1.2rem; }
+.filtres { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 1.5rem; }
+.filtres a {
+  font-size: .78rem; padding: .55rem .85rem; border-radius: 2rem;
+  border: 1px solid #c1d5e22b; color: #d3dfe6c9; transition: background .2s;
+}
+.filtres a:hover, .filtres a[aria-current] { background: #c3d6e71c; color: var(--ink); border-color: #d2ae7b88; }
+.portfolio-app .screen-grid { gap: 1rem 2rem; }
+.portfolio-app .collection { padding: 0; border: 0; }
+.portfolio-app .screen-grid .collection { padding: 1.1rem 0; border-top: 1px solid #c0d3e12b; }
+.portfolio-app .screen-grid .collection h3 { font: 400 1.5rem/1.1 var(--serif); }
+.portfolio-app .collection.vue { padding: clamp(1.5rem, 4vw, 4rem); }
+.portfolio-app .collections { display: contents; }
+.portfolio-app .vue > .fiches { margin-top: 1.5rem; }
+.portfolio-app .fiches { display: grid; gap: 1.25rem; }
+.portfolio-app .fiche { margin-top: .5rem; padding-top: 1rem; border-top-color: #b4cde120; }
+.portfolio-app .fiche h3, .portfolio-app .fiche h4 { font: 500 1.1rem/1.4 var(--sans); letter-spacing: -.025em; }
+.portfolio-app .fiche p { max-width: 62ch; font-size: .9rem; color: #d6e1e5b3; line-height: 1.65; }
+.portfolio-app .media { margin-top: .8rem; gap: .7rem; }
+.portfolio-app .media a {
+  display: inline-flex; gap: .6rem; color: #e5c7a2; font-size: .82rem;
+  text-decoration: none; padding-block: .2rem; border-bottom: 1px solid #d2ae7b4d;
+}
+.portfolio-app .media a::after { content: '↗'; }
+.portfolio-app .media img, .portfolio-app .media video { border-radius: .35rem; }
+.rubrique-vide { color: #c8d7e099; margin-top: 2rem; font-size: .9rem; }
+.portfolio-app .contact { color: var(--ink); }
+.portfolio-app .contact-inner { padding: 0; display: grid; gap: 1.8rem; justify-content: start; }
+.portfolio-app .contact-inner h2 { max-width: 12ch; font-style: italic; }
+.portfolio-app .contact-inner p { max-width: 43ch; color: #d6e1e5ba; font-size: .98rem; line-height: 1.6; }
+.portfolio-app .contact-links { gap: 2rem; }
+.portfolio-app .contact-links a { border-bottom-color: #d2ae7b77; padding-block: .75rem; }
+.portfolio-app .contact-links span { color: var(--gold); }
+.portfolio-app .footer {
+  padding: .8rem var(--side); min-height: 3.3rem; align-items: center;
+  font-size: .72rem; color: #c3d2db9e; gap: 1rem;
+}
+.portfolio-app .footer > a:first-of-type { margin-right: auto; }
+.portfolio-app .hero-motion { position: static; width: 2rem; height: 2rem; flex-shrink: 0; order: 2; background: transparent; border-color: #9ebcd536; }
+.portfolio-app .hero-motion-icon { transform: scale(.8); }
+.portfolio-app .hero-motion[aria-pressed="false"] .hero-motion-icon { transform: scale(.8) translateX(1px); }
+.portfolio-app.navigation-active {
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+}
+.navigation-active main { display: grid; min-height: 0; }
+.navigation-active .vue { min-height: 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #9bbad34d transparent; align-self: center; }
+.navigation-active .hero { height: 100%; min-height: 0; display: grid; align-items: center; }
+.navigation-active .hero-copy { padding-block: 1rem; }
+.navigation-active[data-rubrique]:not([data-rubrique="accueil"]) .hero-stage { opacity: .13; }
+.navigation-active .vue:focus, .navigation-active h2:focus, .navigation-active h1:focus { outline: none; }
+@media (min-width: 75rem) {
+  .portfolio-app .vue:not(.hero) { width: min(100%, 70rem); }
+}
+@media (max-width: 58rem) {
+  .portfolio-app .header { gap: 1rem; padding-block: .7rem; min-height: 4.4rem; }
+  .portfolio-app .rubriques-nav { gap: .15rem 1rem; font-size: .79rem; }
+  .portfolio-app .intro { grid-template-columns: 1fr; gap: 1.5rem; }
+  .portfolio-app h1 { font-size: clamp(4.4rem, 11vw, 7rem); }
+}
+@media (max-width: 40rem) {
+  .portfolio-app { --side: 1.1rem; }
+  .portfolio-app .header { align-items: start; gap: .9rem; }
+  .portfolio-app .signature { padding-top: .3rem; font-size: 2.1rem; }
+  .portfolio-app .rubriques-nav { display: grid; grid-template-columns: repeat(4, auto); gap: .1rem .7rem; justify-content: end; font-size: .7rem; }
+  .portfolio-app .rubriques-nav a { padding-block: .5rem; }
+  .portfolio-app .decor { background-position: 69% 50%; }
+  .portfolio-app .decor::after { background: linear-gradient(0deg, #07111fee 0%, #07111fa6 41%, transparent 88%); }
+  .portfolio-app .hero-stage { inset: 8% 2% 49% 2%; }
+  .portfolio-app .hero { align-items: end; padding: 0 0 1rem; }
+  .portfolio-app .hero-copy { padding-top: 30vh; }
+  .portfolio-app h1 { font-size: clamp(3.9rem, 17vw, 6.2rem); }
+  .portfolio-app .role { font-size: .65rem; }
+  .portfolio-app .hero-detail { margin-top: 1.3rem; font-size: .85rem; }
+  .portfolio-app .actions { margin-top: 1.2rem; gap: 1.1rem; }
+  .portfolio-app .actions a { font-size: .76rem; }
+  .portfolio-app .button { padding: .8rem 1rem; }
+  .portfolio-app main { padding-block: .7rem; }
+  .portfolio-app .vue, .portfolio-app .collection.vue { padding: 1.4rem; }
+  .portfolio-app .screen-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .portfolio-app h2 { font-size: 2.55rem; }
+  .portfolio-app .bio p { font-size: .87rem; }
+  .portfolio-app .footer { min-height: 2.8rem; padding-block: .4rem; }
+  .filtres { gap: .4rem; }
+  .filtres a { font-size: .7rem; padding: .5rem .65rem; }
+}
+@media (max-height: 38rem) and (min-width: 40.01rem) {
+  .portfolio-app .header { min-height: 3.5rem; padding-block: .45rem; }
+  .portfolio-app h1 { font-size: clamp(3.5rem, 12vh, 6rem); }
+  .portfolio-app .hero-detail { margin-top: 1.2rem; }
+  .portfolio-app .actions { margin-top: 1.1rem; }
+  .portfolio-app .hero-stage { inset-block: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-app * { transition: none !important; }
+}
