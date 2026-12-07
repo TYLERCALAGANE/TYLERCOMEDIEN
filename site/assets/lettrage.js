@@ -115,48 +115,58 @@
   const beamBases = [-50, 48, -28, 30];
   const beamMotion = studioBeams.map((element, index) => ({
     element, base: beamBases[index], from: beamBases[index], target: beamBases[index],
-    start: 0, duration: 0,
+    intensityFrom: 1, intensityTarget: 1, start: 0, duration: 0,
   }));
   let lightFrame = 0;
   let lightPrevious = 0;
   let lightElapsed = 0;
   let lightSweep = .5;
+  let lightIntensity = 1;
 
   function nextAngle(beam) {
     let target;
     do {
-      target = beam.base - 25 + Math.random() * 50;
-    } while (Math.abs(target - beam.from) < 13);
+      target = beam.base - 45 + Math.random() * 90;
+    } while (Math.abs(target - beam.from) < 23);
     return target;
   }
 
   function drawLights() {
     if (!beamMotion.length) return;
+    const intensities = [];
     const angles = beamMotion.map(beam => {
       if (!beam.duration) {
         beam.target = nextAngle(beam);
+        beam.intensityTarget = .8 + Math.random() * .4;
         beam.duration = 1800 + Math.random() * 1600;
       }
       const progress = Math.min(1, (lightElapsed - beam.start) / beam.duration);
       const ease = progress * progress * (3 - 2 * progress);
       const angle = beam.from + (beam.target - beam.from) * ease;
+      const intensity = beam.intensityFrom + (beam.intensityTarget - beam.intensityFrom) * ease;
+      intensities.push(intensity);
       beam.element.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-      beam.element.style.opacity = (.65 + .22 * (1 - Math.abs(angle - beam.base) / 25)).toFixed(2);
+      beam.element.style.opacity = (.75 * intensity).toFixed(3);
       if (progress === 1) {
         beam.from = beam.target;
+        beam.intensityFrom = beam.intensityTarget;
         beam.target = nextAngle(beam);
+        beam.intensityTarget = .8 + Math.random() * .4;
         beam.start = lightElapsed;
         beam.duration = 1800 + Math.random() * 1600;
       }
       return angle;
     });
     // The upper right projector drives the sweep across both metal signatures.
-    lightSweep = Math.max(0, Math.min(1, (angles[3] - 5) / 50));
+    lightSweep = Math.max(0, Math.min(1, (angles[3] + 15) / 90));
+    lightIntensity = intensities[3] ?? 1;
     document.body.style.setProperty("--studio-sweep", `${(lightSweep * 100).toFixed(2)}%`);
+    document.body.style.setProperty("--studio-glint-opacity", (.8 * lightIntensity).toFixed(3));
     if (studioFloor) {
       const shift = (angles[0] + 50) * 1.3 + (angles[1] - 48) * 1.3 + (angles[3] - 30) * .8;
       studioFloor.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
-      studioFloor.style.opacity = (.55 + .3 * lightSweep).toFixed(2);
+      studioFloor.style.opacity = ((.55 + .3 * lightSweep) *
+        (intensities.reduce((sum, intensity) => sum + intensity, 0) / intensities.length)).toFixed(3);
     }
   }
 
@@ -302,8 +312,11 @@
         target.fillStyle = metal;
         target.fill("evenodd");
         if (!reflected) {
+          target.save();
+          target.globalAlpha = .8 * lightIntensity;
           target.fillStyle = sheen;
           target.fill("evenodd");
+          target.restore();
           if (brushedMetal) {
             target.fillStyle = brushedMetal;
             target.fill("evenodd");
@@ -499,7 +512,9 @@
           beam.element.style.opacity = ".38";
         }
         lightSweep = .5;
+        lightIntensity = 1;
         document.body.style.setProperty("--studio-sweep", "50%");
+        document.body.style.setProperty("--studio-glint-opacity", ".8");
         if (studioFloor) {
           studioFloor.style.transform = "translate3d(0, 0, 0)";
           studioFloor.style.opacity = ".38";

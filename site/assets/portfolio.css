@@ -366,7 +366,7 @@
   background-position: var(--studio-sweep, 50%) 50%;
   transition: opacity .55s ease;
 }
-.portfolio-app[data-monogramme="open"] .monogram-card.has-metal-mask::after { opacity: .88; }
+.portfolio-app[data-monogramme="open"] .monogram-card.has-metal-mask::after { opacity: var(--studio-glint-opacity, .8); }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-app[data-monogramme="open"] .monogram-card::after { opacity: .3; background-position: 50% 50%; }
 }
