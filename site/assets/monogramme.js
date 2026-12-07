@@ -34,6 +34,7 @@
     trigger.setAttribute("aria-pressed", String(Boolean(state)));
     trigger.setAttribute("aria-label", state ? "Afficher le lettrage TYLER" : "Présenter le monogramme TC");
     dismiss.hidden = state !== "open";
+    syncGlints();
     document.dispatchEvent(new Event("monogramme:change"));
   }
 
@@ -279,6 +280,10 @@
     return !reducedMotion.matches && motionControl?.getAttribute("aria-pressed") !== "false";
   }
 
+  function syncGlints() {
+    app.classList.toggle("monogram-motion-paused", !animationEnabled() || document.hidden);
+  }
+
   function restoreWord() {
     if (app.dataset.monogramme === "restore") return;
     if (document.activeElement === dismiss) trigger.focus({ preventScroll: true });
@@ -396,15 +401,18 @@
     else if (app.dataset.monogramme) settle();
   });
   reducedMotion.addEventListener("change", () => {
+    syncGlints();
     if (!reducedMotion.matches) return;
     if (app.dataset.monogramme === "flight") settle();
     else if (app.dataset.monogramme === "restore") close();
   });
   motionControl?.addEventListener("click", () => {
+    syncGlints();
     if (motionControl.getAttribute("aria-pressed") !== "false") return;
     if (app.dataset.monogramme === "flight") settle();
     else if (app.dataset.monogramme === "restore") close();
   });
+  document.addEventListener("visibilitychange", syncGlints);
 
   if (app.dataset.rubrique === "accueil") {
     scene.hidden = false;

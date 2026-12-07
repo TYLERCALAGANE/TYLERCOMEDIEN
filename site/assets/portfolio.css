@@ -307,3 +307,27 @@
 .monogram-depth { filter: grayscale(1) brightness(.48) contrast(1.7); }
 .monogram-depth:first-child { transform: translateZ(-5px); }
 .monogram-depth:nth-child(3) { transform: translateZ(5px); }
+.monogram-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  transform: translateZ(9px); backface-visibility: hidden;
+  background: linear-gradient(112deg,
+    transparent 25%, #cbdced13 37%, #f9e3b827 43%, #f6f9ff21 48%,
+    #b9d1e01c 54%, transparent 68%);
+  background-size: 210% 100%;
+  mask: url("identite-tc.jpg") center / 100% 100% no-repeat;
+  mask-mode: luminance;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: monogram-metal-waves 11s ease-in-out infinite alternate;
+  animation-play-state: paused;
+  transition: opacity .55s ease;
+}
+.portfolio-app[data-monogramme="open"] .monogram-card::after { opacity: .7; }
+.portfolio-app[data-monogramme="open"]:not(.monogram-motion-paused) .monogram-card::after { animation-play-state: running; }
+@keyframes monogram-metal-waves {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-app[data-monogramme="open"] .monogram-card::after { opacity: .3; animation: none; background-position: 50% 50%; }
+}
