@@ -112,7 +112,7 @@
   .portfolio-app .decor::after { background: linear-gradient(0deg, #07111fee 0%, #07111fa6 41%, transparent 88%); }
   .portfolio-app .hero-stage { inset: 8% 2% 49% 2%; }
   .portfolio-app .hero { align-items: end; padding: 0 0 1rem; }
-  .portfolio-app .hero-copy { padding-top: 30vh; }
+  .portfolio-app .hero-copy { padding-top: 0; }
   .portfolio-app h1 { font-size: clamp(3.9rem, 17vw, 6.2rem); }
   .portfolio-app .role { font-size: .65rem; }
   .portfolio-app .hero-detail { margin-top: 1.3rem; font-size: .85rem; }
@@ -137,4 +137,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-app * { transition: none !important; }
+}
+
+@media (max-width: 22rem) {
+  .portfolio-app .header { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: .75rem; }
+  .portfolio-app .rubriques-nav { grid-template-columns: repeat(3, auto); gap: .05rem .6rem; }
+  .portfolio-app .hero h1 { font-size: 3.4rem; margin-block: 1rem; }
+  .portfolio-app .hero .actions { gap: .7rem; }
+  .portfolio-app .hero .actions a { font-size: .72rem; }
+  .portfolio-app .hero .button { padding-inline: .8rem; }
 }
