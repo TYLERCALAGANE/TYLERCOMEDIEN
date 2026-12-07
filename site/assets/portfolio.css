@@ -210,8 +210,8 @@
   .portfolio-app .rubriques-nav a:hover, .portfolio-app .rubriques-nav a[aria-current="page"] { transform: none; }
   .portfolio-app main { grid-column: 1; grid-row: 2; padding: .5rem var(--side); }
   .portfolio-app .footer { grid-column: 1; grid-row: 3; }
-  .portfolio-app .hero-stage { inset: 43% 0 7% 0; }
-  .portfolio-app .decor { background-position: 65% center; }
+  .portfolio-app .hero-stage { inset: 31% 0 39% 0; }
+  .portfolio-app .decor { background-position: 89% center; }
 }
 @media (max-width: 28rem) {
   .portfolio-app .rubriques-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
@@ -219,5 +219,5 @@
   .portfolio-app .header { gap: .5rem; padding-top: .7rem; }
   .portfolio-app .rail-title .role { font-size: .53rem; }
   .portfolio-app .rail-title > a { font-size: 2.25rem; }
-  .portfolio-app .hero-stage { inset: 49% 0 3% 0; }
+  .portfolio-app .hero-stage { inset: 31% 0 39% 0; }
 }
