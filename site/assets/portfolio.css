@@ -147,3 +147,77 @@
   .portfolio-app .hero .actions a { font-size: .72rem; }
   .portfolio-app .hero .button { padding-inline: .8rem; }
 }
+
+/* A permanent side rail keeps every destination one click away. */
+.portfolio-app .decor { background-image: url("plateau-cinema.jpg"); background-position: center 61%; }
+.portfolio-app .decor::after {
+  background: linear-gradient(90deg, #07111ddd 0%, #07111da8 18%, #07111d24 48%, #07111d00 80%),
+    linear-gradient(0deg, #07111dc9, transparent 26%);
+}
+.portfolio-app.navigation-active {
+  grid-template-columns: clamp(14.5rem, 19.5vw, 21rem) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.portfolio-app .header {
+  grid-column: 1; grid-row: 1 / 3; min-height: 0; min-width: 0;
+  padding: clamp(1.6rem, 4.5vh, 3.2rem) 1rem 2rem clamp(1.2rem, 3vw, 3.8rem);
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  gap: clamp(1.5rem, 4vh, 3rem); overflow-y: auto; overflow-x: hidden;
+  background: linear-gradient(90deg, #07111ddd, #07111d83 78%, transparent);
+  border: 0; scrollbar-width: thin;
+}
+.portfolio-app .rail-title .role { font-size: clamp(.58rem, .78vw, .73rem); gap: .45rem; letter-spacing: .13em; white-space: nowrap; }
+.portfolio-app .rail-title > a {
+  display: block; width: max-content; max-width: 100%; margin-top: 1.15rem;
+  font: 400 clamp(2.4rem, 3.5vw, 4.4rem)/.87 var(--serif); letter-spacing: -.065em;
+  color: #f4f0e9;
+}
+.portfolio-app .rail-title em { display: block; font-weight: 400; margin-top: .18em; }
+.portfolio-app .rubriques-nav {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  gap: clamp(.4rem, 1.3vh, .85rem); font-size: clamp(.8rem, 1vw, .98rem); width: min(100%, 16rem);
+}
+.portfolio-app .rubriques-nav a {
+  display: block; padding: clamp(.65rem, 1.2vh, .85rem) 1.1rem;
+  border: 1px solid #d5e8f536; border-radius: 2rem;
+  background: #d3e4f014; color: #e7eef4d9;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: background .2s, border-color .2s, color .2s, transform .2s;
+}
+.portfolio-app .rubriques-nav a::after { display: none; }
+.portfolio-app .rubriques-nav a:hover, .portfolio-app .rubriques-nav a:focus-visible,
+.portfolio-app .rubriques-nav a[aria-current="page"] {
+  background: #d5e4f055; border-color: #e6d2b6b0; color: #fffaf0; transform: translateX(.35rem);
+}
+.portfolio-app main { grid-column: 2; grid-row: 1; padding: clamp(1rem, 3vh, 2rem) clamp(1rem, 4vw, 4rem); }
+.portfolio-app .vue:not(.hero), .portfolio-app .collection.vue { width: min(100%, 67rem); }
+.portfolio-app .hero { background: transparent; }
+.portfolio-app .hero-stage { inset: 14% 10% 27% 28%; }
+.portfolio-app .footer { grid-column: 2; grid-row: 2; justify-content: flex-end; background: transparent; }
+.portfolio-app .footer > a:first-of-type { margin-right: 0; }
+.portfolio-app .hero-motion { order: 2; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 48rem) {
+  .portfolio-app.navigation-active { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .portfolio-app .header {
+    grid-column: 1; grid-row: 1; padding: 1.1rem var(--side) .8rem;
+    gap: .8rem; overflow: visible; background: linear-gradient(#07111de8, #07111d6b); max-height: 55dvh;
+  }
+  .portfolio-app .rail-title > a { font-size: clamp(2.3rem, 8vw, 3.4rem); margin-top: .4rem; }
+  .portfolio-app .rail-title em { display: inline; margin-left: .1em; }
+  .portfolio-app .rubriques-nav { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; font-size: .73rem; }
+  .portfolio-app .rubriques-nav a { text-align: center; padding: .56rem .2rem; white-space: normal; }
+  .portfolio-app .rubriques-nav a:hover, .portfolio-app .rubriques-nav a[aria-current="page"] { transform: none; }
+  .portfolio-app main { grid-column: 1; grid-row: 2; padding: .5rem var(--side); }
+  .portfolio-app .footer { grid-column: 1; grid-row: 3; }
+  .portfolio-app .hero-stage { inset: 43% 0 7% 0; }
+  .portfolio-app .decor { background-position: 65% center; }
+}
+@media (max-width: 28rem) {
+  .portfolio-app .rubriques-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  .portfolio-app .rubriques-nav a { padding-block: .4rem; font-size: .7rem; }
+  .portfolio-app .header { gap: .5rem; padding-top: .7rem; }
+  .portfolio-app .rail-title .role { font-size: .53rem; }
+  .portfolio-app .rail-title > a { font-size: 2.25rem; }
+  .portfolio-app .hero-stage { inset: 49% 0 3% 0; }
+}
