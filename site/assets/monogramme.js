@@ -24,6 +24,25 @@
   const mix = (start, end, amount) => start + (end - start) * amount;
   const smooth = value => value * value * (3 - 2 * value);
 
+  // Keep the moving highlight on the metal, away from the dark photograph.
+  function prepareMetalMask() {
+    if (!logo.naturalWidth) return;
+    const mask = document.createElement("canvas");
+    mask.width = 465;
+    mask.height = 450;
+    const ctx = mask.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(logo, 0, 0, mask.width, mask.height);
+    const pixels = ctx.getImageData(0, 0, mask.width, mask.height);
+    for (let index = 0; index < pixels.data.length; index += 4) {
+      const luminance = .21 * pixels.data[index] + .72 * pixels.data[index + 1] + .07 * pixels.data[index + 2];
+      pixels.data[index + 3] = Math.round(255 * clamp((luminance - 75) / 85, 0, 1));
+    }
+    ctx.putImageData(pixels, 0, 0);
+    card.style.setProperty("--metal-mask", `url("${mask.toDataURL("image/png")}")`);
+    card.classList.add("has-metal-mask");
+  }
+
   let frame = 0;
   let waitingForHome = false;
   let layout;
@@ -418,4 +437,6 @@
     scene.hidden = false;
     settle();
   }
+  if (logo.complete) prepareMetalMask();
+  else logo.addEventListener("load", prepareMetalMask, { once: true });
 })();

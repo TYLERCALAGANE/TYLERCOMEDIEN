@@ -274,7 +274,8 @@
     const centerX = width * .51;
     const centerY = height * centerRatio;
     const floor = height * floorRatio;
-    const sweep = width * (-.22 + 1.44 * Math.min(1, (phase + 2100) / 5700));
+    // Let the steel catch the same slow sweep as the moving studio beams.
+    const sweep = width * (.5 - .72 * Math.cos(2 * Math.PI * phase / 18000));
     const faces = projectWord(yaw, pitch, scale, centerX, centerY);
 
     context.clearRect(0, 0, width, height);
@@ -333,6 +334,17 @@
     reflectionContext?.setTransform(density, 0, 0, density, 0, 0);
     draw(reducedMotion.matches ? 0 : elapsed);
     if (width && height) stage.classList.add("is-rendered");
+  }
+
+  function resizeStudioLights() {
+    const lights = scene?.querySelector(".studio-lights");
+    if (!lights) return;
+    const { width: sceneWidth, height: sceneHeight } = scene.getBoundingClientRect();
+    const scale = Math.max(sceneWidth / 1536, sceneHeight / 1024);
+    const narrow = matchMedia("(max-width: 48rem)").matches;
+    const x = (sceneWidth - 1536 * scale) * (narrow ? .89 : .5);
+    const y = (sceneHeight - 1024 * scale) * (narrow ? .5 : .61);
+    lights.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
   }
 
   // Keep the side signature flat and readable. Both signatures share the same outlines.
@@ -428,12 +440,14 @@
   document.addEventListener("monogramme:change", syncMotion);
   reducedMotion.addEventListener("change", syncMotion);
   new ResizeObserver(resize).observe(stage);
+  if (scene) new ResizeObserver(resizeStudioLights).observe(scene);
   new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting;
     syncMotion();
   }).observe(stage);
 
   resize();
+  resizeStudioLights();
   drawSignature();
   syncMotion();
 })();
