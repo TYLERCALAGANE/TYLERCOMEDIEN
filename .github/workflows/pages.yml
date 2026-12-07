@@ -14,10 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publier:
-    environment:
-      name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+  construire:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le dépôt
@@ -30,6 +27,14 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+  publier:
+    needs: construire
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Déployer sur GitHub Pages
         id: deploiement
         uses: actions/deploy-pages@v4
