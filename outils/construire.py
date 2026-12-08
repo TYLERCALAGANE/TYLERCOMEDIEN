@@ -114,6 +114,15 @@ def afficher_rubrique(rubrique, niveau):
 
 def construire():
     rubriques = lire_json(CONTENU / "rubriques.json")
+    profils = lire_json(CONTENU / "profils.json")
+    tiktok = profils.get("tiktok")
+    if tiktok is not None:
+        url = urlsplit(tiktok)
+        if (url.scheme != "https" or url.hostname not in {"tiktok.com", "www.tiktok.com"}
+                or url.username or url.password):
+            raise ValueError("Profil TikTok invalide")
+    lien_tiktok = (f'<a href="{escape(tiktok, quote=True)}">TikTok '
+                   '<span aria-hidden="true">↗</span></a>' if tiktok else "")
     identifiants = [rubrique["id"] for rubrique in rubriques]
     if len(set(identifiants)) != len(identifiants) or any(
         not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", identifiant) for identifiant in identifiants
@@ -139,6 +148,7 @@ def construire():
         modele.replace("<!-- HERO_PORTRAIT -->", photo)
         .replace("<!-- SCREEN_SECTIONS -->", f'<div class="screen-grid">{cartes}</div>')
         .replace("<!-- PORTFOLIO_SECTIONS -->", collections)
+        .replace("<!-- TIKTOK_LINK -->", lien_tiktok)
     )
 
     if SORTIE.exists():

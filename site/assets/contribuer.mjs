@@ -82,6 +82,16 @@ function nomSousCategorie(rubrique, fiche) {
   return rubrique.sous_categories?.find(item => item.id === fiche.sous_categorie)?.titre || "";
 }
 
+function libelleLien(url) {
+  const hote = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (hote === "tiktok.com" || hote.endsWith(".tiktok.com")) return "Voir sur TikTok";
+  if (hote === "instagram.com") return "Voir sur Instagram";
+  if (hote === "youtube.com" || hote === "youtu.be" || hote === "m.youtube.com") return "Voir sur YouTube";
+  if (hote === "vimeo.com" || hote === "player.vimeo.com") return "Voir sur Vimeo";
+  if (hote === "facebook.com" || hote === "m.facebook.com") return "Voir sur Facebook";
+  return "Voir le contenu";
+}
+
 async function lireCatalogue() {
   const url = new URL("../catalogue.json", location.href);
   url.searchParams.set("v", String(Date.now()));
@@ -250,7 +260,7 @@ async function contenuFiche(champs) {
     if (url.protocol !== "https:" || !url.hostname || url.username || url.password) {
       throw new Error("Le lien doit être une adresse HTTPS.");
     }
-    medias = [{ type: "lien", source: url.href, libelle: "Voir le contenu" }];
+    medias = [{ type: "lien", source: url.href, libelle: libelleLien(url) }];
   } else if (file) {
     const { type, ext, raw } = typeFichier(file);
     if (!await formatValide(file, ext)) throw new Error("Le contenu ne correspond pas au format du fichier.");

@@ -10,7 +10,7 @@
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
   <link rel="stylesheet" href="../assets/contribution.css?v=3">
-  <script type="module" src="../assets/contribuer.mjs?v=2"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=3"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -59,7 +59,10 @@
           <input name="apercu" type="file" accept=".jpg,.jpeg,.png,.webp">
         </label>
         <div id="apercu-media" class="edition-preview" hidden></div>
-        <label>Ou lien HTTPS pour un fichier volumineux <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://"></label>
+        <label>Ou lien HTTPS vers une vidéo ou un fichier de plus de 25 Mio
+          <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://">
+        </label>
+        <p class="edition-note">Tu peux coller un lien TikTok, Instagram, YouTube, Vimeo ou vers une autre page HTTPS autorisée à la diffusion.</p>
         <p class="edition-note">Les RAW, HEIC et vidéos non compatibles avec le navigateur sont proposés au téléchargement. Un aperçu JPEG du RAW s’affiche avant son lien de téléchargement.</p>
         <label class="edition-check">
           <input name="accord" type="checkbox" required>
