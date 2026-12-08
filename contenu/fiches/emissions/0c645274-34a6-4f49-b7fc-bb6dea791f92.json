@@ -1,0 +1,13 @@
+{
+  "titre": "Un jour un doc",
+  "description": "Préstation spiderman",
+  "credit": "",
+  "date": "",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/0c645274-34a6-4f49-b7fc-bb6dea791f92-1372100b-ca16-470f-a740-d33eb7524577.mp4",
+      "libelle": "Un jour un doc"
+    }
+  ]
+}
