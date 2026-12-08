@@ -10,14 +10,25 @@ const statut = byId("statut");
 const select = byId("rubrique");
 const liste = byId("liste-fiches");
 const form = byId("fiche");
+const selectFiche = form.elements.rubrique;
+const selectSousCategorie = form.elements.sous_categorie;
 const apercu = byId("apercu-media");
 const existant = byId("media-existant");
 const retrait = byId("retrait");
 const ajouter = byId("ajouter");
 const retirer = byId("retirer");
+const apercuRaw = byId("champ-apercu-raw");
 const maxFile = 25 * 1024 * 1024;
-const types = Object.freeze({ jpg: "image", jpeg: "image", png: "image", webp: "image",
-  pdf: "pdf", mp4: "video", webm: "video" });
+const types = Object.freeze({
+  jpg: "image", jpeg: "image", png: "image", webp: "image",
+  heic: "fichier", heif: "fichier", dng: "fichier", cr2: "fichier",
+  cr3: "fichier", nef: "fichier", arw: "fichier", raf: "fichier",
+  orf: "fichier", rw2: "fichier", pdf: "pdf", mp4: "video",
+  webm: "video", mov: "fichier", m4v: "fichier", ogv: "fichier",
+  avi: "fichier", mkv: "fichier",
+});
+const rawFormats = new Set(["dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2"]);
+const imageFormats = new Set(["jpg", "jpeg", "png", "webp"]);
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 
 let rubriques = [];
@@ -28,8 +39,48 @@ let busy = false;
 let suivi = 0;
 
 const message = value => { statut.textContent = value; };
-const values = () => Object.fromEntries(new FormData(form));
+const values = () => ({
+  titre: form.elements.titre.value,
+  description: form.elements.description.value,
+  credit: form.elements.credit.value,
+  date: form.elements.date.value,
+  lien: form.elements.lien.value,
+  accord: form.elements.accord.checked,
+  sous_categorie: selectSousCategorie.value,
+});
 const rubriqueActive = () => rubriques.find(rubrique => rubrique.id === select.value);
+function rubriqueFiche() { return rubriques.find(rubrique => rubrique.id === selectFiche.value); }
+
+function optionsRubriques() {
+  const groupes = new Map();
+  for (const rubrique of rubriques) {
+    const categorie = rubrique.categorie || rubrique.titre;
+    if (!groupes.has(categorie)) groupes.set(categorie, []);
+    groupes.get(categorie).push(rubrique);
+  }
+  const options = () => [...groupes].map(([categorie, items]) => {
+    const groupe = document.createElement("optgroup");
+    groupe.label = categorie;
+    groupe.append(...items.map(item => new Option(item.titre, item.id)));
+    return groupe;
+  });
+  select.replaceChildren(...options());
+  selectFiche.replaceChildren(...options());
+}
+
+function remplirSousCategories(value = "") {
+  const items = rubriqueFiche()?.sous_categories || [];
+  const champ = byId("champ-sous-rubrique");
+  champ.hidden = !items.length;
+  selectSousCategorie.disabled = !items.length;
+  selectSousCategorie.replaceChildren(new Option("Choisir une sous-rubrique", ""),
+    ...items.map(item => new Option(item.titre, item.id)));
+  selectSousCategorie.value = value;
+}
+
+function nomSousCategorie(rubrique, fiche) {
+  return rubrique.sous_categories?.find(item => item.id === fiche.sous_categorie)?.titre || "";
+}
 
 async function lireCatalogue() {
   const url = new URL("../catalogue.json", location.href);
@@ -44,7 +95,7 @@ function renderListe() {
   liste.replaceChildren();
   if (!fiches.length) {
     const item = liste.appendChild(document.createElement("li"));
-    item.appendChild(document.createElement("span")).textContent = "Aucun média éditable dans cette rubrique.";
+    item.appendChild(document.createElement("span")).textContent = "Aucun contenu ajouté dans cette rubrique.";
     return;
   }
   for (const fiche of fiches) {
@@ -52,6 +103,11 @@ function renderListe() {
     const edit = item.appendChild(document.createElement("button"));
     edit.type = "button";
     edit.textContent = fiche.titre;
+    const sousCategorie = nomSousCategorie(rubriqueActive(), fiche);
+    if (sousCategorie) {
+      const indication = item.appendChild(document.createElement("small"));
+      indication.textContent = sousCategorie;
+    }
     edit.addEventListener("click", () => ouvrirFiche(fiche.id));
   }
 }
@@ -59,6 +115,7 @@ function renderListe() {
 function setBusy(next) {
   busy = next;
   for (const control of gestion.querySelectorAll("button, select")) control.disabled = next;
+  selectSousCategorie.disabled = next || !(rubriqueFiche()?.sous_categories?.length);
   quitter.disabled = next;
 }
 
@@ -75,14 +132,16 @@ function fermerFiche() {
   retrait.hidden = true;
   existant.hidden = true;
   nettoyerApercu();
+  apercuRaw.hidden = true;
   ouvert = undefined;
 }
 
 function typeFichier(file) {
   const ext = file.name.split(".").pop().toLowerCase();
-  if (!Object.hasOwn(types, ext)) throw new Error("Formats acceptés : JPEG, PNG, WebP, PDF, MP4 et WebM.");
-  if (!file.size || file.size > maxFile) throw new Error("Choisis un fichier de 25 Mio maximum.");
-  return { ext, type: types[ext] };
+  if (!Object.hasOwn(types, ext)) throw new Error("Format non pris en charge. Consulte la liste sous le choix du fichier.");
+  if (!file.size) throw new Error(`${file.name} est vide.`);
+  if (file.size > maxFile) throw new Error(`${file.name} dépasse 25 Mio. Utilise un lien HTTPS pour un fichier plus lourd.`);
+  return { ext, type: types[ext], raw: rawFormats.has(ext) };
 }
 
 function choisirRubrique() {
@@ -95,22 +154,25 @@ function choisirRubrique() {
 
 function afficherFiche(id, version, fiche) {
   fermerFiche();
-  ouvert = { id, version, fiche };
-  byId("titre-fiche").textContent = version ? "Modifier la fiche" : "Ajouter un média";
+  ouvert = { id, version, fiche, origine: select.value };
+  byId("titre-fiche").textContent = version ? "Modifier le contenu" : "Ajouter un contenu";
   retirer.hidden = !version;
+  selectFiche.value = select.value;
+  remplirSousCategories(fiche?.sous_categorie || "");
   for (const champ of ["titre", "description", "credit", "date"]) {
     form.elements[champ].value = fiche?.[champ] || "";
   }
   if (fiche?.medias?.length) {
-    const media = fiche.medias[0];
-    const lien = document.createElement("a");
-    const source = media.type === "lien" ? new URL(media.source) :
-      new URL("../medias/" + media.source.split("/").map(encodeURIComponent).join("/"), location.href);
-    lien.textContent = "Consulter le média actuel";
-    if (source.protocol === "https:" || source.origin === location.origin) lien.href = source.href;
-    lien.target = "_blank";
-    lien.rel = "noopener noreferrer";
-    existant.replaceChildren(lien);
+    existant.replaceChildren(...fiche.medias.map(media => {
+      const lien = document.createElement("a");
+      const source = media.type === "lien" ? new URL(media.source) :
+        new URL("../medias/" + media.source.split("/").map(encodeURIComponent).join("/"), location.href);
+      lien.textContent = media.libelle || "Consulter le média actuel";
+      if (source.protocol === "https:" || source.origin === location.origin) lien.href = source.href;
+      lien.target = "_blank";
+      lien.rel = "noopener noreferrer";
+      return lien;
+    }));
     existant.hidden = false;
   }
   form.hidden = false;
@@ -144,19 +206,44 @@ async function formatValide(file, ext) {
     case "pdf": return ascii("%PDF-");
     case "mp4": return ascii("ftyp", 4);
     case "webm": return starts([0x1a, 0x45, 0xdf, 0xa3]);
+    case "mov":
+    case "m4v":
+    case "cr3":
+    case "heic":
+    case "heif": return ascii("ftyp", 4);
+    case "avi": return ascii("RIFF") && ascii("AVI ", 8);
+    case "mkv": return starts([0x1a, 0x45, 0xdf, 0xa3]);
+    case "ogv": return ascii("OggS");
+    case "raf": return ascii("FUJIFILMCCD-RAW");
+    case "cr2": return (ascii("II") || ascii("MM")) && ascii("CR", 8);
+    case "dng":
+    case "nef":
+    case "arw": return (ascii("II") && starts([42, 0], 2)) ||
+      (ascii("MM") && starts([0, 42], 2));
+    case "orf": return ascii("IIRO") || ascii("MMOR");
+    case "rw2": return starts([73, 73, 85, 0]);
     default: return false;
   }
 }
 
-async function contenuFiche() {
-  const champs = values();
+async function contenuFiche(champs) {
+  const rubrique = rubriqueFiche();
+  if (!rubrique) throw new Error("Choisis une rubrique.");
+  const sousCategories = rubrique.sous_categories || [];
+  if (sousCategories.length && !sousCategories.some(item => item.id === champs.sous_categorie)) {
+    throw new Error("Choisis la sous-rubrique de ce contenu.");
+  }
   const titre = champs.titre.trim();
   if (!titre || !champs.accord) throw new Error("Renseigne le titre et confirme l’autorisation de diffusion.");
   const file = form.elements.fichier.files[0];
+  const compagnon = form.elements.apercu.files[0];
   const lien = champs.lien.trim();
-  if (file && lien) throw new Error("Choisis un fichier ou un lien.");
+  if (file && lien) throw new Error("Choisis un fichier ou un lien, pas les deux.");
+  if (compagnon && (!file || !rawFormats.has(file.name.split(".").pop().toLowerCase()))) {
+    throw new Error("L’aperçu JPEG s’ajoute uniquement à une photo RAW.");
+  }
 
-  let upload;
+  const uploads = [];
   let medias = ouvert.fiche?.medias || [];
   if (lien) {
     const url = new URL(lien);
@@ -165,15 +252,24 @@ async function contenuFiche() {
     }
     medias = [{ type: "lien", source: url.href, libelle: "Voir le contenu" }];
   } else if (file) {
-    const { type, ext } = typeFichier(file);
+    const { type, ext, raw } = typeFichier(file);
     if (!await formatValide(file, ext)) throw new Error("Le contenu ne correspond pas au format du fichier.");
     const source = `contributions/${ouvert.id}-${crypto.randomUUID()}.${ext}`;
-    upload = { source, bytes: new Uint8Array(await file.arrayBuffer()) };
-    medias = [{ type, source, libelle: titre }];
+    uploads.push({ source, bytes: new Uint8Array(await file.arrayBuffer()) });
+    medias = [{ type, source, libelle: type === "fichier" ? `Télécharger ${file.name}` : titre }];
+    if (raw && compagnon) {
+      const { ext: apercuExt } = typeFichier(compagnon);
+      if (!imageFormats.has(apercuExt) || !await formatValide(compagnon, apercuExt)) {
+        throw new Error("L’aperçu du RAW doit être un JPEG, PNG ou WebP valide.");
+      }
+      const apercuSource = `contributions/${ouvert.id}-${crypto.randomUUID()}.${apercuExt}`;
+      uploads.push({ source: apercuSource, bytes: new Uint8Array(await compagnon.arrayBuffer()) });
+      medias.unshift({ type: "image", source: apercuSource, libelle: titre });
+    }
   }
   if (!medias.length) throw new Error("Ajoute un fichier ou un lien.");
-  return { upload, fiche: { titre, description: champs.description.trim(),
-    credit: champs.credit.trim(), date: champs.date, medias } };
+  return { rubrique: rubrique.id, uploads, fiche: { titre, description: champs.description.trim(),
+    credit: champs.credit.trim(), date: champs.date, ...(sousCategories.length ? { sous_categorie: champs.sous_categorie } : {}), medias } };
 }
 
 async function attendrePublication(rubrique, id, version) {
@@ -198,19 +294,25 @@ async function attendrePublication(rubrique, id, version) {
 
 async function modifierFiche(suppression) {
   if (busy || !ouvert) return;
-  const rubrique = rubriqueActive();
-  const { id, version } = ouvert;
+  const { id, version, origine } = ouvert;
+  const champs = suppression ? null : values();
   setBusy(true);
   message(suppression ? "Retrait en cours…" : "Envoi vers GitHub…");
   try {
-    const contenu = suppression ? {} : await contenuFiche();
-    const misAJour = await publishEntry(token, { rubrique: rubrique.id, id, version, ...contenu });
-    rubrique.fiches = rubrique.fiches.filter(fiche => fiche.id !== id);
-    if (!suppression) rubrique.fiches.unshift({ ...contenu.fiche, id, version: misAJour.version });
+    const contenu = suppression ? { rubrique: origine } : await contenuFiche(champs);
+    const misAJour = await publishEntry(token, { origine, id, version, ...contenu });
+    for (const rubrique of rubriques) rubrique.fiches = rubrique.fiches.filter(fiche => fiche.id !== id);
+    if (!suppression) {
+      rubriques.find(item => item.id === contenu.rubrique).fiches.unshift({ ...contenu.fiche, id, version: misAJour.version });
+      select.value = contenu.rubrique;
+      const url = new URL(location.href);
+      url.searchParams.set("rubrique", select.value);
+      history.replaceState(null, "", url);
+    }
     fermerFiche();
     renderListe();
     message("Modification enregistrée. Mise en ligne en cours…");
-    attendrePublication(rubrique.id, id, misAJour.version);
+    attendrePublication(contenu.rubrique, id, misAJour.version);
   } catch (problem) {
     message(problem.message || "La modification a échoué. Vérifie la connexion et réessaie.");
   } finally {
@@ -231,7 +333,7 @@ connexion.addEventListener("submit", async event => {
     token = await ouvrirAcces(acces.value, code);
     rubriques = catalogue;
     const ancre = new URL(location.href).searchParams.get("rubrique");
-    select.replaceChildren(...rubriques.map(item => new Option(item.titre, item.id)));
+    optionsRubriques();
     if (rubriques.some(item => item.id === ancre)) select.value = ancre;
     connexion.reset();
     connexion.hidden = true;
@@ -258,6 +360,7 @@ quitter.addEventListener("click", () => {
   message("Session fermée.");
 });
 select.addEventListener("change", choisirRubrique);
+selectFiche.addEventListener("change", () => remplirSousCategories());
 ajouter.addEventListener("click", () => afficherFiche(crypto.randomUUID(), "", null));
 byId("annuler").addEventListener("click", () => { fermerFiche(); ajouter.focus(); });
 retirer.addEventListener("click", () => {
@@ -269,11 +372,14 @@ byId("confirmer-retrait").addEventListener("click", () => modifierFiche(true));
 form.addEventListener("submit", event => { event.preventDefault(); modifierFiche(false); });
 form.elements.fichier.addEventListener("change", () => {
   nettoyerApercu();
+  form.elements.apercu.value = "";
+  apercuRaw.hidden = true;
   const file = form.elements.fichier.files[0];
   if (!file) return;
   try {
-    const { type } = typeFichier(file);
-    if (type !== "pdf") {
+    const { type, raw } = typeFichier(file);
+    apercuRaw.hidden = !raw;
+    if (type === "image" || type === "video") {
       const element = document.createElement(type === "video" ? "video" : "img");
       blobUrl = URL.createObjectURL(file);
       element.src = blobUrl;
@@ -285,11 +391,34 @@ form.elements.fichier.addEventListener("change", () => {
       }
       apercu.replaceChildren(element);
       apercu.hidden = false;
+    } else if (type === "fichier") {
+      message(raw ? "RAW choisi. Ajoute si possible son aperçu JPEG pour l’afficher dans le portfolio." :
+        "Ce format sera proposé en téléchargement. Pour une vidéo lisible partout, préfère MP4 ou WebM.");
+      return;
     }
     message("");
   } catch (problem) {
     message(problem.message);
     form.elements.fichier.value = "";
+  }
+});
+form.elements.apercu.addEventListener("change", () => {
+  nettoyerApercu();
+  const file = form.elements.apercu.files[0];
+  if (!file) return;
+  try {
+    const { ext } = typeFichier(file);
+    if (!imageFormats.has(ext)) throw new Error("Choisis un aperçu JPEG, PNG ou WebP.");
+    const image = document.createElement("img");
+    blobUrl = URL.createObjectURL(file);
+    image.src = blobUrl;
+    image.alt = "Aperçu de la photo RAW";
+    apercu.replaceChildren(image);
+    apercu.hidden = false;
+    message("");
+  } catch (problem) {
+    message(problem.message);
+    form.elements.apercu.value = "";
   }
 });
 

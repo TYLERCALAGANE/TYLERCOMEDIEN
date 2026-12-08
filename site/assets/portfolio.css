@@ -61,6 +61,7 @@
 .portfolio-app .fiche { margin-top: .5rem; padding-top: 1rem; border-top-color: #b4cde120; }
 .portfolio-app .fiche h3, .portfolio-app .fiche h4 { font: 500 1.1rem/1.4 var(--sans); letter-spacing: -.025em; }
 .portfolio-app .fiche p { max-width: 62ch; font-size: .9rem; color: #d6e1e5b3; line-height: 1.65; }
+.portfolio-app .fiche .sous-categorie { color: #d6c3a9; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
 .portfolio-app .media { margin-top: .8rem; gap: .7rem; }
 .portfolio-app .media a {
   display: inline-flex; gap: .6rem; color: #e5c7a2; font-size: .82rem;

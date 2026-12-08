@@ -47,11 +47,13 @@
 .edition-list li { border-top: 1px solid var(--line); padding-block: .45rem; }
 .edition-list li button { text-align: left; background: transparent; padding: .3rem 0; color: var(--ink); font: inherit; min-height: 2.1rem; }
 .edition-list li button:hover { color: var(--gold); }
+.edition-list li small { display: block; color: var(--muted); font-size: .75rem; margin-top: -.15rem; }
 .edition-list li > span { color: var(--muted); font-size: .9rem; }
 .edition-existing, .edition-confirm {
   background: #172635; padding: .7rem .85rem; border: 1px solid #9bb9cd32; font-size: .87rem; line-height: 1.4;
 }
 .edition-existing a { text-decoration: underline; text-underline-offset: .2em; }
+.edition-existing a + a { display: block; margin-top: .5rem; }
 .activation-main { max-width: 43rem; }
 .activation-main .edition-panel + .edition-panel { margin-top: .9rem; }
 .activation-steps { margin: 0; padding-inline-start: 1.4rem; color: var(--muted); line-height: 1.55; }

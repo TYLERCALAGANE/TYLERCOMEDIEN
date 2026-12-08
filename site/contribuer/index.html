@@ -9,8 +9,8 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=2">
-  <script type="module" src="../assets/contribuer.mjs?v=1"></script>
+  <link rel="stylesheet" href="../assets/contribution.css?v=3">
+  <script type="module" src="../assets/contribuer.mjs?v=2"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -35,26 +35,32 @@
 
     <div id="gestion" class="edition-grid" hidden>
       <section class="edition-panel" aria-labelledby="titre-liste">
-        <h2 id="titre-liste">Rubrique</h2>
-        <label class="sr-only" for="rubrique">Choisir une rubrique</label>
+        <h2 id="titre-liste">Contenus publiés</h2>
+        <label for="rubrique">Afficher la rubrique</label>
         <select id="rubrique"></select>
-        <button id="ajouter" class="button" type="button">Ajouter un média</button>
+        <button id="ajouter" class="button" type="button">Ajouter un contenu</button>
         <ul id="liste-fiches" class="edition-list"></ul>
       </section>
 
       <form id="fiche" class="edition-panel edition-form" hidden>
-        <h2 id="titre-fiche" tabindex="-1">Ajouter un média</h2>
+        <h2 id="titre-fiche" tabindex="-1">Ajouter un contenu</h2>
+        <label>Rubrique <select name="rubrique" required></select></label>
+        <label id="champ-sous-rubrique">Sous-rubrique <select name="sous_categorie" required></select></label>
         <label>Titre <input name="titre" maxlength="120" required></label>
-        <label>Description <textarea name="description" rows="3" maxlength="1400"></textarea></label>
+        <label>Description (facultative) <textarea name="description" rows="3" maxlength="1400" placeholder="Quelques mots pour situer ce contenu"></textarea></label>
         <div class="edition-fields">
           <label>Crédit <input name="credit" maxlength="120"></label>
           <label>Date <input name="date" type="date"></label>
         </div>
         <div id="media-existant" class="edition-existing" hidden></div>
-        <label id="libelle-fichier">Fichier <input name="fichier" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm"></label>
-        <p class="edition-note">JPEG, PNG, WebP, PDF, MP4 ou WebM. 25 Mio maximum.</p>
+        <label id="libelle-fichier">Photo, vidéo ou PDF <input name="fichier" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pdf,.mp4,.webm,.mov,.m4v,.ogv,.avi,.mkv"></label>
+        <p class="edition-note">JPEG/JPG, PNG, WebP, HEIC, RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2), PDF et vidéos MP4, WebM, MOV, M4V, OGV, AVI ou MKV. 25 Mio maximum par fichier.</p>
+        <label id="champ-apercu-raw" hidden>Aperçu JPEG/JPG, PNG ou WebP du RAW (facultatif, recommandé pour afficher la photo dans le portfolio)
+          <input name="apercu" type="file" accept=".jpg,.jpeg,.png,.webp">
+        </label>
         <div id="apercu-media" class="edition-preview" hidden></div>
-        <label>Ou lien HTTPS <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://"></label>
+        <label>Ou lien HTTPS pour un fichier volumineux <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://"></label>
+        <p class="edition-note">Les RAW, HEIC et vidéos non compatibles avec le navigateur sont proposés au téléchargement. Un aperçu JPEG du RAW s’affiche avant son lien de téléchargement.</p>
         <label class="edition-check">
           <input name="accord" type="checkbox" required>
           <span>Ce contenu et ces crédits peuvent être diffusés sur le portfolio public.</span>

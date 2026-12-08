@@ -64,21 +64,26 @@ export function encodeBase64(bytes) {
 }
 
 function managedFiles(fiche, id) {
-  const owned = new RegExp(`^contributions/${id}(?:-[0-9a-f-]{36})?\\.(?:jpg|jpeg|png|webp|pdf|mp4|webm)$`);
+  const owned = new RegExp(`^contributions/${id}(?:-[0-9a-f-]{36})?\\.(?:jpg|jpeg|png|webp|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2|pdf|mp4|webm|mov|m4v|ogv|avi|mkv)$`);
   return (fiche?.medias || [])
     .filter(media => media.type !== "lien" && owned.test(media.source))
     .map(media => `contenu/medias/${media.source}`);
 }
 
-export async function publishEntry(token, { rubrique, id, version, fiche, upload }) {
-  if (!/^[a-z]+(?:-[a-z]+)*$/.test(rubrique) || !idPattern.test(id)) throw error(400, "Identifiant de fiche invalide.");
+export async function publishEntry(token, { rubrique, origine = rubrique, id, version, fiche, uploads = [] }) {
+  if (![rubrique, origine].every(value => /^[a-z]+(?:-[a-z]+)*$/.test(value)) || !idPattern.test(id)) {
+    throw error(400, "Identifiant de fiche invalide.");
+  }
   const ref = await github(token, `/git/ref/heads/${branch}`);
   const head = await github(token, `/git/commits/${ref.object.sha}`);
-  const current = await readEntry(token, rubrique, id, head.sha);
+  const current = await readEntry(token, origine, id, head.sha);
   if ((current?.version || "") !== (version || "")) {
     throw error(409, "La fiche a changé. Actualise-la avant de réessayer.");
   }
   if (!current && !fiche) throw error(404, "Cette fiche a déjà été retirée.");
+  if (origine !== rubrique && await readEntry(token, rubrique, id, head.sha)) {
+    throw error(409, "Une fiche de même identifiant existe déjà dans cette rubrique.");
+  }
 
   const path = pathFor(rubrique, id);
   const item = { path, mode: "100644", type: "blob" };
@@ -86,7 +91,8 @@ export async function publishEntry(token, { rubrique, id, version, fiche, upload
   const entries = [{
     ...item, ...(fiche ? { content } : { sha: null }),
   }];
-  if (upload) {
+  if (origine !== rubrique) entries.push({ ...item, path: pathFor(origine, id), sha: null });
+  for (const upload of uploads) {
     const blob = await github(token, "/git/blobs", { method: "POST",
       data: { content: encodeBase64(upload.bytes), encoding: "base64" } });
     entries.push({ ...item, path: `contenu/medias/${upload.source}`, sha: blob.sha });

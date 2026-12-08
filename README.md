@@ -15,13 +15,15 @@ Ouvrir http://localhost:8000. La sortie `dist/` est régénérée à chaque cons
 
 ## Catalogue et publication
 
-`contenu/rubriques.json` définit les rubriques. Une fiche par contenu est stockée sous `contenu/fiches/<rubrique>/<identifiant>.json`. Les fichiers publiables sont stockés sous `contenu/medias/`. Le modèle d’une fiche comporte un titre, une date ISO facultative, une description, un crédit et des médias facultatifs. Chaque média comporte un champ `type` parmi `image`, `video`, `pdf` et `lien`, un champ `source` et un `libelle`. Le champ source pointe vers un fichier relatif à `contenu/medias/` ou, pour le type lien, vers une URL HTTPS.
+`contenu/rubriques.json` définit les rubriques et leurs sous-rubriques. Une fiche par contenu est stockée sous `contenu/fiches/<rubrique>/<identifiant>.json`. Les fichiers publiables sont stockés sous `contenu/medias/`. Le modèle d’une fiche comporte un titre, une date ISO facultative, une description et un crédit facultatifs, une sous-rubrique le cas échéant, et des médias. Chaque média comporte un champ `type` parmi `image`, `video`, `pdf`, `fichier` et `lien`, un champ `source` et un `libelle`. Le champ source pointe vers un fichier relatif à `contenu/medias/` ou, pour le type lien, vers une URL HTTPS.
 
 L’action Pages reconstruit et déploie la vitrine après un changement sur `main`. Les métadonnées de la version de travail excluent la page de l’indexation par les moteurs de recherche.
 
 ## Contribution
 
-L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer ou retirer une fiche. Les deux utilisent le même code. Le formulaire enregistre la fiche et son média dans un seul commit, puis vérifie la mise en ligne à partir du catalogue.
+L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer, déplacer dans une autre rubrique ou retirer une fiche. Les deux utilisent le même code. Choisir la rubrique, puis une sous-rubrique si elle existe, saisir le titre et, si souhaité, une description, un crédit et une date. Joindre un fichier ou un lien HTTPS, cocher l’autorisation de diffusion et publier. Le formulaire enregistre la fiche et ses médias dans un seul commit, puis vérifie la mise en ligne à partir du catalogue.
+
+Les formats affichables directement sont JPEG/JPG, PNG, WebP, MP4 et WebM. Les PDF sont liés. Les fichiers RAW DNG, CR2, CR3, NEF, ARW, RAF, ORF et RW2, les photos HEIC/HEIF et les vidéos MOV, M4V, OGV, AVI et MKV sont proposés au téléchargement. Un RAW peut être accompagné d’un aperçu JPEG, PNG ou WebP pour que la photo soit visible dans le portfolio. Chaque fichier est limité à 25 Mio, y compris l’aperçu ; utiliser un lien HTTPS pour un média plus lourd. Un fichier RAW sans aperçu ne donne qu’un lien de téléchargement.
 
 Le propriétaire GitHub active l’accès une fois sur `contribuer/activation.html` avec un jeton à permissions fines pour l’organisation `TYLERCALAGANE`, le seul dépôt `TYLERCOMEDIEN` et les droits `Contents: Read and write`. La page génère un code aléatoire et chiffre le jeton dans le navigateur. Seul le fichier chiffré `contenu/acces-edition.json` est enregistré dans le dépôt. Au déverrouillage, le navigateur conserve le jeton en mémoire jusqu’à la déconnexion ou la fermeture de la page, et l’utilise pour s’authentifier auprès de GitHub.
 

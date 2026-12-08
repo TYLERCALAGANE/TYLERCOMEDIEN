@@ -16,6 +16,8 @@ FORMATS = {
     "image": {".jpg", ".jpeg", ".png", ".webp"},
     "video": {".mp4", ".webm"},
     "pdf": {".pdf"},
+    "fichier": {".heic", ".heif", ".dng", ".cr2", ".cr3", ".nef", ".arw",
+                ".raf", ".orf", ".rw2", ".mov", ".m4v", ".ogv", ".avi", ".mkv"},
 }
 
 
@@ -53,6 +55,8 @@ def afficher_media(media):
         return f'<img src="{source}" alt="{libelle}" loading="lazy" decoding="async">'
     if genre == "video":
         return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"></video>'
+    if genre == "fichier":
+        return f'<a href="{source}" download>{libelle}</a>'
     return f'<a href="{source}">{libelle}</a>'
 
 
@@ -71,7 +75,7 @@ def lire_fiches(rubrique):
     return sorted(fiches, key=lambda fiche: fiche.get("date") or "", reverse=True)
 
 
-def afficher_fiche(fiche, niveau):
+def afficher_fiche(fiche, niveau, rubrique):
     titre = escape(fiche["titre"])
     date_fiche = fiche.get("date")
     credit = fiche.get("credit")
@@ -84,11 +88,14 @@ def afficher_fiche(fiche, niveau):
     contexte = f"<p>{' · '.join(details)}</p>" if details else ""
     description = fiche.get("description")
     legende = f"<p>{escape(description)}</p>" if description else ""
+    sous_categorie = next((item["titre"] for item in rubrique.get("sous_categories", [])
+                           if item["id"] == fiche.get("sous_categorie")), None)
+    etiquette = f'<p class="sous-categorie">{escape(sous_categorie)}</p>' if sous_categorie else ""
     medias = "".join(f"<li>{afficher_media(media)}</li>" for media in fiche.get("medias", []))
     galerie = f'<ul class="media">{medias}</ul>' if medias else ""
     return (
         f'<li class="fiche"><h{niveau}>{titre}</h{niveau}>'
-        f'{contexte}{legende}{galerie}</li>'
+        f'{etiquette}{contexte}{legende}{galerie}</li>'
     )
 
 
@@ -96,7 +103,7 @@ def afficher_rubrique(rubrique, niveau):
     identifiant = rubrique["id"]
     titre = escape(rubrique["titre"])
     resume = escape(rubrique["resume"])
-    fiches = "".join(afficher_fiche(fiche, niveau + 1) for fiche in rubrique["fiches"])
+    fiches = "".join(afficher_fiche(fiche, niveau + 1, rubrique) for fiche in rubrique["fiches"])
     liste = f'<ul class="fiches">{fiches}</ul>' if fiches else '<p class="rubrique-vide">La sélection de médias sera prochainement disponible.</p>'
     return (
         f'<section class="collection{"" if niveau == 3 else " vue"}" id="{identifiant}" aria-labelledby="titre-{identifiant}"{"" if niveau == 3 else " data-vue"}>'
@@ -113,6 +120,12 @@ def construire():
     ):
         raise ValueError("Identifiants de rubrique invalides ou dupliqués")
     for rubrique in rubriques:
+        sous_categories = rubrique.get("sous_categories", [])
+        sous_ids = [item["id"] for item in sous_categories]
+        if len(set(sous_ids)) != len(sous_ids) or any(
+            not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", item) for item in sous_ids
+        ):
+            raise ValueError(f"Sous-rubriques invalides : {rubrique['id']}")
         rubrique["fiches"] = lire_fiches(rubrique["id"])
 
     ecran = {"cinema", "series", "publicites", "emissions"}
