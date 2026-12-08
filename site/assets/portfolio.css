@@ -76,6 +76,7 @@
 .portfolio-app .contact-inner p { max-width: 43ch; color: #d6e1e5ba; font-size: .98rem; line-height: 1.6; }
 .portfolio-app .contact-links { gap: 2rem; }
 .portfolio-app .contact-links a { border-bottom-color: #d2ae7b77; padding-block: .75rem; }
+.portfolio-app .contact-links a { overflow-wrap: anywhere; }
 .portfolio-app .contact-links span { color: var(--gold); }
 .portfolio-app .contact-qr {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem;
@@ -86,7 +87,16 @@
 .portfolio-app .contact-qr h3 { font: 400 1.25rem/1.2 var(--serif); margin: 0 0 .4rem; }
 .portfolio-app .contact-qr p { font-size: .82rem; margin-bottom: .65rem; }
 .portfolio-app .contact-qr a { display: block; width: fit-content; font-size: .79rem; padding: .25rem 0; border-bottom: 1px solid #b5c8d677; }
+.portfolio-app .social-qr { width: min(100%, 35rem); border: 1px solid #b5c8d63d; border-radius: .55rem; background: #d1dce913; padding: .85rem 1rem; }
+.portfolio-app .social-qr summary { cursor: pointer; font-size: .9rem; font-weight: 600; }
+.portfolio-app .social-qr summary:hover { color: #d6e4ee; }
+.portfolio-app .social-qr-list { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1rem; }
+.portfolio-app .social-qr-item { display: grid; gap: .45rem; }
+.portfolio-app .social-qr-item img { display: block; width: 7rem; height: 7rem; border-radius: .3rem; }
+.portfolio-app .social-qr-item a { width: fit-content; font-size: .78rem; border-bottom: 1px solid #b5c8d677; }
 @media (max-width: 48rem) {
+  .portfolio-app .contact-inner { gap: .9rem; }
+  .portfolio-app .contact-links { gap: .35rem .85rem; }
   .portfolio-app .contact-qr { flex-wrap: nowrap; gap: .75rem; padding: .7rem; }
   .portfolio-app .contact-qr img { width: 5.5rem; flex-shrink: 0; }
   .portfolio-app .contact-qr h3 { font-size: 1.05rem; }

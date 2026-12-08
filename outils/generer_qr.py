@@ -1,6 +1,6 @@
 """Crée des fichiers QR PNG et SVG statiques pour une adresse HTTPS.
 
-Usage : python3 outils/generer_qr.py URL CHEMIN_SANS_EXTENSION
+Usage : python3 outils/generer_qr.py URL CHEMIN_SANS_EXTENSION [LIBELLÉ]
 La bibliothèque qrcodegen est de Project Nayuki, sous licence MIT (voir vendor/).
 """
 
@@ -18,7 +18,7 @@ def png_chunk(kind, data):
     return pack(">I", len(data)) + kind + data + pack(">I", crc32(kind + data))
 
 
-def generer(adresse, destination):
+def generer(adresse, destination, libelle="site Tyler Calagane"):
     url = urlsplit(adresse)
     if url.scheme != "https" or not url.hostname or url.username or url.password:
         raise ValueError("Le QR doit pointer directement vers une adresse HTTPS.")
@@ -42,8 +42,8 @@ def generer(adresse, destination):
         pixels.append(ligne)
 
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {taille} {taille}" '
-           f'role="img" aria-label="QR code du site Tyler Calagane">\n'
-           f'  <title>Tyler Calagane - {escape(adresse)}</title>\n'
+           f'role="img" aria-label="QR code {escape(libelle, quote=True)}">\n'
+           f'  <title>{escape(libelle)} - {escape(adresse)}</title>\n'
            f'  <rect width="{taille}" height="{taille}" fill="#F5F2EA"/>\n'
            f'  <path d="{"".join(rectangles)}" fill="#1B2834"/>\n'
            '</svg>\n')
@@ -63,6 +63,6 @@ def generer(adresse, destination):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit("Usage : python3 outils/generer_qr.py URL CHEMIN_SANS_EXTENSION")
-    generer(sys.argv[1], sys.argv[2])
+    if len(sys.argv) not in (3, 4):
+        raise SystemExit("Usage : python3 outils/generer_qr.py URL CHEMIN_SANS_EXTENSION [LIBELLÉ]")
+    generer(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) == 4 else "site Tyler Calagane")

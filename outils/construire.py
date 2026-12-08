@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 from urllib.parse import quote, urlsplit
+from generer_qr import generer
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENU = ROOT / "contenu"
@@ -115,14 +116,35 @@ def afficher_rubrique(rubrique, niveau):
 def construire():
     rubriques = lire_json(CONTENU / "rubriques.json")
     profils = lire_json(CONTENU / "profils.json")
-    tiktok = profils.get("tiktok")
-    if tiktok is not None:
-        url = urlsplit(tiktok)
-        if (url.scheme != "https" or url.hostname not in {"tiktok.com", "www.tiktok.com"}
-                or url.username or url.password):
-            raise ValueError("Profil TikTok invalide")
-    lien_tiktok = (f'<a href="{escape(tiktok, quote=True)}">TikTok '
-                   '<span aria-hidden="true">↗</span></a>' if tiktok else "")
+    domaines = {
+        "instagram": {"instagram.com", "www.instagram.com"},
+        "facebook": {"facebook.com", "www.facebook.com"},
+        "tiktok": {"tiktok.com", "www.tiktok.com"},
+    }
+    for service, hotes in domaines.items():
+        valeur = profils.get(service)
+        if valeur is None:
+            continue
+        if not isinstance(valeur, str):
+            raise ValueError(f"Profil {service} invalide")
+        url = urlsplit(valeur)
+        if url.scheme != "https" or url.hostname not in hotes or url.username or url.password:
+            raise ValueError(f"Profil {service} invalide")
+    email = profils.get("email")
+    if email is not None and (not isinstance(email, str) or not re.fullmatch(
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", email
+    )):
+        raise ValueError("Adresse mail de contact invalide")
+    liens = []
+    if email:
+        liens.append(f'<a href="mailto:{escape(email, quote=True)}">{escape(email)} '
+                     '<span aria-hidden="true">↗</span></a>')
+    titres = {"instagram": "Instagram", "facebook": "Facebook", "tiktok": "TikTok"}
+    for service in domaines:
+        if profils.get(service):
+            titre = titres[service]
+            liens.append(f'<a href="{escape(profils[service], quote=True)}">{titre} '
+                         '<span aria-hidden="true">↗</span></a>')
     identifiants = [rubrique["id"] for rubrique in rubriques]
     if len(set(identifiants)) != len(identifiants) or any(
         not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", identifiant) for identifiant in identifiants
@@ -148,13 +170,31 @@ def construire():
         modele.replace("<!-- HERO_PORTRAIT -->", photo)
         .replace("<!-- SCREEN_SECTIONS -->", f'<div class="screen-grid">{cartes}</div>')
         .replace("<!-- PORTFOLIO_SECTIONS -->", collections)
-        .replace("<!-- TIKTOK_LINK -->", lien_tiktok)
+        .replace("<!-- CONTACT_LINKS -->", "\n          ".join(liens))
     )
 
     if SORTIE.exists():
         shutil.rmtree(SORTIE)
     shutil.copytree(ROOT / "site" / "assets", SORTIE / "assets")
     shutil.copytree(ROOT / "site" / "contribuer", SORTIE / "contribuer")
+    qr_sociaux = []
+    for service in ("instagram", "tiktok"):
+        adresse = profils.get(service)
+        if not adresse:
+            continue
+        libelle = titres[service]
+        generer(adresse, SORTIE / "assets" / f"qr-{service}-tyler", f"{libelle} de Tyler Calagane")
+        qr_sociaux.append(
+            f'<div class="social-qr-item"><img src="assets/qr-{service}-tyler.svg" '
+            f'width="112" height="112" alt="QR code du profil {libelle} de Tyler">'
+            f'<a href="assets/qr-{service}-tyler.png" download="Tyler-{libelle}-QR.png">'
+            f'Télécharger {libelle}</a></div>'
+        )
+    section_qr = (
+        '<details class="social-qr"><summary>QR codes Instagram et TikTok</summary>'
+        f'<div class="social-qr-list">{"".join(qr_sociaux)}</div></details>'
+    ) if qr_sociaux else ""
+    page = page.replace("<!-- SOCIAL_QR -->", section_qr)
     if MEDIAS.exists():
         shutil.copytree(MEDIAS, SORTIE / "medias")
     (SORTIE / "index.html").write_text(page, encoding="utf-8")
