@@ -58,6 +58,8 @@ def afficher_media(media):
         return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"></video>'
     if genre == "fichier":
         return f'<a href="{source}" download>{libelle}</a>'
+    if genre == "lien":
+        return f'<a href="{source}" target="_blank" rel="noopener noreferrer">{libelle}</a>'
     return f'<a href="{source}">{libelle}</a>'
 
 
@@ -155,7 +157,8 @@ def construire():
     for service in domaines:
         if profils.get(service):
             titre = titres[service]
-            liens.append(f'<a href="{escape(profils[service], quote=True)}">{titre} '
+            liens.append(f'<a href="{escape(profils[service], quote=True)}" '
+                         f'target="_blank" rel="noopener noreferrer">{titre} '
                          '<span aria-hidden="true">↗</span></a>')
     identifiants = [rubrique["id"] for rubrique in rubriques]
     if len(set(identifiants)) != len(identifiants) or any(
