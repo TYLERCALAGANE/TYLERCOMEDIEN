@@ -1,0 +1,14 @@
+{
+  "titre": "Leclerc",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "spiderman",
+  "medias": [
+    {
+      "type": "image",
+      "source": "contributions/bd6d73a1-3d6a-4e34-bec3-dbe637a95bb7-881ccde3-46c2-4f2b-8dbe-4047a2da83db.jpg",
+      "libelle": "Leclerc"
+    }
+  ]
+}
