@@ -95,7 +95,7 @@ def afficher_fiche(fiche, niveau, rubrique):
     medias = "".join(f"<li>{afficher_media(media)}</li>" for media in fiche.get("medias", []))
     galerie = f'<ul class="media">{medias}</ul>' if medias else ""
     return (
-        f'<li class="fiche"><h{niveau}>{titre}</h{niveau}>'
+        f'<li class="fiche" data-sous-categorie="{escape(fiche.get("sous_categorie", ""), quote=True)}"><h{niveau}>{titre}</h{niveau}>'
         f'{etiquette}{contexte}{legende}{galerie}</li>'
     )
 
@@ -106,10 +106,22 @@ def afficher_rubrique(rubrique, niveau):
     resume = escape(rubrique["resume"])
     fiches = "".join(afficher_fiche(fiche, niveau + 1, rubrique) for fiche in rubrique["fiches"])
     liste = f'<ul class="fiches">{fiches}</ul>' if fiches else '<p class="rubrique-vide">La sélection de médias sera prochainement disponible.</p>'
+    sous_nav = ""
+    if identifiant == "performeur":
+        liste = f'<ul class="fiches">{fiches}</ul>'
+        boutons = ''.join(
+            f'<button type="button" data-filtre="{escape(item["id"], quote=True)}">{escape(item["titre"])}</button>'
+            for item in rubrique["sous_categories"]
+        )
+        sous_nav = ('<nav class="filtres sous-filtres" aria-label="Types de performances">'
+                    '<button type="button" data-filtre="tout" aria-pressed="true">Tout</button>'
+                    f'{boutons}</nav>')
+        liste += ('<p class="rubrique-vide filtre-vide"'
+                  f'{" hidden" if fiches else ""}>Aucun contenu dans cette sous-rubrique pour le moment.</p>')
     return (
         f'<section class="collection{"" if niveau == 3 else " vue"}" id="{identifiant}" aria-labelledby="titre-{identifiant}"{"" if niveau == 3 else " data-vue"}>'
         f'<h{niveau} id="titre-{identifiant}">{titre}</h{niveau}>'
-        f'<p class="resume">{resume}</p>{liste}</section>'
+        f'<p class="resume">{resume}</p>{sous_nav}{liste}</section>'
     )
 
 

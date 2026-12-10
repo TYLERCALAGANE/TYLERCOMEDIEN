@@ -12,7 +12,7 @@
   let precedent;
 
   function ouvrir() {
-    const ancre = location.hash.slice(1);
+    const ancre = location.hash.slice(1) === "face-camera" ? "performeur" : location.hash.slice(1);
     const filtre = ecran.has(ancre) ? ancre : null;
     const id = filtre ? "a-lecran" : rubrique.has(ancre) ? ancre : "accueil";
 
@@ -48,6 +48,18 @@
   app.classList.add("navigation-active");
   ouvrir();
   window.addEventListener("hashchange", ouvrir);
+  const performances = document.querySelector("#performeur");
+  if (performances) {
+    const boutons = [...performances.querySelectorAll("[data-filtre]")];
+    const fiches = [...performances.querySelectorAll(".fiche")];
+    const vide = performances.querySelector(".filtre-vide");
+    for (const bouton of boutons) bouton.addEventListener("click", () => {
+      const filtre = bouton.dataset.filtre;
+      for (const choix of boutons) choix.setAttribute("aria-pressed", String(choix === bouton));
+      for (const fiche of fiches) fiche.hidden = filtre !== "tout" && fiche.dataset.sousCategorie !== filtre;
+      vide.hidden = filtre === "tout" || fiches.some(fiche => !fiche.hidden);
+    });
+  }
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.defaultPrevented && precedent !== "accueil" &&
         !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
