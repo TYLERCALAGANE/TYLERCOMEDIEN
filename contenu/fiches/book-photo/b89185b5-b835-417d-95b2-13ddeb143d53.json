@@ -1,0 +1,14 @@
+{
+  "titre": "portrait",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "portraits",
+  "medias": [
+    {
+      "type": "image",
+      "source": "contributions/b89185b5-b835-417d-95b2-13ddeb143d53-8eacb317-212a-4fe4-93de-bf1bf02e9d3e.jpg",
+      "libelle": "portrait"
+    }
+  ]
+}
