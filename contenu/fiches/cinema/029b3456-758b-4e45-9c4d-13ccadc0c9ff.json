@@ -1,0 +1,13 @@
+{
+  "titre": "film",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/029b3456-758b-4e45-9c4d-13ccadc0c9ff-e6c31b39-f7e9-4895-ae68-92ee42e2d3d7.mp4",
+      "libelle": "film"
+    }
+  ]
+}
