@@ -57,7 +57,7 @@
       const filtre = bouton.dataset.filtre;
       for (const choix of boutons) choix.setAttribute("aria-pressed", String(choix === bouton));
       for (const fiche of fiches) fiche.hidden = filtre !== "tout" && fiche.dataset.sousCategorie !== filtre;
-      vide.hidden = filtre === "tout" || fiches.some(fiche => !fiche.hidden);
+      vide.hidden = fiches.some(fiche => !fiche.hidden);
     });
   }
   document.addEventListener("keydown", event => {
