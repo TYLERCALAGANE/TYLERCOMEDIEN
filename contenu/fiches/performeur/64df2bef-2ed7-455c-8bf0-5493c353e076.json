@@ -1,0 +1,14 @@
+{
+  "titre": "shooting",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "spiderman",
+  "medias": [
+    {
+      "type": "image",
+      "source": "contributions/64df2bef-2ed7-455c-8bf0-5493c353e076-146be4b6-21d5-492b-8e1c-55259d1e46d0.jpg",
+      "libelle": "shooting"
+    }
+  ]
+}
