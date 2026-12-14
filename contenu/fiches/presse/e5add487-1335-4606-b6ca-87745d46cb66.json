@@ -1,0 +1,14 @@
+{
+  "titre": "entrevue page 1",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "interviews",
+  "medias": [
+    {
+      "type": "image",
+      "source": "contributions/e5add487-1335-4606-b6ca-87745d46cb66-f4cdad0a-2989-4cfc-9562-1d62f8bf9ddc.jpg",
+      "libelle": "entrevue page 1"
+    }
+  ]
+}
