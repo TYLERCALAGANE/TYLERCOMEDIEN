@@ -1,11 +1,15 @@
 {
   "titre": "Cat’s Eyes · Saison 2",
   "description": "Tyler Calagane évoque une courte réplique dans une scène au musée d’Orsay, dans la deuxième saison de Cat’s Eyes.",
+  "credit": "",
+  "date": "2026-11-12",
   "medias": [
     {
-      "type": "lien",
-      "source": "https://www.instagram.com/p/DfApzmjDEDG/",
-      "libelle": "Voir la publication Instagram"
+      "type": "video",
+      "source": "contributions/3f429a6d-2927-4b43-b2c0-398367d58361-0d01227f-6574-4f55-be46-4361d72902a8.mp4",
+      "libelle": "Cat’s Eyes · Saison 2",
+      "vignette": "contributions/3f429a6d-2927-4b43-b2c0-398367d58361-1c75e0e9-2c12-4cb7-98da-62c00e030fbb.jpg",
+      "vignette_secondes": 5.37
     }
   ]
 }
