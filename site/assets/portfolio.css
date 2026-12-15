@@ -91,7 +91,7 @@
 .portfolio-app .slideshow {
   position: fixed; z-index: 20; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: .75rem; padding: clamp(1rem, 3vw, 2rem);
-  background: linear-gradient(90deg, #07111df2, #07111dcf), url("plateau-cinema.jpg") center / cover;
+  background: linear-gradient(90deg, #07111df2, #07111dcf), url("plateau-cinema-chaise.jpg") center / cover;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .slideshow-toolbar { width: min(100%, 74rem); display: flex; align-items: center; justify-content: space-between; color: #e7eef4; font-size: .85rem; }
@@ -254,7 +254,7 @@
   --studio-top: calc((100dvh - 1024 * var(--studio-unit)) * var(--studio-y));
 }
 .portfolio-app .decor {
-  background-image: url("plateau-cinema.jpg");
+  background-image: url("plateau-cinema-chaise.jpg");
   background-position: calc(100% * var(--studio-x)) calc(100% * var(--studio-y));
 }
 .studio-link {
