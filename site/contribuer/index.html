@@ -9,8 +9,8 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=3">
-  <script type="module" src="../assets/contribuer.mjs?v=3"></script>
+  <link rel="stylesheet" href="../assets/contribution.css?v=4">
+  <script type="module" src="../assets/contribuer.mjs?v=4"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -59,10 +59,24 @@
           <input name="apercu" type="file" accept=".jpg,.jpeg,.png,.webp">
         </label>
         <div id="apercu-media" class="edition-preview" hidden></div>
+        <fieldset id="champ-vignette-video" class="edition-vignette" hidden>
+          <legend>Vignette de la vidéo</legend>
+          <p class="edition-note">Choisis une image où Tyler est visible. Cette image s’affichera avant la lecture ; la vidéo démarrera toujours depuis le début.</p>
+          <video controls playsinline preload="metadata" aria-label="Parcourir la vidéo pour choisir sa vignette"></video>
+          <div class="edition-fields">
+            <label>Minutes <input name="vignette_minutes" type="number" min="0" step="1" placeholder="0" disabled></label>
+            <label>Secondes <input name="vignette_secondes" type="number" min="0" max="59.99" step="0.01" placeholder="0" disabled></label>
+          </div>
+          <p class="edition-note">Saisis le moment voulu pour afficher sa vignette, ou mets la vidéo en pause sur l’image de ton choix.</p>
+          <button type="button" class="button button-outline">Utiliser l’image affichée</button>
+          <img alt="Vignette qui sera affichée avant la lecture" hidden>
+          <p class="edition-note" role="status" aria-live="polite"></p>
+        </fieldset>
         <label>Ou lien HTTPS vers une vidéo ou un fichier de plus de 25 Mio
           <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://">
         </label>
         <p class="edition-note">Tu peux coller un lien TikTok, Instagram, YouTube, Vimeo ou vers un article de presse en HTTPS. Ces liens s’ouvrent dans un nouvel onglet sur le site public.</p>
+        <p class="edition-note">Le choix de la vignette est disponible pour les vidéos MP4 et WebM ajoutées comme fichiers. Pour les liens externes, la vignette dépend du site qui héberge la vidéo.</p>
         <p class="edition-note">Les RAW, HEIC et vidéos non compatibles avec le navigateur sont proposés au téléchargement. Un aperçu JPEG du RAW s’affiche avant son lien de téléchargement.</p>
         <label class="edition-check">
           <input name="accord" type="checkbox" required>

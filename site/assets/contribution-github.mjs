@@ -66,8 +66,9 @@ export function encodeBase64(bytes) {
 function managedFiles(fiche, id) {
   const owned = new RegExp(`^contributions/${id}(?:-[0-9a-f-]{36})?\\.(?:jpg|jpeg|png|webp|heic|heif|dng|cr2|cr3|nef|arw|raf|orf|rw2|pdf|mp4|webm|mov|m4v|ogv|avi|mkv)$`);
   return (fiche?.medias || [])
-    .filter(media => media.type !== "lien" && owned.test(media.source))
-    .map(media => `contenu/medias/${media.source}`);
+    .flatMap(media => media.type === "lien" ? [] : [media.source, media.vignette])
+    .filter(source => typeof source === "string" && owned.test(source))
+    .map(source => `contenu/medias/${source}`);
 }
 
 export async function publishEntry(token, { rubrique, origine = rubrique, id, version, fiche, uploads = [] }) {

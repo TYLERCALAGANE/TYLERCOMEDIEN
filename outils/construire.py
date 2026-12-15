@@ -55,7 +55,10 @@ def afficher_media(media):
     if genre == "image":
         return f'<img src="{source}" alt="{libelle}" loading="lazy" decoding="async">'
     if genre == "video":
-        return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"></video>'
+        vignette = media.get("vignette")
+        affiche = escape(source_media({"type": "image", "source": vignette})) if vignette else ""
+        poster = f' poster="{affiche}"' if affiche else ""
+        return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"{poster}></video>'
     if genre == "fichier":
         return f'<a href="{source}" download>{libelle}</a>'
     if genre == "lien":

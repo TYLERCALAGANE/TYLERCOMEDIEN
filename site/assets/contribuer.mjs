@@ -1,5 +1,6 @@
 import { ouvrirAcces } from "./contribution-acces.mjs";
 import { getEntry, publishEntry, readAccess } from "./contribution-github.mjs";
+import { installerVignette } from "./vignette-video.mjs";
 
 const byId = id => document.getElementById(id);
 const connexion = byId("connexion");
@@ -18,6 +19,7 @@ const retrait = byId("retrait");
 const ajouter = byId("ajouter");
 const retirer = byId("retirer");
 const apercuRaw = byId("champ-apercu-raw");
+const vignetteVideo = installerVignette(byId("champ-vignette-video"));
 const maxFile = 25 * 1024 * 1024;
 const types = Object.freeze({
   jpg: "image", jpeg: "image", png: "image", webp: "image",
@@ -137,6 +139,7 @@ function nettoyerApercu() {
 }
 
 function fermerFiche() {
+  vignetteVideo.vider();
   form.reset();
   form.hidden = true;
   retrait.hidden = true;
@@ -186,7 +189,22 @@ function afficherFiche(id, version, fiche) {
     existant.hidden = false;
   }
   form.hidden = false;
+  actualiserVideo();
   byId("titre-fiche").focus();
+}
+
+function actualiserVideo() {
+  vignetteVideo.vider();
+  if (form.elements.lien.value.trim()) return;
+  const file = form.elements.fichier.files[0];
+  if (file) {
+    if (types[file.name.split(".").pop().toLowerCase()] === "video") {
+      vignetteVideo.charger(blobUrl);
+    }
+  } else {
+    const media = ouvert?.fiche?.medias?.find(item => item.type === "video");
+    if (media) vignetteVideo.charger(new URL("../medias/" + media.source.split("/").map(encodeURIComponent).join("/"), location.href).href, media);
+  }
 }
 
 async function ouvrirFiche(id) {
@@ -278,6 +296,16 @@ async function contenuFiche(champs) {
     }
   }
   if (!medias.length) throw new Error("Ajoute un fichier ou un lien.");
+  const videoIndex = medias.findIndex(media => media.type === "video");
+  if (videoIndex !== -1) {
+    const vignette = await vignetteVideo.preparer();
+    if (vignette) {
+      const source = `contributions/${ouvert.id}-${crypto.randomUUID()}.jpg`;
+      uploads.push({ source, bytes: new Uint8Array(await vignette.blob.arrayBuffer()) });
+      medias = medias.map((media, index) => index === videoIndex ?
+        { ...media, vignette: source, vignette_secondes: vignette.secondes } : media);
+    }
+  }
   return { rubrique: rubrique.id, uploads, fiche: { titre, description: champs.description.trim(),
     credit: champs.credit.trim(), date: champs.date, ...(sousCategories.length ? { sous_categorie: champs.sous_categorie } : {}), medias } };
 }
@@ -381,24 +409,23 @@ byId("annuler-retrait").addEventListener("click", () => { retrait.hidden = true;
 byId("confirmer-retrait").addEventListener("click", () => modifierFiche(true));
 form.addEventListener("submit", event => { event.preventDefault(); modifierFiche(false); });
 form.elements.fichier.addEventListener("change", () => {
+  vignetteVideo.vider();
   nettoyerApercu();
   form.elements.apercu.value = "";
   apercuRaw.hidden = true;
   const file = form.elements.fichier.files[0];
-  if (!file) return;
+  if (!file) { actualiserVideo(); return; }
   try {
     const { type, raw } = typeFichier(file);
     apercuRaw.hidden = !raw;
-    if (type === "image" || type === "video") {
-      const element = document.createElement(type === "video" ? "video" : "img");
+    if (type === "video") {
+      blobUrl = URL.createObjectURL(file);
+      actualiserVideo();
+    } else if (type === "image") {
+      const element = document.createElement("img");
       blobUrl = URL.createObjectURL(file);
       element.src = blobUrl;
-      if (type === "video") {
-        element.controls = true;
-        element.playsInline = true;
-      } else {
-        element.alt = "Aperçu de l’image choisie";
-      }
+      element.alt = "Aperçu de l’image choisie";
       apercu.replaceChildren(element);
       apercu.hidden = false;
     } else if (type === "fichier") {
@@ -431,6 +458,7 @@ form.elements.apercu.addEventListener("change", () => {
     form.elements.apercu.value = "";
   }
 });
+form.elements.lien.addEventListener("change", actualiserVideo);
 
 readAccess().then(acces => {
   connexion.hidden = !acces;
