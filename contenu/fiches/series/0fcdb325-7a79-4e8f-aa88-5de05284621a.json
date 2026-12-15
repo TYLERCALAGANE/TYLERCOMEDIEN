@@ -7,7 +7,9 @@
     {
       "type": "video",
       "source": "contributions/0fcdb325-7a79-4e8f-aa88-5de05284621a-dba0a1cf-8212-40be-ab50-527cc4bf1420.mp4",
-      "libelle": "un si gd soleil"
+      "libelle": "un si gd soleil",
+      "vignette": "contributions/0fcdb325-7a79-4e8f-aa88-5de05284621a-83897541-14d7-4e55-9f49-afe10d00c8eb.jpg",
+      "vignette_secondes": 20.15
     }
   ]
 }
