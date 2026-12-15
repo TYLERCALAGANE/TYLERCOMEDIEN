@@ -269,7 +269,9 @@
   --easel-height: clamp(14rem, calc(415 * var(--studio-unit)), 34rem);
   --easel-art: url("chevalet-photo.png");
   --easel-portrait: url("tyler-plein-pied.jpg");
-  --easel-angle: perspective(calc(2.4 * var(--easel-height))) rotateY(19deg) rotateX(11deg);
+  --easel-floor-tilt: -5.5deg;
+  --easel-view: perspective(calc(4.5 * var(--easel-height))) rotateY(19deg) rotateX(11deg);
+  --easel-angle: skewY(var(--easel-floor-tilt)) var(--easel-view);
   display: none; position: fixed; z-index: 4; pointer-events: none;
   left: max(calc(var(--studio-left) + 620 * var(--studio-unit)), calc(clamp(14.5rem, 19.5vw, 21rem) + 5.2rem));
   top: calc(var(--studio-top) + 833 * var(--studio-unit));
@@ -283,17 +285,20 @@
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, #020408a8, #02040869 40%, #02040822);
   mask: var(--easel-art) center / 100% 100% no-repeat;
-  transform: skewX(54deg) scaleY(-.19) var(--easel-angle);
+  transform: skewY(var(--easel-floor-tilt)) skewX(54deg) scaleY(-.19) var(--easel-view);
   transform-origin: 50% 100%; filter: blur(2px);
 }
 .studio-easel::after {
   content: ""; position: absolute; z-index: 1; inset: 98% 17% -2%;
   background: radial-gradient(ellipse 20% 50% at 15% 50%, #000d, transparent),
     radial-gradient(ellipse 21% 50% at 86% 50%, #000c, transparent);
+  transform: skewY(var(--easel-floor-tilt));
 }
 .studio-easel-reflection {
   position: absolute; inset: 0;
-  transform: scaleY(-.31); transform-origin: 50% 100%;
+  /* Mirror along the same sloped line as the feet. */
+  transform: skewY(var(--easel-floor-tilt)) scaleY(-.31) skewY(calc(-1 * var(--easel-floor-tilt)));
+  transform-origin: 50% 100%;
   mask-image: linear-gradient(to top, #000 0%, #000a 20%, #0004 61%, transparent 90%);
   filter: blur(2.5px) brightness(.66) saturate(.72); opacity: .48;
 }
