@@ -7,7 +7,9 @@
     {
       "type": "video",
       "source": "contributions/3c3a29a1-d663-4cd5-97d6-9e0c9e615061-03ee2334-294c-40c5-99c2-8ece95e2a4f3.mp4",
-      "libelle": "MEILLEURSTAUX.COM"
+      "libelle": "MEILLEURSTAUX.COM",
+      "vignette": "contributions/3c3a29a1-d663-4cd5-97d6-9e0c9e615061-ef032be0-1de7-4622-8186-c4d78aa0c906.jpg",
+      "vignette_secondes": 5.35
     }
   ]
 }
