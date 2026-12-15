@@ -277,7 +277,8 @@
   top: calc(var(--studio-top) + 833 * var(--studio-unit));
   height: var(--easel-height);
   aspect-ratio: .56;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%) scale(1.1);
+  transform-origin: left bottom;
 }
 .navigation-active .studio-easel { display: block; }
 /* The warm spotlight at left casts the silhouette towards the foreground and right. */
