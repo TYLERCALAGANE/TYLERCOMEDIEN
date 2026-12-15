@@ -375,6 +375,8 @@
 }
 
 .portfolio-app[data-monogramme] .hero-stage { visibility: hidden; }
+.portfolio-app[data-rubrique="accueil"]:not([data-monogramme]) .hero-stage { cursor: pointer; }
+.portfolio-app .hero-stage:focus-visible { outline: 1px solid #e2d2b8c0; outline-offset: -6px; border-radius: .35rem; }
 .portfolio-app[data-monogramme="flight"] .brand-mark img { opacity: .4; }
 .portfolio-app .brand-mark[aria-pressed="true"] { border-color: #e2d2b88a; }
 .monogram-scene {

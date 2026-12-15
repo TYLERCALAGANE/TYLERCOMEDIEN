@@ -4,6 +4,7 @@
   const scene = app?.querySelector(".monogram-scene");
   const decor = app?.querySelector(".decor");
   const word = decor?.querySelector(".hero-lettering");
+  const wordStage = decor?.querySelector(".hero-stage");
   const flight = scene?.querySelector(".monogram-flight");
   const card = scene?.querySelector(".monogram-card");
   const logo = scene?.querySelector(".monogram-front");
@@ -382,6 +383,15 @@
       location.hash = "accueil";
     } else {
       reveal();
+    }
+  });
+  wordStage?.addEventListener("click", () => {
+    if (app.dataset.rubrique === "accueil" && !app.dataset.monogramme) reveal();
+  });
+  wordStage?.addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
+      event.preventDefault();
+      if (app.dataset.rubrique === "accueil" && !app.dataset.monogramme) reveal();
     }
   });
   dismiss.addEventListener("click", restoreWord);
