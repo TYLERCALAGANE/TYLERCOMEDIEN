@@ -10,7 +10,7 @@
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
   <link rel="stylesheet" href="../assets/contribution.css?v=4">
-  <script type="module" src="../assets/contribuer.mjs?v=4"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=5"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -46,15 +46,15 @@
         <h2 id="titre-fiche" tabindex="-1">Ajouter un contenu</h2>
         <label>Rubrique <select name="rubrique" required></select></label>
         <label id="champ-sous-rubrique">Sous-rubrique <select name="sous_categorie" required></select></label>
-        <label>Titre <input name="titre" maxlength="120" required></label>
-        <label>Description (facultative) <textarea name="description" rows="3" maxlength="1400" placeholder="Quelques mots pour situer ce contenu"></textarea></label>
+        <label id="libelle-titre">Titre <input name="titre" maxlength="120" required></label>
+        <label id="libelle-description">Description (facultative) <textarea name="description" rows="3" maxlength="1400" placeholder="Quelques mots pour situer ce contenu"></textarea></label>
         <div class="edition-fields">
           <label>Crédit (facultatif) <input name="credit" maxlength="120" placeholder="Ex. Photo : nom du photographe"></label>
           <label>Date <input name="date" type="date"></label>
         </div>
         <div id="media-existant" class="edition-existing" hidden></div>
-        <label id="libelle-fichier">Photo, vidéo ou PDF <input name="fichier" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pdf,.mp4,.webm,.mov,.m4v,.ogv,.avi,.mkv"></label>
-        <p class="edition-note">JPEG/JPG, PNG, WebP, HEIC, RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2), PDF et vidéos MP4, WebM, MOV, M4V, OGV, AVI ou MKV. 25 Mio maximum par fichier.</p>
+        <label id="libelle-fichier" class="media-only">Photo, vidéo ou PDF <input name="fichier" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pdf,.mp4,.webm,.mov,.m4v,.ogv,.avi,.mkv"></label>
+        <p class="edition-note media-only">JPEG/JPG, PNG, WebP, HEIC, RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2), PDF et vidéos MP4, WebM, MOV, M4V, OGV, AVI ou MKV. 25 Mio maximum par fichier.</p>
         <label id="champ-apercu-raw" hidden>Aperçu JPEG/JPG, PNG ou WebP du RAW (facultatif, recommandé pour afficher la photo dans le portfolio)
           <input name="apercu" type="file" accept=".jpg,.jpeg,.png,.webp">
         </label>
@@ -72,12 +72,12 @@
           <img alt="Vignette qui sera affichée avant la lecture" hidden>
           <p class="edition-note" role="status" aria-live="polite"></p>
         </fieldset>
-        <label>Ou lien HTTPS vers une vidéo ou un fichier de plus de 25 Mio
+        <label class="media-only">Ou lien HTTPS vers une vidéo ou un fichier de plus de 25 Mio
           <input name="lien" type="url" inputmode="url" maxlength="600" placeholder="https://">
         </label>
-        <p class="edition-note">Tu peux coller un lien TikTok, Instagram, YouTube, Vimeo ou vers un article de presse en HTTPS. Ces liens s’ouvrent dans un nouvel onglet sur le site public.</p>
-        <p class="edition-note">Le choix de la vignette est disponible pour les vidéos MP4 et WebM ajoutées comme fichiers. Pour les liens externes, la vignette dépend du site qui héberge la vidéo.</p>
-        <p class="edition-note">Les RAW, HEIC et vidéos non compatibles avec le navigateur sont proposés au téléchargement. Un aperçu JPEG du RAW s’affiche avant son lien de téléchargement.</p>
+        <p class="edition-note media-only">Tu peux coller un lien TikTok, Instagram, YouTube, Vimeo ou vers un article de presse en HTTPS. Ces liens s’ouvrent dans un nouvel onglet sur le site public.</p>
+        <p class="edition-note media-only">Le choix de la vignette est disponible pour les vidéos MP4 et WebM ajoutées comme fichiers. Pour les liens externes, la vignette dépend du site qui héberge la vidéo.</p>
+        <p class="edition-note media-only">Les RAW, HEIC et vidéos non compatibles avec le navigateur sont proposés au téléchargement. Un aperçu JPEG du RAW s’affiche avant son lien de téléchargement.</p>
         <label class="edition-check">
           <input name="accord" type="checkbox" required>
           <span>Ce contenu et ces crédits peuvent être diffusés sur le portfolio public.</span>

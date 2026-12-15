@@ -78,6 +78,19 @@ function remplirSousCategories(value = "") {
   selectSousCategorie.replaceChildren(new Option("Choisir une sous-rubrique", ""),
     ...items.map(item => new Option(item.titre, item.id)));
   selectSousCategorie.value = value;
+  const livre = rubriqueFiche()?.id === "livre-d-or";
+  byId("libelle-titre").firstChild.textContent = livre ? "Nom ou signature " : "Titre ";
+  byId("libelle-description").firstChild.textContent = livre ? "Message " : "Description (facultative) ";
+  form.elements.description.required = livre;
+  form.elements.description.placeholder = livre ? "Un mot à partager sur le parcours de Tyler" : "Quelques mots pour situer ce contenu";
+  for (const element of form.querySelectorAll(".media-only")) element.hidden = livre;
+  if (livre) {
+    form.elements.fichier.value = "";
+    form.elements.lien.value = "";
+    form.elements.apercu.value = "";
+    nettoyerApercu();
+    vignetteVideo.vider();
+  }
 }
 
 function nomSousCategorie(rubrique, fiche) {
@@ -295,7 +308,11 @@ async function contenuFiche(champs) {
       medias.unshift({ type: "image", source: apercuSource, libelle: titre });
     }
   }
-  if (!medias.length) throw new Error("Ajoute un fichier ou un lien.");
+  if (rubrique.id === "livre-d-or") {
+    if (!champs.description.trim()) throw new Error("Renseigne le message du Livre d’Or.");
+    if (file || lien || compagnon) throw new Error("Le Livre d’Or accueille des messages sans média.");
+    medias = [];
+  } else if (!medias.length) throw new Error("Ajoute un fichier ou un lien.");
   const videoIndex = medias.findIndex(media => media.type === "video");
   if (videoIndex !== -1) {
     const vignette = await vignetteVideo.preparer();

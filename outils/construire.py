@@ -97,6 +97,13 @@ def afficher_fiche(fiche, niveau, rubrique):
     sous_categorie = next((item["titre"] for item in rubrique.get("sous_categories", [])
                            if item["id"] == fiche.get("sous_categorie")), None)
     etiquette = f'<p class="sous-categorie">{escape(sous_categorie)}</p>' if sous_categorie else ""
+    if rubrique["id"] == "livre-d-or":
+        message = fiche.get("description", "").strip()
+        if not message:
+            raise ValueError(f"Message manquant dans le Livre d’Or : {fiche.get('id', titre)}")
+        date_affichee = f'<time datetime="{date_fiche}">{jour}/{mois}/{annee}</time>' if date_fiche else ""
+        return (f'<li class="temoignage"><blockquote><p>{escape(message)}</p></blockquote>'
+                f'<p class="signature-temoignage"><span>{titre}</span>{date_affichee}</p></li>')
     medias = "".join(f"<li>{afficher_media(media)}</li>" for media in fiche.get("medias", []))
     galerie = f'<ul class="media">{medias}</ul>' if medias else ""
     return (
@@ -110,7 +117,8 @@ def afficher_rubrique(rubrique, niveau):
     titre = escape(rubrique["titre"])
     resume = escape(rubrique["resume"])
     fiches = "".join(afficher_fiche(fiche, niveau + 1, rubrique) for fiche in rubrique["fiches"])
-    liste = f'<ul class="fiches">{fiches}</ul>' if fiches else '<p class="rubrique-vide">La sélection de médias sera prochainement disponible.</p>'
+    vide = "Le livre d’or attend ses premiers mots." if identifiant == "livre-d-or" else "La sélection de médias sera prochainement disponible."
+    liste = f'<ul class="fiches">{fiches}</ul>' if fiches else f'<p class="rubrique-vide">{vide}</p>'
     sous_nav = ""
     if identifiant in {"book-photo", "performeur"} and any(
         media["type"] == "image" for fiche in rubrique["fiches"] for media in fiche.get("medias", [])
@@ -183,7 +191,8 @@ def construire():
 
     ecran = {"cinema", "series", "publicites", "emissions"}
     cartes = "".join(afficher_rubrique(item, 3) for item in rubriques if item["id"] in ecran)
-    collections = "".join(afficher_rubrique(item, 2) for item in rubriques if item["id"] not in ecran)
+    collections = "".join(afficher_rubrique(item, 2) for item in rubriques if item["id"] not in ecran | {"livre-d-or"})
+    livre_d_or = next((afficher_rubrique(item, 2) for item in rubriques if item["id"] == "livre-d-or"), "")
 
     modele = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     portrait = ROOT / "site" / "assets" / "portrait.webp"
@@ -192,6 +201,7 @@ def construire():
         modele.replace("<!-- HERO_PORTRAIT -->", photo)
         .replace("<!-- SCREEN_SECTIONS -->", f'<div class="screen-grid">{cartes}</div>')
         .replace("<!-- PORTFOLIO_SECTIONS -->", collections)
+        .replace("<!-- GUESTBOOK_SECTION -->", livre_d_or)
         .replace("<!-- CONTACT_LINKS -->", "\n          ".join(liens))
     )
 

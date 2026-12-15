@@ -5,6 +5,6 @@
   {"id":"emissions","titre":"Émissions et jeux TV","categorie":"À l’écran","resume":"Participations et apparitions."},
   {"id":"performeur","titre":"Performeur","categorie":"Performeur","sous_categories":[{"id":"spiderman","titre":"Spiderman"},{"id":"pere-noel","titre":"Père Noël"},{"id":"halloween","titre":"Halloween"},{"id":"divers","titre":"Divers"}],"resume":"Les performances de Tyler, en images et en vidéos."},
   {"id":"book-photo","titre":"Book photo","categorie":"Book photo","sous_categories":[{"id":"portraits","titre":"Portraits"},{"id":"shootings","titre":"Shootings"}],"resume":"Portraits et séances photo."},
-  {"id":"coulisses","titre":"Coulisses","categorie":"Coulisses","sous_categories":[{"id":"plateau","titre":"Photos de tournage"},{"id":"making-of","titre":"Making-of"}],"resume":"Sur les plateaux et en making-of."},
-  {"id":"presse","titre":"Presse","categorie":"Presse","sous_categories":[{"id":"articles","titre":"Articles"},{"id":"interviews","titre":"Interviews"}],"resume":"Articles et interviews."}
+  {"id":"presse","titre":"Presse","categorie":"Presse","sous_categories":[{"id":"articles","titre":"Articles"},{"id":"interviews","titre":"Interviews"}],"resume":"Articles et interviews."},
+  {"id":"livre-d-or","titre":"Livre d’Or","categorie":"Livre d’Or","resume":"Les mots laissés à Tyler."}
 ]

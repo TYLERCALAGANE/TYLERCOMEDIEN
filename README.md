@@ -21,6 +21,8 @@ L’action Pages reconstruit et déploie la vitrine après un changement sur `ma
 
 ## Contribution
 
+Le Livre d’Or est affiché après Contact. Tyler et Cédric y publient des témoignages depuis l’Espace Tyler : un nom ou une signature et un message sont obligatoires, la date est facultative. Les messages n’ont pas besoin de média et ne sont visibles qu’après leur publication par l’équipe. La rubrique Coulisses a été retirée ; elle ne contenait aucune fiche au moment du retrait.
+
 Pour une vidéo MP4 ou WebM, un panneau « Vignette de la vidéo » permet de saisir les minutes et secondes du moment à capturer, ou de parcourir la vidéo puis de cliquer sur « Utiliser l’image affichée ». L’aperçu montre l’image choisie avant publication. Cela fonctionne aussi en modifiant une vidéo existante sans la renvoyer. La capture JPEG est stockée avec la vidéo dans le même commit ; ses champs `vignette` (source de l’image) et `vignette_secondes` (repère dans la vidéo) sont enregistrés dans le média. Le lecteur public utilise cette image comme `poster` et démarre depuis le début. Les anciennes vidéos sans vignette restent compatibles. Les liens externes conservent la présentation de leur plateforme.
 
 L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer, déplacer dans une autre rubrique ou retirer une fiche. Les deux utilisent le même code. Choisir la rubrique, puis une sous-rubrique si elle existe, saisir le titre et, si souhaité, une description, un crédit et une date. Joindre un fichier ou un lien HTTPS, cocher l’autorisation de diffusion et publier. Le formulaire enregistre la fiche et ses médias dans un seul commit, puis vérifie la mise en ligne à partir du catalogue.
