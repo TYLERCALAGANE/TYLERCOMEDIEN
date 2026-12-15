@@ -83,23 +83,34 @@
 .portfolio-app .media img, .portfolio-app .media video { border-radius: .35rem; }
 .rubrique-vide { color: #c8d7e099; margin-top: 2rem; font-size: .9rem; }
 .portfolio-app .contact { color: var(--ink); }
-.portfolio-app .contact-inner { padding: 0; display: grid; gap: 1.8rem; justify-content: start; }
-.portfolio-app .contact-inner h2 { max-width: 12ch; font-style: italic; }
-.portfolio-app .contact-inner p { max-width: 43ch; color: #d6e1e5ba; font-size: .98rem; line-height: 1.6; }
-.portfolio-app .contact-links { gap: 2rem; }
-.portfolio-app .contact-links a { border-bottom-color: #d2ae7b77; padding-block: .75rem; }
-.portfolio-app .contact-links a { overflow-wrap: anywhere; }
-.portfolio-app .contact-links span { color: var(--gold); }
+.portfolio-app .contact-inner { display: grid; gap: clamp(1.2rem, 3vh, 2rem); }
+.portfolio-app .contact-heading h2 { margin: .25rem 0 .6rem; }
+.portfolio-app .contact-heading p { max-width: 46ch; color: #d6e1e5cf; font-size: .98rem; line-height: 1.6; }
+.portfolio-app .contact-kicker, .portfolio-app .contact-label {
+  color: #d7bc96; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+}
+.portfolio-app .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; }
+.portfolio-app .contact-card { min-width: 0; padding: clamp(1.15rem, 2.5vw, 1.8rem); border: 1px solid #b5c8d63d; border-radius: .55rem; background: #d1dce913; }
+.portfolio-app .contact-card h3 { font: 400 clamp(1.5rem, 2.8vw, 2rem)/1.2 var(--serif); margin: .55rem 0 1rem; }
+.portfolio-app .contact-civil { border-top: 1px solid #b5c8d638; padding-top: 1rem; color: #c5d2dc; font-size: .84rem; }
+.portfolio-app .contact-civil strong { display: block; margin-top: .3rem; color: #f0f3f5; font-size: 1.05rem; font-weight: 500; letter-spacing: .035em; }
+.portfolio-app .contact-links { display: grid; gap: .15rem; }
+.portfolio-app .contact-links a { display: flex; justify-content: space-between; gap: .8rem; min-width: 0; border-bottom: 1px solid #b5c8d638; padding: .55rem 0; overflow-wrap: anywhere; }
+.portfolio-app .contact-links a:last-child { border-bottom: 0; }
+.portfolio-app .contact-links span { color: var(--gold); flex-shrink: 0; }
+.portfolio-app .contact-share { border-top: 1px solid #b5c8d638; padding-top: .9rem; }
+.portfolio-app .contact-share > summary { cursor: pointer; width: fit-content; color: #e3ebf0; font-size: .86rem; }
+.portfolio-app .contact-share > summary:hover, .portfolio-app .contact-share > summary:focus-visible { color: #fff; }
 .portfolio-app .contact-qr {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem;
-  max-width: 35rem; padding: 1rem; border: 1px solid #b5c8d63d;
+  max-width: 35rem; margin-top: 1rem; padding: 1rem; border: 1px solid #b5c8d63d;
   border-radius: .55rem; background: #d1dce913;
 }
 .portfolio-app .contact-qr img { width: clamp(7rem, 17vw, 10.5rem); height: auto; border-radius: .3rem; }
 .portfolio-app .contact-qr h3 { font: 400 1.25rem/1.2 var(--serif); margin: 0 0 .4rem; }
-.portfolio-app .contact-qr p { font-size: .82rem; margin-bottom: .65rem; }
+.portfolio-app .contact-qr p { color: #d6e1e5ba; font-size: .82rem; margin-bottom: .65rem; }
 .portfolio-app .contact-qr a { display: block; width: fit-content; font-size: .79rem; padding: .25rem 0; border-bottom: 1px solid #b5c8d677; }
-.portfolio-app .social-qr { width: min(100%, 35rem); border: 1px solid #b5c8d63d; border-radius: .55rem; background: #d1dce913; padding: .85rem 1rem; }
+.portfolio-app .social-qr { width: min(100%, 35rem); margin-top: .75rem; border: 1px solid #b5c8d63d; border-radius: .55rem; background: #d1dce913; padding: .85rem 1rem; }
 .portfolio-app .social-qr summary { cursor: pointer; font-size: .9rem; font-weight: 600; }
 .portfolio-app .social-qr summary:hover { color: #d6e4ee; }
 .portfolio-app .social-qr-list { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1rem; }
@@ -108,7 +119,8 @@
 .portfolio-app .social-qr-item a { width: fit-content; font-size: .78rem; border-bottom: 1px solid #b5c8d677; }
 @media (max-width: 48rem) {
   .portfolio-app .contact-inner { gap: .9rem; }
-  .portfolio-app .contact-links { gap: .35rem .85rem; }
+  .portfolio-app .contact-grid { grid-template-columns: 1fr; gap: .75rem; }
+  .portfolio-app .contact-card { padding: 1rem; }
   .portfolio-app .contact-qr { flex-wrap: nowrap; gap: .75rem; padding: .7rem; }
   .portfolio-app .contact-qr img { width: 5.5rem; flex-shrink: 0; }
   .portfolio-app .contact-qr h3 { font-size: 1.05rem; }
@@ -258,6 +270,9 @@
 .rail-name-text { display: flex; flex-direction: column; gap: .15em; text-transform: uppercase; }
 .rail-name canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rail-name.has-lettering .rail-name-text { visibility: hidden; }
+.portfolio-app .civil-identity { margin-top: .65rem; padding-left: .75rem; border-left: 1px solid #c9ab7f91; line-height: 1.25; }
+.portfolio-app .civil-identity span { display: block; color: #c7d2d9b8; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; }
+.portfolio-app .civil-identity strong { display: block; margin-top: .2rem; color: #f2e6d3; font-size: clamp(.85rem, 1.05vw, 1rem); font-weight: 500; letter-spacing: .06em; }
 .portfolio-app .rubriques-nav {
   display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
   gap: clamp(.4rem, 1.3vh, .85rem); font-size: clamp(.8rem, 1vw, .98rem); width: min(100%, 16rem);
@@ -291,6 +306,9 @@
     gap: .8rem; overflow: visible; background: linear-gradient(#07111de8, #07111d6b); max-height: 55dvh;
   }
   .portfolio-app .rail-name { --name-lines: 1; width: min(100%, 21rem); aspect-ratio: 12.2; margin-top: .36rem; }
+  .portfolio-app .civil-identity { margin-top: .4rem; padding-left: .55rem; }
+  .portfolio-app .civil-identity span { font-size: .57rem; }
+  .portfolio-app .civil-identity strong { font-size: .78rem; }
   .rail-name-text { flex-direction: row; gap: .35em; }
   .portfolio-app .rubriques-nav { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; font-size: .73rem; }
   .portfolio-app .rubriques-nav a { text-align: center; padding: .56rem .2rem; white-space: normal; }

@@ -12,7 +12,7 @@
   <link rel="preload" href="assets/plateau-cinema.jpg" as="image">
   <link rel="preload" href="assets/identite-tc.jpg" as="image">
   <link rel="stylesheet" href="assets/style.css?v=5">
-  <link rel="stylesheet" href="assets/portfolio.css?v=24">
+  <link rel="stylesheet" href="assets/portfolio.css?v=25">
   <script src="assets/navigation.js?v=7" defer></script>
   <script src="assets/lettrage.js?v=11" defer></script>
   <script src="assets/monogramme.js?v=6" defer></script>
@@ -27,6 +27,7 @@
         <span class="rail-name-text" aria-hidden="true"><span>Tyler</span> <span>Calagane</span></span>
         <canvas aria-hidden="true"></canvas>
       </a>
+      <p class="civil-identity"><span>Nom civil</span><strong>Maxence GROS</strong></p>
     </div>
     <nav aria-label="Rubriques du portfolio" class="rubriques-nav">
       <a href="#accueil">Accueil</a>
@@ -107,21 +108,37 @@
 
     <section class="contact vue" id="contact" aria-labelledby="contact-titre" data-vue>
       <div class="contact-inner">
-        <h2 id="contact-titre">Faisons connaissance.</h2>
-        <p>Pour un casting ou un projet, contactez Tyler.</p>
-        <div class="contact-links">
-          <!-- CONTACT_LINKS -->
+        <div class="contact-heading">
+          <span class="contact-kicker">Échange professionnel</span>
+          <h2 id="contact-titre">Contact</h2>
+          <p>Un casting, un tournage, une performance ? Échangeons autour de votre projet.</p>
         </div>
-        <div class="contact-qr">
-          <img src="assets/qr-tyler-calagane.svg" width="168" height="168" alt="QR code ouvrant le site Tyler Calagane">
-          <div>
-            <h3>Partager ce site</h3>
-            <p>Le QR code ouvre directement le portfolio de Tyler.</p>
-            <a href="assets/qr-tyler-calagane.png" download="Tyler-Calagane-QR.png">Télécharger le QR code (PNG)</a>
-            <a href="assets/qr-tyler-calagane.svg" download="Tyler-Calagane-QR.svg">Version vectorielle (SVG)</a>
+        <div class="contact-grid">
+          <div class="contact-card contact-person">
+            <span class="contact-label">Comédien et performeur</span>
+            <h3>Tyler Calagane</h3>
+            <p class="contact-civil">Nom civil <strong>Maxence GROS</strong></p>
+          </div>
+          <div class="contact-card contact-channels">
+            <h3>Le contacter</h3>
+            <div class="contact-links">
+              <!-- CONTACT_LINKS -->
+            </div>
           </div>
         </div>
-        <!-- SOCIAL_QR -->
+        <details class="contact-share">
+          <summary>Partager le portfolio et les réseaux</summary>
+          <div class="contact-qr">
+            <img src="assets/qr-tyler-calagane.svg" width="168" height="168" alt="QR code ouvrant le site Tyler Calagane">
+            <div>
+              <h3>QR code du site</h3>
+              <p>Ouvre directement le portfolio de Tyler.</p>
+              <a href="assets/qr-tyler-calagane.png" download="Tyler-Calagane-QR.png">Télécharger le QR code (PNG)</a>
+              <a href="assets/qr-tyler-calagane.svg" download="Tyler-Calagane-QR.svg">Version vectorielle (SVG)</a>
+            </div>
+          </div>
+          <!-- SOCIAL_QR -->
+        </details>
       </div>
     </section>
   </main>
