@@ -12,10 +12,11 @@
   <link rel="preload" href="assets/plateau-cinema.jpg" as="image">
   <link rel="preload" href="assets/identite-tc.jpg" as="image">
   <link rel="stylesheet" href="assets/style.css?v=5">
-  <link rel="stylesheet" href="assets/portfolio.css?v=26">
+  <link rel="stylesheet" href="assets/portfolio.css?v=27">
   <script src="assets/navigation.js?v=7" defer></script>
   <script src="assets/lettrage.js?v=12" defer></script>
   <script src="assets/monogramme.js?v=8" defer></script>
+  <script src="assets/diaporama.js?v=1" defer></script>
 </head>
 <body class="portfolio-app">
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -152,6 +153,19 @@
       </div>
     </section>
   </main>
+  <div class="slideshow" role="dialog" aria-modal="true" aria-label="Diaporama photo" hidden>
+    <div class="slideshow-toolbar">
+      <span class="slideshow-count" aria-live="polite"></span>
+      <button class="slideshow-close" type="button" aria-label="Fermer le diaporama">Fermer ×</button>
+    </div>
+    <div class="slideshow-frame">
+      <img class="slideshow-image slideshow-image-current" alt="">
+      <img class="slideshow-image slideshow-image-next" alt="" aria-hidden="true">
+      <button class="slideshow-zone slideshow-previous" type="button" aria-label="Photo précédente"><span aria-hidden="true">‹</span></button>
+      <button class="slideshow-zone slideshow-following" type="button" aria-label="Photo suivante"><span aria-hidden="true">›</span></button>
+    </div>
+    <p class="slideshow-caption"></p>
+  </div>
   <footer class="footer">
     <button class="hero-motion" type="button" aria-label="Animation du décor et du lettrage" aria-pressed="true" hidden>
       <span class="hero-motion-icon" aria-hidden="true"></span>

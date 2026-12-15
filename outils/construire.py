@@ -109,13 +109,17 @@ def afficher_rubrique(rubrique, niveau):
     fiches = "".join(afficher_fiche(fiche, niveau + 1, rubrique) for fiche in rubrique["fiches"])
     liste = f'<ul class="fiches">{fiches}</ul>' if fiches else '<p class="rubrique-vide">La sélection de médias sera prochainement disponible.</p>'
     sous_nav = ""
+    if identifiant in {"book-photo", "performeur"} and any(
+        media["type"] == "image" for fiche in rubrique["fiches"] for media in fiche.get("medias", [])
+    ):
+        sous_nav = '<button class="slideshow-start" type="button">Lancer le diaporama</button>'
     if identifiant == "performeur":
         liste = f'<ul class="fiches">{fiches}</ul>'
         boutons = ''.join(
             f'<button type="button" data-filtre="{escape(item["id"], quote=True)}">{escape(item["titre"])}</button>'
             for item in rubrique["sous_categories"]
         )
-        sous_nav = ('<nav class="filtres sous-filtres" aria-label="Types de performances">'
+        sous_nav += ('<nav class="filtres sous-filtres" aria-label="Types de performances">'
                     '<button type="button" data-filtre="tout" aria-pressed="true">Tout</button>'
                     f'{boutons}</nav>')
         liste += ('<p class="rubrique-vide filtre-vide"'
