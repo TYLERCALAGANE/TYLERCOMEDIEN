@@ -8,7 +8,9 @@
     {
       "type": "video",
       "source": "contributions/640976c6-b6d3-41ef-be4c-de5df06f80fb-f23739d3-9d73-4504-9701-341ebe41ee8d.mp4",
-      "libelle": "😀"
+      "libelle": "😀",
+      "vignette": "contributions/640976c6-b6d3-41ef-be4c-de5df06f80fb-4dde24fd-c2a0-4408-996a-e18dee683cb6.jpg",
+      "vignette_secondes": 0
     }
   ]
 }
