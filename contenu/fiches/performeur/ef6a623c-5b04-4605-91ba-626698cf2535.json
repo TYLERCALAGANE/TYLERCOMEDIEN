@@ -8,7 +8,9 @@
     {
       "type": "video",
       "source": "contributions/ef6a623c-5b04-4605-91ba-626698cf2535-dad9c77e-40cb-4793-8c51-794f82829b09.mp4",
-      "libelle": "5 presta spiderman dans 5 émissions tv"
+      "libelle": "5 presta spiderman dans 5 émissions tv",
+      "vignette": "contributions/ef6a623c-5b04-4605-91ba-626698cf2535-ae0b70c0-a930-4560-99cc-cecaca4b0ae3.jpg",
+      "vignette_secondes": 154.29
     }
   ]
 }
