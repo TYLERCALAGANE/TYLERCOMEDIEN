@@ -128,6 +128,25 @@
 .portfolio-app #livre-d-or .signature-temoignage span { color: #f1dfc7; font-weight: 600; }
 .portfolio-app #livre-d-or .signature-temoignage time { color: #b6c8d4; }
 @media (max-width: 42rem) { .portfolio-app #livre-d-or .fiches { grid-template-columns: 1fr; } }
+.portfolio-app .livre-formulaire {
+  display: grid; gap: .9rem; width: min(100%, 38rem); margin-top: 2rem;
+  padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid #c9d7e146;
+  border-radius: .65rem; background: #d6e3ec12;
+}
+.portfolio-app .livre-formulaire h3 { font: 400 clamp(1.5rem, 3vw, 2rem)/1.2 var(--serif); color: #f3e5d1; }
+.portfolio-app .livre-formulaire > p { color: #d6e1e5c9; font-size: .9rem; line-height: 1.5; }
+.portfolio-app .livre-formulaire label { display: grid; gap: .4rem; color: #e6ecf1; font-size: .9rem; }
+.portfolio-app .livre-formulaire :is(input:not([type="checkbox"]), textarea) {
+  width: 100%; padding: .8rem; border: 1px solid #c9d7e166; border-radius: .3rem;
+  background: #0c1928; color: #f0f3f5; font: inherit;
+}
+.portfolio-app .livre-formulaire textarea { resize: vertical; min-height: 8rem; }
+.portfolio-app .livre-formulaire .accord-publication { display: flex; align-items: flex-start; gap: .6rem; line-height: 1.4; }
+.portfolio-app .livre-formulaire .accord-publication input { margin-top: .2rem; accent-color: #bed0dc; }
+.portfolio-app .livre-formulaire button { justify-self: start; padding: .8rem 1.2rem; border: 1px solid #d5e8f56b; border-radius: 2rem; background: #b7cadb29; color: #fff; font: 600 .85rem var(--sans); cursor: pointer; }
+.portfolio-app .livre-formulaire button:hover { background: #b7cadb48; }
+.portfolio-app .livre-formulaire .livre-info { font-size: .8rem; }
+.portfolio-app .livre-formulaire .livre-statut:not(:empty) { color: #f3e5d1; }
 .portfolio-app .contact { color: var(--ink); }
 .portfolio-app .contact-inner { display: grid; gap: clamp(1.2rem, 3vh, 2rem); }
 .portfolio-app .contact-heading h2 { margin: .25rem 0 .6rem; }

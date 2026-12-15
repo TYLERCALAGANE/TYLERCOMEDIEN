@@ -112,7 +112,7 @@ def afficher_fiche(fiche, niveau, rubrique):
     )
 
 
-def afficher_rubrique(rubrique, niveau):
+def afficher_rubrique(rubrique, niveau, extra=""):
     identifiant = rubrique["id"]
     titre = escape(rubrique["titre"])
     resume = escape(rubrique["resume"])
@@ -138,7 +138,7 @@ def afficher_rubrique(rubrique, niveau):
     return (
         f'<section class="collection{"" if niveau == 3 else " vue"}" id="{identifiant}" aria-labelledby="titre-{identifiant}"{"" if niveau == 3 else " data-vue"}>'
         f'<h{niveau} id="titre-{identifiant}">{titre}</h{niveau}>'
-        f'<p class="resume">{resume}</p>{sous_nav}{liste}</section>'
+        f'<p class="resume">{resume}</p>{sous_nav}{liste}{extra}</section>'
     )
 
 
@@ -192,7 +192,19 @@ def construire():
     ecran = {"cinema", "series", "publicites", "emissions"}
     cartes = "".join(afficher_rubrique(item, 3) for item in rubriques if item["id"] in ecran)
     collections = "".join(afficher_rubrique(item, 2) for item in rubriques if item["id"] not in ecran | {"livre-d-or"})
-    livre_d_or = next((afficher_rubrique(item, 2) for item in rubriques if item["id"] == "livre-d-or"), "")
+    formulaire_livre = (
+        f'<form class="livre-formulaire" id="proposer-message" data-destinataire="{escape(email, quote=True)}">'
+        '<h3>Écrire un mot à Tyler</h3>'
+        '<p>Ton message sera relu par Tyler ou Cédric avant toute publication.</p>'
+        '<label>Nom ou signature <input name="signature" maxlength="120" autocomplete="name" required></label>'
+        '<label>Ton message <textarea name="message" rows="5" maxlength="1400" required></textarea></label>'
+        '<label class="accord-publication"><input type="checkbox" name="accord" required> '
+        'J’accepte que mon message et ma signature soient publiés dans le Livre d’Or après validation.</label>'
+        '<button type="submit">Préparer mon message</button>'
+        '<p class="livre-info">Une fenêtre de messagerie s’ouvrira. Tu devras envoyer le message depuis ta messagerie pour qu’il parvienne à Tyler.</p>'
+        '<p class="livre-statut" role="status" aria-live="polite"></p></form>'
+    ) if email else ""
+    livre_d_or = next((afficher_rubrique(item, 2, formulaire_livre) for item in rubriques if item["id"] == "livre-d-or"), "")
 
     modele = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     portrait = ROOT / "site" / "assets" / "portrait.webp"
