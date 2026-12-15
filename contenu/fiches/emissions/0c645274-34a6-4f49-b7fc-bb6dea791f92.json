@@ -7,7 +7,9 @@
     {
       "type": "video",
       "source": "contributions/0c645274-34a6-4f49-b7fc-bb6dea791f92-1372100b-ca16-470f-a740-d33eb7524577.mp4",
-      "libelle": "Un jour un doc"
+      "libelle": "Un jour un doc",
+      "vignette": "contributions/0c645274-34a6-4f49-b7fc-bb6dea791f92-3fef47cf-0e38-4b54-8004-42e7fda24aea.jpg",
+      "vignette_secondes": 46
     }
   ]
 }
