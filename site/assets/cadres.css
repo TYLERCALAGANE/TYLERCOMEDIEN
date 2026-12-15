@@ -1,0 +1,89 @@
+/* Nine-slice display of the existing easel frame, without its stand.
+   Source rectangle: x=138..437, y=77..437 in chevalet-photo.png (576 x 720). */
+.photo-frame {
+  --moulding: clamp(16px, 2.4vw, 28px);
+  --media-ratio: 1;
+  position: relative; padding: var(--moulding); border: 0; border-radius: 0;
+  background: #111214;
+  box-shadow: 0 1.2rem 2.7rem #0009, 0 0 1.2rem #b1c8d916;
+}
+.frame-piece {
+  position: absolute; z-index: 2; pointer-events: none;
+  background-image: url("chevalet-photo.png"); background-repeat: no-repeat;
+  filter: brightness(.92) saturate(.9);
+}
+.frame-tl, .frame-tr, .frame-bl, .frame-br {
+  width: var(--moulding); height: var(--moulding);
+}
+.frame-tl { top: 0; left: 0; background-size: 1694.117647% 2400%; background-position: 25.461255% 11.15942%; }
+.frame-tr { top: 0; right: 0; background-size: 1745.454545% 2400%; background-position: 74.401473% 11.15942%; }
+.frame-bl { bottom: 0; left: 0; background-size: 1694.117647% 2250%; background-position: 25.461255% 58.866279%; }
+.frame-br { bottom: 0; right: 0; background-size: 1745.454545% 2250%; background-position: 74.401473% 58.866279%; }
+.frame-t, .frame-b {
+  left: var(--moulding); right: var(--moulding); height: var(--moulding);
+}
+.frame-t { top: 0; background-size: 248.275862% 2400%; background-position: 50% 11.15942%; }
+.frame-b { bottom: 0; background-size: 248.275862% 2250%; background-position: 50% 58.866279%; }
+.frame-l, .frame-r {
+  top: var(--moulding); bottom: var(--moulding); width: var(--moulding);
+}
+.frame-l { left: 0; background-size: 1694.117647% 241.610738%; background-position: 25.461255% 25.35545%; }
+.frame-r { right: 0; background-size: 1745.454545% 241.610738%; background-position: 74.401473% 25.35545%; }
+.gallery-photo {
+  width: min(100%, calc(min(62dvh, 32rem) * var(--media-ratio) + 2 * var(--moulding)));
+  margin: .35rem auto 1rem;
+}
+.portfolio-app .gallery-photo img {
+  width: 100%; height: auto; max-height: none; border-radius: 0;
+  background: transparent;
+}
+.portfolio-app .media > li { min-width: 0; }
+.portfolio-app .slideshow-frame {
+  width: min(100%, calc(min(74dvh, 52rem, 100dvh - 10rem) * var(--media-ratio) + 2 * var(--moulding)));
+  height: auto; min-height: 0; flex-shrink: 0;
+  border: 0; border-radius: 0; background: #111214;
+}
+.slideshow-viewport { position: relative; width: 100%; aspect-ratio: var(--media-ratio); overflow: hidden; }
+.slideshow-frame .slideshow-image { border-radius: 0; }
+.slideshow-frame .slideshow-zone { z-index: 1; }
+.slideshow-image-current.fading { opacity: 0; transition: opacity .7s ease; }
+.slideshow-image-next:not(.visible) { transition: none; }
+.slideshow-caption { max-width: 62ch; max-height: 3.9em; overflow-y: auto; flex-shrink: 0; }
+.slideshow-toolbar { flex-shrink: 0; }
+
+/* A closed cinema clap surrounds the native player, including portrait videos. */
+.video-clap {
+  --media-ratio: 1.7777778;
+  --clap-edge: clamp(8px, 1.2vw, 14px);
+  --clap-bar: clamp(22px, 3vw, 34px);
+  position: relative;
+  width: min(100%, calc(min(58dvh, 30rem) * var(--media-ratio) + 2 * var(--clap-edge)));
+  margin: .75rem auto 1.25rem;
+  padding: calc(2 * var(--clap-bar) + 5px) var(--clap-edge) 0;
+  border: 1px solid #6c7377; border-radius: .2rem .2rem .45rem .45rem;
+  background: linear-gradient(110deg, #34383b, #131619 18%, #202326 85%, #454b50);
+  box-shadow: 0 1.1rem 2.5rem #0009, inset 0 0 0 2px #ffffff12;
+}
+.video-clap::before, .video-clap::after {
+  content: ""; position: absolute; left: 0; right: 0; height: var(--clap-bar);
+  background: repeating-linear-gradient(125deg, #e7e4dc 0 1.6rem, #202327 1.6rem 3.2rem);
+  box-shadow: inset 0 1px 2px #fff7, inset 0 -2px 3px #0009;
+}
+.video-clap::before { top: 0; border-bottom: 3px solid #080a0c; }
+.video-clap::after {
+  top: var(--clap-bar);
+  background: repeating-linear-gradient(55deg, #e7e4dc 0 1.6rem, #202327 1.6rem 3.2rem);
+  border-bottom: 2px solid #7d858b;
+}
+.portfolio-app .video-clap video {
+  width: 100%; height: auto; max-height: none; aspect-ratio: var(--media-ratio);
+  border-radius: 0; background: #080a0c; object-fit: contain;
+}
+.clap-slate {
+  display: block; padding: .7rem .2rem; margin-top: .35rem; border-top: 1px solid #d5dad77a;
+  text-align: center; color: #ecece7; font: 600 clamp(.55rem, 1.5vw, .75rem) var(--sans);
+  letter-spacing: .15em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slideshow-frame .slideshow-image { transition: none; }
+}
