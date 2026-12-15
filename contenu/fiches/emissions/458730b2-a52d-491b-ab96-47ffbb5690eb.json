@@ -7,7 +7,9 @@
     {
       "type": "video",
       "source": "contributions/458730b2-a52d-491b-ab96-47ffbb5690eb-1fc83908-2991-4ec9-a5aa-08fcc5506668.mp4",
-      "libelle": "Et si on se rencontrait"
+      "libelle": "Et si on se rencontrait",
+      "vignette": "contributions/458730b2-a52d-491b-ab96-47ffbb5690eb-eebb6c1a-28bf-42e1-bb30-a18c5153ea47.jpg",
+      "vignette_secondes": 98.71
     }
   ]
 }
