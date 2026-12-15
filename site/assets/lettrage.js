@@ -1,5 +1,6 @@
 (() => {
   const stage = document.querySelector(".hero-stage");
+  const wordControl = document.querySelector(".hero-lettering-control");
   const scene = stage?.closest(".hero-visual");
   const canvas = stage?.querySelector("canvas");
   const control = document.querySelector(".hero-motion");
@@ -391,10 +392,21 @@
   }
 
   function resize() {
-    ({ width, height } = canvas.getBoundingClientRect());
+    const bounds = canvas.getBoundingClientRect();
+    ({ width, height } = bounds);
     const layout = window.getComputedStyle(stage);
     centerRatio = Number.parseFloat(layout.getPropertyValue("--lettering-center")) || .32;
     floorRatio = Number.parseFloat(layout.getPropertyValue("--lettering-floor")) || .74;
+    if (wordControl) {
+      const scale = Math.min(width * .84 / wordWidth, height * .0035);
+      const hitWidth = wordWidth * scale + 24;
+      const hitHeight = 120 * scale + 16;
+      Object.assign(wordControl.style, {
+        left: `${bounds.left + width * .51 - hitWidth / 2}px`,
+        top: `${bounds.top + height * centerRatio - hitHeight / 2}px`,
+        width: `${hitWidth}px`, height: `${hitHeight}px`,
+      });
+    }
     const density = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
@@ -411,9 +423,9 @@
     if (!lights) return;
     const { width: sceneWidth, height: sceneHeight } = scene.getBoundingClientRect();
     const scale = Math.max(sceneWidth / 1536, sceneHeight / 1024);
-    const narrow = matchMedia("(max-width: 48rem)").matches;
-    const x = (sceneWidth - 1536 * scale) * (narrow ? .89 : .5);
-    const y = (sceneHeight - 1024 * scale) * (narrow ? .5 : .61);
+    const style = getComputedStyle(scene);
+    const x = (sceneWidth - 1536 * scale) * Number(style.getPropertyValue("--studio-x"));
+    const y = (sceneHeight - 1024 * scale) * Number(style.getPropertyValue("--studio-y"));
     lights.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
   }
 

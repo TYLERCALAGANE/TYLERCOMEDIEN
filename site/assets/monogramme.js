@@ -4,7 +4,7 @@
   const scene = app?.querySelector(".monogram-scene");
   const decor = app?.querySelector(".decor");
   const word = decor?.querySelector(".hero-lettering");
-  const wordStage = decor?.querySelector(".hero-stage");
+  const wordControl = app?.querySelector(".hero-lettering-control");
   const flight = scene?.querySelector(".monogram-flight");
   const card = scene?.querySelector(".monogram-card");
   const logo = scene?.querySelector(".monogram-front");
@@ -54,6 +54,7 @@
     trigger.setAttribute("aria-pressed", String(Boolean(state)));
     trigger.setAttribute("aria-label", state ? "Afficher le lettrage TYLER" : "Présenter le monogramme TC");
     dismiss.hidden = state !== "open";
+    if (wordControl) wordControl.hidden = Boolean(state);
     document.dispatchEvent(new Event("monogramme:change"));
   }
 
@@ -65,8 +66,9 @@
 
     // Project the chair coordinates from the reference photo using its cover crop.
     const pictureScale = Math.max(width / 1536, height / 1024);
-    const pictureLeft = (width - 1536 * pictureScale) * (narrow.matches ? .89 : .5);
-    const pictureTop = (height - 1024 * pictureScale) * (narrow.matches ? .5 : .61);
+    const style = getComputedStyle(decor);
+    const pictureLeft = (width - 1536 * pictureScale) * Number(style.getPropertyValue("--studio-x"));
+    const pictureTop = (height - 1024 * pictureScale) * Number(style.getPropertyValue("--studio-y"));
     const chairLeft = pictureLeft + 1193 * pictureScale;
     const chairTop = pictureTop + 558 * pictureScale;
 
@@ -385,14 +387,10 @@
       reveal();
     }
   });
-  wordStage?.addEventListener("click", () => {
-    if (app.dataset.rubrique === "accueil" && !app.dataset.monogramme) reveal();
-  });
-  wordStage?.addEventListener("keydown", event => {
-    if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
-      event.preventDefault();
-      if (app.dataset.rubrique === "accueil" && !app.dataset.monogramme) reveal();
-    }
+  wordControl?.addEventListener("click", () => {
+    if (app.dataset.rubrique !== "accueil" || app.dataset.monogramme) return;
+    if (document.activeElement === wordControl) trigger.focus({ preventScroll: true });
+    reveal();
   });
   dismiss.addEventListener("click", restoreWord);
   trigger.addEventListener("keydown", event => {
