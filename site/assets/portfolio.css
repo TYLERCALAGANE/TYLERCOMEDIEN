@@ -75,6 +75,10 @@
 .portfolio-app .fiche p { max-width: 62ch; font-size: .9rem; color: #d6e1e5b3; line-height: 1.65; }
 .portfolio-app .fiche .sous-categorie { color: #d6c3a9; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
 .portfolio-app .media { margin-top: .8rem; gap: .7rem; }
+.portfolio-app .media [hidden], .portfolio-app .slideshow-start[hidden] { display: none; }
+.media-filtres { display: flex; gap: .6rem; margin-top: 1.2rem; }
+.media-filtres button { border: 1px solid #d5e8f56b; border-radius: 2rem; padding: .6rem 1rem; background: #647b8a80; color: #fff; cursor: pointer; }
+.media-filtres button[aria-pressed="true"] { background: #c8d6e366; border-color: #e5eef5; }
 .portfolio-app .media a {
   display: inline-flex; gap: .6rem; color: #e5c7a2; font-size: .82rem;
   text-decoration: none; padding-block: .2rem; border-bottom: 1px solid #d2ae7b4d;

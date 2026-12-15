@@ -104,7 +104,8 @@ def afficher_fiche(fiche, niveau, rubrique):
         date_affichee = f'<time datetime="{date_fiche}">{jour}/{mois}/{annee}</time>' if date_fiche else ""
         return (f'<li class="temoignage"><blockquote><p>{escape(message)}</p></blockquote>'
                 f'<p class="signature-temoignage"><span>{titre}</span>{date_affichee}</p></li>')
-    medias = "".join(f"<li>{afficher_media(media)}</li>" for media in fiche.get("medias", []))
+    medias = "".join(f'<li data-type-media="{escape(media["type"], quote=True)}">{afficher_media(media)}</li>'
+                     for media in fiche.get("medias", []))
     galerie = f'<ul class="media">{medias}</ul>' if medias else ""
     return (
         f'<li class="fiche" data-sous-categorie="{escape(fiche.get("sous_categorie", ""), quote=True)}"><h{niveau}>{titre}</h{niveau}>'
@@ -126,6 +127,9 @@ def afficher_rubrique(rubrique, niveau, extra=""):
         sous_nav = '<button class="slideshow-start" type="button">Lancer le diaporama</button>'
     if identifiant == "performeur":
         liste = f'<ul class="fiches">{fiches}</ul>'
+        sous_nav += ('<nav class="filtres media-filtres" aria-label="Médias des performances">'
+                     '<button type="button" data-media-filtre="image" aria-pressed="true">Photos</button>'
+                     '<button type="button" data-media-filtre="video" aria-pressed="false">Vidéos</button></nav>')
         boutons = ''.join(
             f'<button type="button" data-filtre="{escape(item["id"], quote=True)}">{escape(item["titre"])}</button>'
             for item in rubrique["sous_categories"]

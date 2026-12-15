@@ -53,12 +53,31 @@
     const boutons = [...performances.querySelectorAll("[data-filtre]")];
     const fiches = [...performances.querySelectorAll(".fiche")];
     const vide = performances.querySelector(".filtre-vide");
-    for (const bouton of boutons) bouton.addEventListener("click", () => {
-      const filtre = bouton.dataset.filtre;
-      for (const choix of boutons) choix.setAttribute("aria-pressed", String(choix === bouton));
-      for (const fiche of fiches) fiche.hidden = filtre !== "tout" && fiche.dataset.sousCategorie !== filtre;
+    const medias = [...performances.querySelectorAll("[data-media-filtre]")];
+    const diaporama = performances.querySelector(".slideshow-start");
+    let categorie = "tout";
+    let type = "image";
+    function filtrer() {
+      for (const fiche of fiches) {
+        const categorieVisible = categorie === "tout" || fiche.dataset.sousCategorie === categorie;
+        const elements = [...fiche.querySelectorAll("[data-type-media]")];
+        for (const element of elements) element.hidden = element.dataset.typeMedia !== type;
+        fiche.hidden = !categorieVisible || !elements.some(element => !element.hidden);
+      }
+      if (diaporama) diaporama.hidden = type !== "image" || !fiches.some(fiche => !fiche.hidden);
       vide.hidden = fiches.some(fiche => !fiche.hidden);
+    }
+    for (const bouton of boutons) bouton.addEventListener("click", () => {
+      categorie = bouton.dataset.filtre;
+      for (const choix of boutons) choix.setAttribute("aria-pressed", String(choix === bouton));
+      filtrer();
     });
+    for (const bouton of medias) bouton.addEventListener("click", () => {
+      type = bouton.dataset.mediaFiltre;
+      for (const choix of medias) choix.setAttribute("aria-pressed", String(choix === bouton));
+      filtrer();
+    });
+    filtrer();
   }
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.defaultPrevented && precedent !== "accueil" &&

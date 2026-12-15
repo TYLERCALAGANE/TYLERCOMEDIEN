@@ -28,7 +28,7 @@
     measure();
   }
 
-  for (const video of document.querySelectorAll("#a-lecran .media video")) {
+  for (const video of document.querySelectorAll("#a-lecran .media video, #performeur .media video")) {
     const frame = document.createElement("div");
     frame.className = "video-clap";
     const slate = document.createElement("span");
