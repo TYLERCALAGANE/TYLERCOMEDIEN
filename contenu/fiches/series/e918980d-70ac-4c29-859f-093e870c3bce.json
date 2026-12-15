@@ -7,7 +7,9 @@
     {
       "type": "video",
       "source": "contributions/e918980d-70ac-4c29-859f-093e870c3bce-57d5d692-a0a3-43f7-8022-c42a8d052c54.mp4",
-      "libelle": "BEST OF"
+      "libelle": "BEST OF",
+      "vignette": "contributions/e918980d-70ac-4c29-859f-093e870c3bce-b693eb91-f805-4a2f-9064-8e72eedfd387.jpg",
+      "vignette_secondes": 41.81
     }
   ]
 }
