@@ -6,6 +6,8 @@
   const photo = home?.querySelector(".studio-photo");
   const chair = home?.querySelector(".studio-chair");
   const lettering = document.querySelector(".hero-lettering");
+  const monogram = document.querySelector(".monogram-front");
+  const navigation = document.querySelector(".rubriques-nav");
   const control = document.querySelector(".hero-motion");
   const context = cat?.getContext("2d");
   if (!context || !shadow || !home || !easel || !photo || !chair || !lettering || !control) return;
@@ -121,14 +123,20 @@
     const approachY = Math.min(h - 22 * scale, easelBox.bottom + 5 * scale);
     const photoX = photoBox.left + photoBox.width * .5;
     const easelX = limit(photoX - 53 * scale, 22 * scale, Math.max(22 * scale, seatX - 186 * scale));
-    const tFoot = title.left + title.width * .51 - Math.min(title.width * .84 / 474, title.height * .0035) * 178;
-    const logoX = limit(tFoot - 27 * scale, easelX + 35 * scale,
+    const tc = document.body.getAttribute("data-monogramme") === "open" ? monogram?.getBoundingClientRect() : null;
+    const tFoot = tc?.width ? tc.left + tc.width * .513 :
+      title.left + title.width * .51 - Math.min(title.width * .84 / 474, title.height * .0035) * 178;
+    const logoX = limit(tFoot - 47 * scale, easelX + 35 * scale,
       Math.max(easelX + 35 * scale, seatX - 109 * scale));
     const takeoffX = Math.max(logoX + 30 * scale, seatX - 94 * scale);
 
+    const nav = navigation?.getBoundingClientRect();
+    const sideRail = nav && nav.width < w * .5;
+    const entryY = sideRail ? limit(nav.bottom + 71 * scale, approachY, h - 24 * scale) : approachY;
     geometry = {
-      scale, entry: { x: -67 * scale, y: approachY },
+      scale, entry: { x: -67 * scale, y: entryY },
       easel: { x: easelX, y: approachY },
+      railEnd: sideRail ? Math.min(easelX - 1, nav.right - 32 * scale) : 0,
       logo: { x: logoX, y: mix(approachY, chairFloor, .38) },
       takeoff: { x: takeoffX, y: chairFloor },
       landing: { x: seatX + 3 * scale, y: seatY },
@@ -170,7 +178,9 @@
     // parabola descends, then the body's weight settles onto the fabric.
     const elevation = jumping ? 4 * g.arc * p * (1 - p) : 0;
     const x = action ? mix(action.from.x, action.to.x, progress) : g.turn.x;
-    const y = action ? mix(action.from.y, action.to.y, progress) - elevation : g.turn.y;
+    const groundProgress = action?.from === g.entry ?
+      smooth(limit((x - g.railEnd) / (g.easel.x - g.railEnd), 0, 1)) : progress;
+    const y = action ? mix(action.from.y, action.to.y, groundProgress) - elevation : g.turn.y;
     const idle = Math.max(0, elapsed - timeline.end);
     const blink = idle % 6.8;
     let index = action ? action.pose(p) : 22;
@@ -234,7 +244,7 @@
   }
 
   function sync() {
-    const onHome = !home.hidden && !document.body.hasAttribute("data-monogramme");
+    const onHome = !home.hidden;
     if (onHome && !sheet.src) sheet.src = imageURL.href;
     const visible = loaded && onHome;
     const running = visible && !document.hidden && !reducedMotion.matches &&
@@ -258,7 +268,11 @@
 
   reducedMotion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
-  document.addEventListener("monogramme:change", sync);
+  document.addEventListener("monogramme:change", () => {
+    const mode = document.body.getAttribute("data-monogramme");
+    if (!mode || mode === "open") resize();
+    sync();
+  });
   control.addEventListener("click", sync);
   window.addEventListener("hashchange", () => {
     if (!home.hidden) resize();
