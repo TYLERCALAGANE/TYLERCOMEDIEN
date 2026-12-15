@@ -7,7 +7,9 @@
     {
       "type": "video",
       "source": "contributions/c92c532b-23cc-423b-95b7-6f06caf4e559-42eff714-449b-46b4-b077-a5dc9f2ca2a6.mp4",
-      "libelle": "Tellement vrai"
+      "libelle": "Tellement vrai",
+      "vignette": "contributions/c92c532b-23cc-423b-95b7-6f06caf4e559-c6991fc0-6c0b-4b02-ad09-6a02976665cd.jpg",
+      "vignette_secondes": 44.65
     }
   ]
 }
