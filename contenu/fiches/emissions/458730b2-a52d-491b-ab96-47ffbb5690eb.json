@@ -1,14 +1,14 @@
 {
   "titre": "Et si on se rencontrait",
-  "description": "",
+  "description": "Une émission de real tv au chateau de Fer à Reims",
   "credit": "",
-  "date": "",
+  "date": "2025-11-04",
   "medias": [
     {
       "type": "video",
       "source": "contributions/458730b2-a52d-491b-ab96-47ffbb5690eb-1fc83908-2991-4ec9-a5aa-08fcc5506668.mp4",
       "libelle": "Et si on se rencontrait",
-      "vignette": "contributions/458730b2-a52d-491b-ab96-47ffbb5690eb-eebb6c1a-28bf-42e1-bb30-a18c5153ea47.jpg",
+      "vignette": "contributions/458730b2-a52d-491b-ab96-47ffbb5690eb-044f3830-9f96-4428-ae19-2fa641174abf.jpg",
       "vignette_secondes": 98.71
     }
   ]
