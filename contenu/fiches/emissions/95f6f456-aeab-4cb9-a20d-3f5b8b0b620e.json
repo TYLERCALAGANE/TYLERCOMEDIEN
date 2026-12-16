@@ -1,15 +1,15 @@
 {
   "titre": "Affaire Conclue",
-  "description": "",
+  "description": "Emission spéciale Halloween",
   "credit": "",
-  "date": "",
+  "date": "2023-10-31",
   "medias": [
     {
       "type": "video",
       "source": "contributions/95f6f456-aeab-4cb9-a20d-3f5b8b0b620e-8d78922b-858f-469c-8902-953aefafbd91.mp4",
       "libelle": "Affaire Conclue",
-      "vignette": "contributions/95f6f456-aeab-4cb9-a20d-3f5b8b0b620e-12fc6ec3-41d8-444f-bfe4-19afe2aea420.jpg",
-      "vignette_secondes": 0
+      "vignette": "contributions/95f6f456-aeab-4cb9-a20d-3f5b8b0b620e-d20c21ca-ea4e-4f6e-979a-a81442367e9c.jpg",
+      "vignette_secondes": 548.26
     }
   ]
 }
