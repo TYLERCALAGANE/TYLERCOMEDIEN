@@ -1,0 +1,15 @@
+{
+  "titre": "10 jours encore sans maman",
+  "description": "",
+  "credit": "",
+  "date": "2026-02-14",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/22ddaa3a-2f24-462b-9b4c-320aaa9be99a-4a012783-c8dc-4ea3-8cc8-4e9b757966e4.mp4",
+      "libelle": "10 jours encore sans maman",
+      "vignette": "contributions/22ddaa3a-2f24-462b-9b4c-320aaa9be99a-ac46e75b-8b3f-405f-8ff8-8f766225265c.jpg",
+      "vignette_secondes": 50.85
+    }
+  ]
+}
