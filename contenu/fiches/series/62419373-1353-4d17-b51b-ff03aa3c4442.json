@@ -1,0 +1,15 @@
+{
+  "titre": "demain nous appartient",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/62419373-1353-4d17-b51b-ff03aa3c4442-62f96af7-88c5-490c-980f-9d61997a376d.mp4",
+      "libelle": "demain nous appartient",
+      "vignette": "contributions/62419373-1353-4d17-b51b-ff03aa3c4442-346b7ee0-5d66-4b12-9919-23d6f7955df3.jpg",
+      "vignette_secondes": 11.28
+    }
+  ]
+}
