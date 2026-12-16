@@ -1,0 +1,14 @@
+{
+  "titre": "shooting",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "shootings",
+  "medias": [
+    {
+      "type": "image",
+      "source": "contributions/c43dbe31-d0e5-411a-8b26-b89a7d6dc89e-191f1db7-4f38-472a-8099-21ff406baaa3.jpg",
+      "libelle": "shooting"
+    }
+  ]
+}
