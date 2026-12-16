@@ -1,0 +1,15 @@
+{
+  "titre": "TOM ET LOLA",
+  "description": "Tony maillard le cadavre et gardien du musée",
+  "credit": "",
+  "date": "",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/c626535e-c997-48b5-b1bd-17e095123b4c-7c506cb0-bbef-4b8b-ac45-ed7b2f262cf0.mp4",
+      "libelle": "TOM ET LOLA",
+      "vignette": "contributions/c626535e-c997-48b5-b1bd-17e095123b4c-89e6ccfd-b61c-4a61-9116-19b4d8dbc458.jpg",
+      "vignette_secondes": 36.41
+    }
+  ]
+}
