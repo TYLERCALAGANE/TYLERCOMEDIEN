@@ -39,6 +39,18 @@ const photos = ["portrait", "landscape", "square"].map(src => {
 });
 const video = new Element();
 Object.assign(video, { src: "movie.mp4", poster: "poster", videoWidth: 0, videoHeight: 0 });
+const autreVideo = new Element();
+Object.assign(autreVideo, { src: "performance.mp4", videoWidth: 0, videoHeight: 0 });
+for (const lecteur of [video, autreVideo]) {
+  lecteur.paused = true;
+  lecteur.currentTime = 12;
+  lecteur.pause = () => { lecteur.paused = true; lecteur.fire("pause"); };
+  lecteur.play = () => {
+    lecteur.paused = false;
+    lecteur.fire("play");
+    lecteur.fire("playing");
+  };
+}
 const start = new Element();
 const section = { querySelector: () => start, querySelectorAll: () => photos.filter(p => !p.hidden) };
 const document = new Element();
@@ -46,7 +58,7 @@ document.body = new Element();
 document.hidden = false;
 document.createElement = () => new Element();
 document.querySelector = selector => ({ ".slideshow": dialog, "#book-photo": section })[selector];
-document.querySelectorAll = selector => selector.includes("video") ? [video] : photos;
+document.querySelectorAll = selector => selector.includes("video") ? [video, autreVideo] : photos;
 const pending = new Map();
 class Image {
   set src(value) {
@@ -98,6 +110,21 @@ for (const event of ["pause", "ended", "emptied", "error"]) {
   assert.equal(video.frame.classList.contains("is-playing"), true, "Reprise après " + event);
 }
 video.fire("pause");
+
+video.play();
+assert.equal(video.paused, false);
+autreVideo.play();
+assert.equal(video.paused, true, "Le second lecteur met le premier en pause");
+assert.equal(video.currentTime, 12, "La pause conserve la position de lecture");
+assert.equal(video.frame.classList.contains("is-playing"), false, "Le clap du premier lecteur se ferme");
+assert.equal(autreVideo.paused, false);
+assert.equal(autreVideo.frame.classList.contains("is-playing"), true);
+video.play();
+assert.equal(autreVideo.paused, true, "Reprendre le premier met le second en pause");
+assert.equal(autreVideo.frame.classList.contains("is-playing"), false);
+autreVideo.fire("play"); // Ignore a queued play event from a reader already paused.
+assert.equal(video.paused, false);
+video.pause();
 
 start.fire("click");
 complete("portrait", 600, 900);

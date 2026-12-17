@@ -17,6 +17,15 @@
 
   window.TylerFrames = { decorate, setRatio };
 
+  for (const video of document.querySelectorAll(".media video")) {
+    video.addEventListener("play", () => {
+      if (video.paused) return;
+      for (const autre of document.querySelectorAll(".media video")) {
+        if (autre !== video && !autre.paused) autre.pause();
+      }
+    });
+  }
+
   for (const image of document.querySelectorAll("#book-photo .media img, #performeur .media img")) {
     const frame = document.createElement("div");
     frame.className = "gallery-photo";
