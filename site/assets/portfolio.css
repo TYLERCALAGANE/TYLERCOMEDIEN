@@ -225,6 +225,7 @@
 .portfolio-app .social-qr-item img { display: block; width: 7rem; height: 7rem; border-radius: .3rem; }
 .portfolio-app .social-qr-item a { width: fit-content; font-size: .78rem; border-bottom: 1px solid #b5c8d677; }
 @media (max-width: 48rem) {
+  .portfolio-app .intro .bio { padding-top: 1.75rem; }
   .portfolio-app .contact-inner { gap: .9rem; }
   .portfolio-app .contact-grid { grid-template-columns: 1fr; gap: .75rem; }
   .portfolio-app .contact-card { padding: 1rem; }
