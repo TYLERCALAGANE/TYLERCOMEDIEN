@@ -592,8 +592,19 @@
 .monogram-shade { background: radial-gradient(ellipse at 50% 54%, #02060bc9 0%, #02060b87 27%, transparent 65%); }
 .portfolio-app[data-monogramme="restore"] .monogram-shade { opacity: 0; transition: opacity .65s ease-out; }
 .monogram-flight { mix-blend-mode: screen; perspective: 700px; }
+.studio-chair-foreground { display: none; }
+@media (max-width: 40rem) {
+  .portfolio-app[data-rubrique="accueil"][data-monogramme="open"] .studio-chair-foreground {
+    display: block; position: fixed; z-index: 3; pointer-events: none;
+    left: var(--studio-left); top: var(--studio-top);
+    width: calc(1536 * var(--studio-unit)); height: calc(1024 * var(--studio-unit));
+    background: url("plateau-cinema-clap.jpg") center / 100% 100% no-repeat;
+    -webkit-mask: url("chaise-premier-plan.svg") center / 100% 100% no-repeat;
+    mask: url("chaise-premier-plan.svg") center / 100% 100% no-repeat;
+  }
+}
 .monogram-dismiss {
-  z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: auto;
+  z-index: 4; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: auto;
 }
 .monogram-dismiss:focus-visible { outline: 1px solid #e2d2b8c0; outline-offset: 5px; border-radius: .35rem; }
 .monogram-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
