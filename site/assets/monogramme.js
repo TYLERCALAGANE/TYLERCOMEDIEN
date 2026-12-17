@@ -17,6 +17,7 @@
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 48rem)");
+  const smartphone = matchMedia("(max-width: 40rem)");
   const motionControl = app.querySelector(".hero-motion");
   const duration = 1800;
   const silver = ["#f0f7ff", "#cbd2dc", "#98a5b7", "#adbecd"];
@@ -117,9 +118,10 @@
         (obstacle.top - margin - topEdge) / (bottom - top),
       )),
     );
-    let landingX = destination.x;
+    // Center the home logo on phones, retaining the tablet and desktop composition.
+    let landingX = smartphone.matches ? width / 2 : destination.x;
     let largerSize = availableSize(landingX);
-    if (narrow.matches) {
+    if (narrow.matches && !smartphone.matches) {
       const shiftedX = landingX - width * .11;
       const shiftedSize = availableSize(shiftedX);
       if (shiftedSize > Math.max(largerSize, destination.size) + width * .035) {
