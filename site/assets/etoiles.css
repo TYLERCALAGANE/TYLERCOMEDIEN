@@ -1,0 +1,19 @@
+.etoiles-choix { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .1rem; border: 0; padding: 0; margin: .2rem 0; min-width: 0; }
+.etoiles-choix legend { float: left; width: 100%; margin-bottom: .35rem; padding: 0; color: #e6ecf1; font-size: .9rem; font-weight: 600; }
+.portfolio-app .etoiles-choix label, .edition .etoiles-choix label { position: relative; display: inline-block; width: auto; min-width: 0; cursor: pointer; }
+.portfolio-app .etoiles-choix input[type="radio"], .edition .etoiles-choix input[type="radio"] {
+  position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0;
+  border: 0; overflow: hidden; clip-path: inset(50%);
+}
+.etoiles-choix label:not(.sans-note) span { display: block; min-width: 2rem; text-align: center; line-height: 1; }
+.etoiles-choix label:not(.sans-note) span::before { content: "☆"; color: #e3a652; font-size: 2rem; }
+.etoiles-choix label:not(.sans-note):hover span::before,
+.etoiles-choix label:not(.sans-note):hover ~ label:not(.sans-note) span::before,
+.etoiles-choix label:not(.sans-note):has(input:checked) span::before,
+.etoiles-choix label:not(.sans-note):has(input:checked) ~ label:not(.sans-note) span::before { content: "★"; color: #f0b354; }
+.etoiles-choix label:has(input:focus-visible) { outline: 2px solid #e4d0a8; outline-offset: 3px; border-radius: .2rem; }
+.etoiles-choix .sans-note { order: -1; margin-left: .55rem; padding: .3rem .5rem; border: 1px solid #8da7b45c; border-radius: 1rem; color: #c4d2db; font-size: .75rem; }
+.etoiles-choix .sans-note:has(input:checked) { background: #d7e5ef28; color: #fff; }
+.etoiles-affiche { display: inline-block; margin-top: .9rem; color: #f0b354; font-size: 1.15rem; letter-spacing: .13em; text-shadow: 0 0 .65rem #f0b35436; }
+.temoignage-origine { display: block; margin-bottom: .75rem; color: #b7c8d4; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+.portfolio-app .temoignages-compte { margin: 1.2rem 0 -.5rem; color: #dfc5a1; font-size: .85rem; }

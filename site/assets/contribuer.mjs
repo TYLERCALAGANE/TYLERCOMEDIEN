@@ -46,6 +46,7 @@ const values = () => ({
   description: form.elements.description.value,
   credit: form.elements.credit.value,
   date: form.elements.date.value,
+  etoiles: form.querySelector('input[name="etoiles"]:checked')?.value || "",
   lien: form.elements.lien.value,
   accord: form.elements.accord.checked,
   sous_categorie: selectSousCategorie.value,
@@ -79,6 +80,7 @@ function remplirSousCategories(value = "") {
     ...items.map(item => new Option(item.titre, item.id)));
   selectSousCategorie.value = value;
   const livre = rubriqueFiche()?.id === "livre-d-or";
+  byId("champ-etoiles").hidden = !livre;
   byId("libelle-titre").firstChild.textContent = livre ? "Nom ou signature " : "Titre ";
   byId("libelle-description").firstChild.textContent = livre ? "Message " : "Description (facultative) ";
   form.elements.description.required = livre;
@@ -188,6 +190,8 @@ function afficherFiche(id, version, fiche) {
   for (const champ of ["titre", "description", "credit", "date"]) {
     form.elements[champ].value = fiche?.[champ] || "";
   }
+  const note = form.querySelector(`input[name="etoiles"][value="${fiche?.etoiles || ""}"]`);
+  if (note) note.checked = true;
   if (fiche?.medias?.length) {
     existant.replaceChildren(...fiche.medias.map(media => {
       const lien = document.createElement("a");
@@ -311,6 +315,7 @@ async function contenuFiche(champs) {
   if (rubrique.id === "livre-d-or") {
     if (!champs.description.trim()) throw new Error("Renseigne le message du Livre d’Or.");
     if (file || lien || compagnon) throw new Error("Le Livre d’Or accueille des messages sans média.");
+    if (champs.etoiles && !/^[0-5]$/.test(champs.etoiles)) throw new Error("Choisis une note de 1 à 5 étoiles.");
     medias = [];
   } else if (!medias.length) throw new Error("Ajoute un fichier ou un lien.");
   const videoIndex = medias.findIndex(media => media.type === "video");
@@ -324,7 +329,11 @@ async function contenuFiche(champs) {
     }
   }
   return { rubrique: rubrique.id, uploads, fiche: { titre, description: champs.description.trim(),
-    credit: champs.credit.trim(), date: champs.date, ...(sousCategories.length ? { sous_categorie: champs.sous_categorie } : {}), medias } };
+    credit: champs.credit.trim(), date: champs.date,
+    ...(rubrique.id === "livre-d-or" && /^[1-5]$/.test(champs.etoiles) ? { etoiles: Number(champs.etoiles) } : {}),
+    ...(rubrique.id === "livre-d-or" && ouvert.fiche?.origine === "ancien-site" ?
+      { origine: "ancien-site", ordre_archive: ouvert.fiche.ordre_archive } : {}),
+    ...(sousCategories.length ? { sous_categorie: champs.sous_categorie } : {}), medias } };
 }
 
 async function attendrePublication(rubrique, id, version) {

@@ -78,6 +78,8 @@ def lire_fiches(rubrique):
         fiche["id"] = chemin.stem
         fiche["version"] = sha1(f"blob {len(octets)}\0".encode() + octets).hexdigest()
         fiches.append(fiche)
+    if rubrique == "livre-d-or":
+        return sorted(fiches, key=lambda fiche: (fiche.get("date") or "", -fiche.get("ordre_archive", 100000)), reverse=True)
     return sorted(fiches, key=lambda fiche: fiche.get("date") or "", reverse=True)
 
 
@@ -101,8 +103,14 @@ def afficher_fiche(fiche, niveau, rubrique):
         message = fiche.get("description", "").strip()
         if not message:
             raise ValueError(f"Message manquant dans le Livre d’Or : {fiche.get('id', titre)}")
+        etoiles = fiche.get("etoiles")
+        if etoiles is not None and (type(etoiles) is not int or not 1 <= etoiles <= 5):
+            raise ValueError(f"Note invalide dans le Livre d’Or : {fiche.get('id', titre)}")
+        note = (f'<span class="etoiles-affiche" role="img" aria-label="{etoiles} étoile{"s" if etoiles > 1 else ""} sur 5">'
+                f'{"★" * etoiles}</span>') if etoiles else ""
         date_affichee = f'<time datetime="{date_fiche}">{jour}/{mois}/{annee}</time>' if date_fiche else ""
-        return (f'<li class="temoignage"><blockquote><p>{escape(message)}</p></blockquote>'
+        archive = '<span class="temoignage-origine">Ancien livre d’Or</span>' if fiche.get("origine") == "ancien-site" else ""
+        return (f'<li class="temoignage">{archive}<blockquote><p>{escape(message)}</p></blockquote>{note}'
                 f'<p class="signature-temoignage"><span>{titre}</span>{date_affichee}</p></li>')
     medias = "".join(f'<li data-type-media="{escape(media["type"], quote=True)}">{afficher_media(media)}</li>'
                      for media in fiche.get("medias", []))
@@ -120,6 +128,9 @@ def afficher_rubrique(rubrique, niveau, extra=""):
     fiches = "".join(afficher_fiche(fiche, niveau + 1, rubrique) for fiche in rubrique["fiches"])
     vide = "Le livre d’or attend ses premiers mots." if identifiant == "livre-d-or" else "La sélection de médias sera prochainement disponible."
     liste = f'<ul class="fiches">{fiches}</ul>' if fiches else f'<p class="rubrique-vide">{vide}</p>'
+    if identifiant == "livre-d-or" and fiches:
+        nombre = len(rubrique["fiches"])
+        liste = f'<p class="temoignages-compte">{nombre} témoignage{"s" if nombre > 1 else ""}</p>' + liste
     sous_nav = ""
     if identifiant in {"book-photo", "performeur"} and any(
         media["type"] == "image" for fiche in rubrique["fiches"] for media in fiche.get("medias", [])
@@ -202,6 +213,10 @@ def construire():
         '<p>Ton message sera relu par Tyler ou Cédric avant toute publication.</p>'
         '<label>Nom ou signature <input name="signature" maxlength="120" autocomplete="name" required></label>'
         '<label>Ton message <textarea name="message" rows="5" maxlength="1400" required></textarea></label>'
+        '<fieldset class="etoiles-choix"><legend>Ta note (facultative)</legend>'
+        + ''.join(f'<label><input type="radio" name="etoiles" value="{note}" aria-label="{note} étoile{"s" if note > 1 else ""}"><span aria-hidden="true"></span></label>' for note in range(5, 0, -1))
+        + '<label class="sans-note"><input type="radio" name="etoiles" value="0">Sans note</label>'
+        + '</fieldset>'
         '<label class="accord-publication"><input type="checkbox" name="accord" required> '
         'J’accepte que mon message et ma signature soient publiés dans le Livre d’Or après validation.</label>'
         '<button type="submit">Préparer mon message</button>'
