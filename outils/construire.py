@@ -109,8 +109,7 @@ def afficher_fiche(fiche, niveau, rubrique):
         note = (f'<span class="etoiles-affiche" role="img" aria-label="{etoiles} étoile{"s" if etoiles > 1 else ""} sur 5">'
                 f'{"★" * etoiles}</span>') if etoiles else ""
         date_affichee = f'<time datetime="{date_fiche}">{jour}/{mois}/{annee}</time>' if date_fiche else ""
-        archive = '<span class="temoignage-origine">Ancien livre d’Or</span>' if fiche.get("origine") == "ancien-site" else ""
-        return (f'<li class="temoignage">{archive}<blockquote><p>{escape(message)}</p></blockquote>{note}'
+        return (f'<li class="temoignage"><blockquote><p>{escape(message)}</p></blockquote>{note}'
                 f'<p class="signature-temoignage"><span>{titre}</span>{date_affichee}</p></li>')
     medias = "".join(f'<li data-type-media="{escape(media["type"], quote=True)}">{afficher_media(media)}</li>'
                      for media in fiche.get("medias", []))

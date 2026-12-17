@@ -14,6 +14,5 @@
 .etoiles-choix label:has(input:focus-visible) { outline: 2px solid #e4d0a8; outline-offset: 3px; border-radius: .2rem; }
 .etoiles-choix .sans-note { order: -1; margin-left: .55rem; padding: .3rem .5rem; border: 1px solid #8da7b45c; border-radius: 1rem; color: #c4d2db; font-size: .75rem; }
 .etoiles-choix .sans-note:has(input:checked) { background: #d7e5ef28; color: #fff; }
-.etoiles-affiche { display: inline-block; margin-top: .9rem; color: #f0b354; font-size: 1.15rem; letter-spacing: .13em; text-shadow: 0 0 .65rem #f0b35436; }
-.temoignage-origine { display: block; margin-bottom: .75rem; color: #b7c8d4; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+.etoiles-affiche { display: inline-block; color: #f0b354; font-size: 1.15rem; letter-spacing: .13em; text-shadow: 0 0 .65rem #f0b35436; }
 .portfolio-app .temoignages-compte { margin: 1.2rem 0 -.5rem; color: #dfc5a1; font-size: .85rem; }
