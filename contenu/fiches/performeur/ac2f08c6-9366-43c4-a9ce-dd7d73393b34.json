@@ -1,0 +1,16 @@
+{
+  "titre": "Marché de Noël Annecy",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "pere-noel",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/ac2f08c6-9366-43c4-a9ce-dd7d73393b34-ad289a02-5ba8-40e3-90fb-647c7638ee87.mp4",
+      "libelle": "Marché de Noël Annecy",
+      "vignette": "contributions/ac2f08c6-9366-43c4-a9ce-dd7d73393b34-2d86b529-1ab5-4cd2-9ad8-eb1c6b5b3c97.jpg",
+      "vignette_secondes": 3.75
+    }
+  ]
+}
