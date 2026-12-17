@@ -249,12 +249,12 @@ def construire():
         qr_sociaux.append(
             f'<div class="social-qr-item"><img src="assets/qr-{service}-tyler.svg" '
             f'width="112" height="112" alt="QR code du profil {libelle} de Tyler">'
-            f'<a href="assets/qr-{service}-tyler.png" download="Tyler-{libelle}-QR.png">'
-            f'Télécharger {libelle}</a></div>'
+            f'<a href="assets/qr-{service}-tyler.png" download="Tyler-{libelle}-QR.png" '
+            f'aria-label="Télécharger le QR code {libelle}">{libelle}</a></div>'
         )
     section_qr = (
-        '<details class="social-qr"><summary>QR codes Instagram et TikTok</summary>'
-        f'<div class="social-qr-list">{"".join(qr_sociaux)}</div></details>'
+        '<div class="contact-card social-qr"><h3>QR codes Instagram et TikTok</h3>'
+        f'<div class="social-qr-list">{"".join(qr_sociaux)}</div></div>'
     ) if qr_sociaux else ""
     page = page.replace("<!-- SOCIAL_QR -->", section_qr)
     if MEDIAS.exists():
