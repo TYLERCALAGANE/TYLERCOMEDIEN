@@ -13,18 +13,24 @@
   if (!context || !shadow || !home || !easel || !photo || !chair || !lettering || !control) return;
 
   const sheet = new Image();
-  const imageURL = new URL("chat-plateau.webp", document.currentScript.src);
+  const imageURL = new URL("chat-plateau-marche.webp", document.currentScript.src);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  // Each numbered pose is followed in the atlas by four motion-compensated
-  // in-betweens per pair. All frames share the same ground registration point.
+  // The walk is articulated from one profile. The other actions use
+  // registered key poses with eleven intermediate images per transition.
   const pairs = [
-    [0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [4, 5], [5, 0],
-    [5, 6], [6, 7], [7, 6], [6, 5], [5, 8], [8, 9], [9, 10],
-    [10, 11], [11, 12], [12, 9], [9, 13], [13, 5], [5, 14],
-    [14, 15], [15, 16], [16, 17], [17, 18], [18, 19], [19, 20],
-    [20, 21], [21, 22], [22, 23], [23, 24], [24, 22],
+    [5, 6], [6, 7], [7, 6], [6, 5], [5, 8], [8, 9], [9, 10], [10, 11],
+    [11, 12], [12, 9], [9, 13], [13, 5], [5, 14], [14, 15], [15, 16],
+    [16, 17], [17, 18], [18, 19], [19, 20], [20, 21], [21, 22],
+    [22, 23], [23, 24], [24, 22],
   ];
-  const transitions = new Map(pairs.map(([from, to], index) => [from * 25 + to, 25 + index * 4]));
+  const inbetweens = 11;
+  const transitions = new Map(pairs.map(([from, to], i) => [from * 25 + to, 25 + i * inbetweens]));
+  const walkFrames = 64;
+  const quarter = walkFrames / 4;
+  const walkStart = 25 + pairs.length * inbetweens;
+  const leavingRest = walkStart + walkFrames;
+  const comingToRest = leavingRest + quarter + 1;
+  const columns = 16;
   const tileWidth = 148;
   const tileHeight = 143;
   const anchorX = 74;
@@ -46,11 +52,11 @@
   let lastProgress;
 
   function frame(from, to, p) {
-    const step = Math.round(limit(p, 0, 1) * 5);
+    const step = Math.round(smooth(limit(p, 0, 1)) * (inbetweens + 1));
     if (!step || from === to) return from;
-    if (step === 5) return to;
+    if (step === inbetweens + 1) return to;
     const transition = transitions.get(from * 25 + to);
-    return transition === undefined ? (step < 3 ? from : to) : transition + step - 1;
+    return transition === undefined ? (p < .5 ? from : to) : transition + step - 1;
   }
 
   function buildTimeline(g) {
@@ -67,38 +73,48 @@
         add(durations[index], p => frame(from, to, p), at, at, smooth, onChair);
       }
     }
-    function walk(from, to, startsStanding = true, endsStanding = true) {
-      const distance = Math.max(0, to.x - from.x);
-      if (distance < 1) return;
-      const duration = Math.max(.52, distance / (134 * g.scale));
-      const cycles = Math.max(1, Math.round(distance / (83 * g.scale)));
-      const poses = [0, 1, 2, 3, 4];
+    function walk(from, to, entering = false) {
+      // The planted portion of each stride moves backwards in the sprite
+      // by the same distance the cat travels across the floor.
+      const distance = Math.max(0, to.x - from.x) / g.scale;
+      const cycles = Math.max(1, Math.round(distance / 55.68));
+      const speed = 67;
+      const ramp = Math.min(.82, distance / speed * .42);
+      const duration = distance / speed + (entering ? .5 : 1) * ramp;
+      // Integral of a cosine velocity ramp, with zero acceleration at both joins.
+      const rampDistance = t => .5 * speed * (t - ramp / Math.PI * Math.sin(Math.PI * t / ramp));
+      function travel(p) {
+        if (p <= 0 || !distance) return 0;
+        if (p >= 1) return 1;
+        const t = p * duration;
+        if (!entering && t < ramp) return rampDistance(t) / distance;
+        if (t > duration - ramp) return 1 - rampDistance(duration - t) / distance;
+        return speed * (t - (entering ? 0 : .5 * ramp)) / distance;
+      }
       add(duration, p => {
-        if (startsStanding && p < .11) return frame(5, 0, p / .11);
-        if (endsStanding && p > .88) return frame(4, 5, (p - .88) / .12);
-        const first = startsStanding ? .11 : 0;
-        const last = endsStanding ? .88 : 1;
-        const stride = limit((p - first) / (last - first), 0, 1) * (cycles * 5 - 1);
-        const step = Math.floor(stride);
-        return frame(poses[step % 5], poses[(step + 1) % 5], stride - step);
-      }, from, to, p => p - .11 * Math.sin(2 * Math.PI * p));
+        const sample = Math.round(travel(p) * cycles * walkFrames);
+        const remaining = cycles * walkFrames - sample;
+        if (!entering && sample < quarter) return leavingRest + sample;
+        if (remaining <= quarter) return comingToRest + quarter - remaining;
+        return walkStart + sample % walkFrames;
+      }, from, to, travel);
     }
 
-    walk(g.entry, g.easel, false);
-    play([5, 6, 7, 7, 6, 5], [.22, .21, .53, .15, .16], g.easel);
+    walk(g.entry, g.easel, true);
+    play([5, 6, 7, 7, 6, 5], [.36, .34, .86, .32, .36], g.easel);
     walk(g.easel, g.logo);
     play([5, 8, 9, 9, 10, 11, 11, 12, 9, 9, 13, 5],
-      [.18, .24, .24, .18, .16, .08, .13, .18, .28, .18, .23], g.logo);
+      [.36, .45, .48, .32, .27, .12, .23, .30, .46, .32, .39], g.logo);
     walk(g.logo, g.takeoff);
-    play([5, 14, 14], [.20, .15], g.takeoff);
+    play([5, 14, 14], [.33, .24], g.takeoff);
 
-    add(.66, p => {
+    add(.72, p => {
       if (p < .28) return frame(14, 15, p / .28);
       if (p < .64) return frame(15, 16, (p - .28) / .36);
       return frame(16, 17, (p - .64) / .36);
     }, g.takeoff, g.landing, p => p, false);
-    add(.24, p => frame(17, 18, p), g.landing, g.turn, smooth, true);
-    play([18, 19, 20, 21, 22], [.30, .30, .24, .35], g.turn, true);
+    add(.35, p => frame(17, 18, p), g.landing, g.turn, smooth, true);
+    play([18, 19, 20, 21, 22], [.39, .46, .39, .50], g.turn, true);
 
     return { actions, end };
   }
@@ -210,11 +226,11 @@
     }
 
     const reflect = !onChair && !jumping;
-    const picture = index + (reflect ? 150 : 0);
+    const picture = index * 2 + Number(reflect);
     if (picture === drawnFrame) return;
     drawnFrame = picture;
-    const sx = index % 10 * tileWidth;
-    const sy = Math.floor(index / 10) * tileHeight;
+    const sx = index % columns * tileWidth;
+    const sy = Math.floor(index / columns) * tileHeight;
     context.clearRect(0, 0, cat.width, cat.height);
     if (reflect) {
       context.save();
