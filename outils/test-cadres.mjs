@@ -86,6 +86,19 @@ assert.equal(video.frame.properties["--media-ratio"], 16 / 9);
 assert.equal(video.src, "movie.mp4");
 assert.equal(video.preload, "metadata");
 
+assert.equal(video.frame.classList.contains("is-playing"), false);
+video.fire("playing");
+assert.equal(video.frame.classList.contains("is-playing"), true);
+video.fire("waiting"); // Buffering keeps the bar open until playback is paused.
+assert.equal(video.frame.classList.contains("is-playing"), true);
+for (const event of ["pause", "ended", "emptied", "error"]) {
+  video.fire(event);
+  assert.equal(video.frame.classList.contains("is-playing"), false, event);
+  video.fire("playing");
+  assert.equal(video.frame.classList.contains("is-playing"), true, "Reprise après " + event);
+}
+video.fire("pause");
+
 start.fire("click");
 complete("portrait", 600, 900);
 await flush();

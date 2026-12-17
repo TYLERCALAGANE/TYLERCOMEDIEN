@@ -51,14 +51,14 @@
 .slideshow-caption { max-width: 62ch; max-height: 3.9em; overflow-y: auto; flex-shrink: 0; }
 .slideshow-toolbar { flex-shrink: 0; }
 
-/* A closed cinema clap surrounds the native player, including portrait videos. */
+/* The upper bar opens around its left hinge while the native player is running. */
 .video-clap {
   --media-ratio: 1.7777778;
   --clap-edge: clamp(8px, 1.2vw, 14px);
   --clap-bar: clamp(22px, 3vw, 34px);
   position: relative;
   width: min(100%, calc(min(58dvh, 30rem) * var(--media-ratio) + 2 * var(--clap-edge)));
-  margin: .75rem auto 1.25rem;
+  margin: calc(.75rem + clamp(1rem, 3vw, 2.5rem)) auto 1.25rem;
   padding: calc(2 * var(--clap-bar) + 5px) var(--clap-edge) 0;
   border: 1px solid #6c7377; border-radius: .2rem .2rem .45rem .45rem;
   background: linear-gradient(110deg, #34383b, #131619 18%, #202326 85%, #454b50);
@@ -69,12 +69,18 @@
   background: repeating-linear-gradient(125deg, #e7e4dc 0 1.6rem, #202327 1.6rem 3.2rem);
   box-shadow: inset 0 1px 2px #fff7, inset 0 -2px 3px #0009;
 }
-.video-clap::before { top: 0; border-bottom: 3px solid #080a0c; }
+.video-clap::before {
+  top: 0; z-index: 1; border-bottom: 3px solid #080a0c;
+  transform-origin: 12px 100%; transform: rotate(0deg);
+  transition: transform .35s ease-in-out;
+}
+.video-clap.is-playing::before { transform: rotate(-3deg); }
 .video-clap::after {
   top: var(--clap-bar);
   background: repeating-linear-gradient(55deg, #e7e4dc 0 1.6rem, #202327 1.6rem 3.2rem);
   border-bottom: 2px solid #7d858b;
 }
+.video-clap::before, .video-clap::after { pointer-events: none; }
 .portfolio-app .video-clap video {
   width: 100%; height: auto; max-height: none; aspect-ratio: var(--media-ratio);
   border-radius: 0; background: #080a0c; object-fit: contain;
@@ -86,4 +92,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .slideshow-frame .slideshow-image { transition: none; }
+  .video-clap::before { transition: none; }
 }

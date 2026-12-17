@@ -37,6 +37,13 @@
     slate.setAttribute("aria-hidden", "true");
     video.before(frame);
     frame.append(video, slate);
+    const ouvrirClap = () => frame.classList.add("is-playing");
+    const fermerClap = () => frame.classList.remove("is-playing");
+    video.addEventListener("playing", ouvrirClap);
+    for (const event of ["pause", "ended", "emptied", "error"]) {
+      video.addEventListener(event, fermerClap);
+    }
+    if (!video.paused && !video.ended && video.readyState >= 2) ouvrirClap();
     let hasMetadata = false;
     const measure = () => {
       if (!video.videoWidth || !video.videoHeight) return;
