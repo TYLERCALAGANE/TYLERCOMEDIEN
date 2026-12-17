@@ -1,0 +1,16 @@
+{
+  "titre": "interview",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "pere-noel",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/b98ee6eb-977e-48b5-8999-eaf87347e6f6-5ec8d8f4-757a-4d9f-bcdc-f11fd4970700.mp4",
+      "libelle": "interview",
+      "vignette": "contributions/b98ee6eb-977e-48b5-8999-eaf87347e6f6-09d0fca8-fa2d-4af7-ab34-f55c36bddc9a.jpg",
+      "vignette_secondes": 60.13
+    }
+  ]
+}
