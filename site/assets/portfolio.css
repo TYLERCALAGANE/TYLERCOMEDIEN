@@ -39,10 +39,36 @@
 .portfolio-app .hero-detail { margin-top: 1.8rem; color: #e3e7eacc; font-size: .98rem; letter-spacing: .035em; }
 .portfolio-app .actions { margin-top: 2rem; }
 .portfolio-app .button { border-radius: .2rem; font-weight: 550; }
-.portfolio-app .intro { grid-template-columns: minmax(10rem, .6fr) minmax(0, 1fr); gap: 2rem 5rem; }
-.portfolio-app .bio p { color: #e1e6e9cc; font-size: .95rem; line-height: 1.7; }
-.portfolio-app .bio p:first-child { font: 1.65rem/1.3 var(--serif); color: var(--ink); }
-.portfolio-app .bio .bio-source { font-size: .75rem; }
+.portfolio-app .intro { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.portfolio-app .intro > h2 {
+  width: min(100%, 40rem); margin-inline: auto; color: #c4d2dd;
+  font: 600 .75rem/1.4 var(--sans); letter-spacing: .22em; text-transform: uppercase;
+}
+.portfolio-app .bio { width: min(100%, 40rem); min-width: 0; margin-inline: auto; }
+.portfolio-app .bio p {
+  max-width: none; margin: 0 0 1.15rem; color: #e1e6e9;
+  font: 1rem/1.8 var(--sans);
+}
+.portfolio-app .bio-heading { padding-bottom: 1.6rem; margin-bottom: 1.8rem; border-bottom: 1px solid #c5d5e140; }
+.portfolio-app .bio .bio-name {
+  margin-bottom: 1rem; color: #e7edf2;
+  font: 400 clamp(2rem, 4.8vw, 3.8rem)/1.08 var(--serif); letter-spacing: .025em;
+  text-shadow: 0 1px 0 #fff4, 0 3px 15px #0005;
+}
+.portfolio-app .bio .bio-tagline { margin: 0; color: #c5d5e1; font-size: .85rem; line-height: 1.8; }
+.portfolio-app .bio-tagline strong { font-weight: 500; }
+.portfolio-app .bio .bio-lead { color: #f0f3f5; font-size: 1.1rem; line-height: 1.75; }
+.portfolio-app .bio-chapter { margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid #c5d5e129; }
+.portfolio-app .bio-chapter h3 {
+  max-width: 35ch; margin: 0 0 1.1rem; color: #dce7ee;
+  font: 400 clamp(1.45rem, 2.5vw, 1.9rem)/1.25 var(--serif); text-wrap: balance;
+}
+.portfolio-app .bio-chapter p:last-child { margin-bottom: 0; }
+.portfolio-app .bio .bio-signature {
+  margin: 2.5rem 0 0; padding: 1.2rem 0 1.2rem 1.25rem; border-left: 2px solid #b9cbdc;
+  color: #f0f3f5; font: 400 clamp(1.2rem, 2.2vw, 1.55rem)/1.45 var(--serif);
+}
+.portfolio-app .bio-signature strong { font-weight: inherit; }
 .portfolio-app .portfolio h2 { margin: 0 0 1.2rem; }
 .filtres { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 1.5rem; }
 .filtres a {
@@ -243,7 +269,6 @@
   .portfolio-app .vue, .portfolio-app .collection.vue { padding: 1.4rem; }
   .portfolio-app .screen-grid { grid-template-columns: 1fr; gap: .65rem; }
   .portfolio-app h2 { font-size: 2.55rem; }
-  .portfolio-app .bio p { font-size: .87rem; }
   .portfolio-app .footer { min-height: 2.8rem; padding-block: .4rem; }
   .filtres { gap: .4rem; }
   .filtres a { font-size: .7rem; padding: .5rem .65rem; }
