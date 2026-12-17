@@ -25,13 +25,13 @@
 .portfolio-app main { padding: clamp(1rem, 3vh, 2rem) var(--side); }
 .portfolio-app .vue {
   width: min(100%, 76rem); margin-inline: auto; padding: clamp(1.5rem, 4vw, 4rem);
-  background: #0b18259f; border: 1px solid #afc5d527; border-radius: .65rem;
+  background: #0b18258f; border: 1px solid #afc5d527; border-radius: .65rem;
   backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
 }
 .portfolio-app .vue:not(.hero) { position: relative; }
 .portfolio-app .vue:not(.hero)::before {
   content: ""; position: absolute; top: clamp(1rem, 2.5vw, 2rem); right: clamp(1rem, 2.5vw, 2rem);
-  width: clamp(2.5rem, 5vw, 3.5rem); aspect-ratio: 1;
+  width: clamp(3.75rem, 7.5vw, 5.25rem); aspect-ratio: 1;
   background: url("identite-tc-icone.png") center / cover no-repeat;
   border: 1px solid #d5e4ed30; border-radius: .35rem;
   box-shadow: 0 .35rem 1rem #02060e70;
@@ -39,7 +39,7 @@
 }
 .portfolio-app .vue:not(.hero) > h2,
 .portfolio-app .portfolio.vue > div > h2,
-.portfolio-app .contact-heading h2 { padding-right: clamp(3.2rem, 7vw, 5rem); }
+.portfolio-app .contact-heading h2 { padding-right: clamp(5rem, 10vw, 8rem); }
 .portfolio-app .hero {
   isolation: auto; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
   background: transparent; padding-left: 0; padding-block: 2rem; min-height: 35rem; overflow: visible;
