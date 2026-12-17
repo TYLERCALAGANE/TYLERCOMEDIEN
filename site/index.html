@@ -12,11 +12,11 @@
   <link rel="preload" href="assets/plateau-cinema-clap.jpg" as="image">
   <link rel="preload" href="assets/identite-tc.jpg" as="image">
   <link rel="stylesheet" href="assets/style.css?v=5">
-  <link rel="stylesheet" href="assets/portfolio.css?v=43">
+  <link rel="stylesheet" href="assets/portfolio.css?v=44">
   <link rel="stylesheet" href="assets/etoiles.css?v=2">
   <link rel="stylesheet" href="assets/cadres.css?v=2">
   <link rel="stylesheet" href="assets/chat-plateau.css?v=1">
-  <script src="assets/navigation.js?v=8" defer></script>
+  <script src="assets/navigation.js?v=9" defer></script>
   <script src="assets/lettrage.js?v=12" defer></script>
   <script src="assets/monogramme.js?v=9" defer></script>
   <script src="assets/cadres.js?v=5" defer></script>
@@ -36,7 +36,8 @@
       </a>
       <p class="civil-identity"><span>Nom civil</span><strong>Maxence GROS</strong></p>
     </div>
-    <nav aria-label="Rubriques du portfolio" class="rubriques-nav">
+    <button class="rubriques-toggle" type="button" aria-controls="rubriques-menu" aria-expanded="false">Rubriques <span aria-hidden="true">☰</span></button>
+    <nav id="rubriques-menu" aria-label="Rubriques du portfolio" class="rubriques-nav">
       <a href="#accueil">Accueil</a>
       <a href="#a-propos">À propos</a>
       <a href="#a-lecran">À l’écran</a>

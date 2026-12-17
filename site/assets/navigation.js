@@ -4,12 +4,18 @@
   const vues = [...document.querySelectorAll("[data-vue]")];
   const projets = [...document.querySelectorAll(".screen-grid .collection")];
   const nav = document.querySelector(".rubriques-nav");
+  const menuToggle = document.querySelector(".rubriques-toggle");
   const filtres = document.querySelector(".filtres");
   if (!app || !main || !nav || !vues.length) return;
 
   const ecran = new Set(projets.map(projet => projet.id));
   const rubrique = new Map(vues.map(vue => [vue.id, vue]));
   let precedent;
+
+  function afficherMenu(ouvert) {
+    app.classList.toggle("mobile-menu-open", ouvert);
+    menuToggle?.setAttribute("aria-expanded", String(ouvert));
+  }
 
   function ouvrir() {
     const ancre = location.hash.slice(1) === "face-camera" ? "performeur" : location.hash.slice(1);
@@ -37,6 +43,7 @@
       ? "Tyler Calagane | Comédien & performeur"
       : titre.textContent + " | Tyler Calagane";
     app.dataset.rubrique = id;
+    afficherMenu(false);
     if (precedent !== undefined) {
       rubrique.get(id).scrollTop = 0;
       titre.setAttribute("tabindex", "-1");
@@ -47,6 +54,10 @@
 
   app.classList.add("navigation-active");
   ouvrir();
+  menuToggle?.addEventListener("click", () => afficherMenu(!app.classList.contains("mobile-menu-open")));
+  nav.addEventListener("click", event => {
+    if (event.target.closest("a[aria-current='page']")) afficherMenu(false);
+  });
   window.addEventListener("hashchange", ouvrir);
   const performances = document.querySelector("#performeur");
   if (performances) {
@@ -80,6 +91,11 @@
     filtrer();
   }
   document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && app.classList.contains("mobile-menu-open")) {
+      afficherMenu(false);
+      menuToggle?.focus();
+      return;
+    }
     if (event.key === "Escape" && !event.defaultPrevented && precedent !== "accueil" &&
         !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       location.hash = "accueil";
