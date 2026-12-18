@@ -13,3 +13,7 @@
 .studio-cat {
   filter: brightness(1.13) saturate(.80) drop-shadow(0 1px 1px #03070a6b);
 }
+
+@media (max-width: 40rem) {
+  .studio-cat { filter: none; }
+}

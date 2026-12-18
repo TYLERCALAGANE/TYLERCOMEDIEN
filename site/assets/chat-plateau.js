@@ -15,6 +15,7 @@
   const sheet = new Image();
   const imageURL = new URL("chat-plateau-aller-retour.webp", document.currentScript.src);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const smartphone = matchMedia("(max-width: 40rem)");
   // The walk is articulated from one profile. The other actions use
   // registered key poses with eleven intermediate images per transition.
   const pairs = [
@@ -179,7 +180,7 @@
   function resize() {
     if (!loaded || home.hidden) return;
     const w = document.documentElement.clientWidth;
-    const h = document.documentElement.clientHeight;
+    const h = smartphone.matches ? document.querySelector(".decor").getBoundingClientRect().height : document.documentElement.clientHeight;
     const seat = chair.getBoundingClientRect();
     const easelBox = easel.getBoundingClientRect();
     const photoBox = photo.getBoundingClientRect();
@@ -249,7 +250,7 @@
   function paint() {
     const g = geometry;
     if (!g) return;
-    const settled = reducedMotion.matches;
+    const settled = reducedMotion.matches && (!smartphone.matches || control.getAttribute("aria-pressed") !== "true");
     const action = settled ? null : timeline.actions.find(item => elapsed < item.end);
     const p = action ? limit((elapsed - action.start) / (action.end - action.start), 0, 1) : 1;
     const progress = action?.move(p) ?? 1;
@@ -286,7 +287,7 @@
       });
     }
 
-    const reflect = !onChair && !jumping;
+    const reflect = !smartphone.matches && !onChair && !jumping;
     const index = action ? action.pose(p) : 22;
     const picture = index * 4 + Number(reflect) * 2 + Number(facing < 0);
     if (picture === drawnFrame) return;
@@ -330,7 +331,7 @@
     const onHome = !home.hidden;
     if (onHome && !sheet.src) sheet.src = imageURL.href;
     const visible = loaded && onHome;
-    const running = visible && !document.hidden && !reducedMotion.matches &&
+    const running = visible && !document.hidden && (smartphone.matches || !reducedMotion.matches) &&
       control.getAttribute("aria-pressed") === "true";
     cat.hidden = shadow.hidden = !visible;
     if (visible && !geometry) resize();
@@ -361,6 +362,8 @@
     if (!home.hidden) resize();
     sync();
   });
-  new ResizeObserver(resize).observe(document.documentElement);
+  if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(document.documentElement);
+  window.addEventListener("resize", resize);
+  window.addEventListener("pageshow", () => { resize(); sync(); });
   sync();
 })();

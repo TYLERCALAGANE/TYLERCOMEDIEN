@@ -81,6 +81,7 @@
   const heroGlyphs = [..."TYLER"].map(letter => glyphs[letter]);
   const wordWidth = heroGlyphs.reduce((sum, glyph) => sum + glyph.width + tracking, -tracking);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const smartphone = window.matchMedia("(max-width: 40rem)");
   const reflection = document.createElement("canvas");
   const reflectionContext = reflection.getContext("2d");
   const grain = document.createElement("canvas");
@@ -108,6 +109,7 @@
   let floorRatio = .74;
   let seen = false;
   let paused = false;
+  let mobileMotionChoice = null;
   let animation = 0;
   let elapsed = 0;
   let previous = 0;
@@ -147,7 +149,7 @@
       const intensity = beam.intensityFrom + (beam.intensityTarget - beam.intensityFrom) * ease;
       intensities.push(intensity);
       beam.element.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-      beam.element.style.opacity = (.68 * intensity).toFixed(3);
+      beam.element.style.opacity = ((smartphone.matches ? .52 : .68) * intensity).toFixed(3);
       if (progress === 1) {
         beam.from = beam.target;
         beam.intensityFrom = beam.intensityTarget;
@@ -351,43 +353,45 @@
 
     context.clearRect(0, 0, width, height);
 
-    context.save();
-    context.translate(centerX, floor + scale * 7);
-    context.scale(1, .16);
-    const shadowRadius = width * (.27 + .15 * Math.abs(Math.cos(yaw)));
-    const shadow = context.createRadialGradient(0, 0, 0, 0, 0, shadowRadius);
-    shadow.addColorStop(0, "#030608db");
-    shadow.addColorStop(.52, "#03060868");
-    shadow.addColorStop(1, "#03060800");
-    context.fillStyle = shadow;
-    context.fillRect(-shadowRadius, -shadowRadius, shadowRadius * 2, shadowRadius * 2);
-    context.restore();
+    // Avoid a detached floor shadow and reflection crossing the chair on phones.
+    if (!smartphone.matches) {
+      context.save();
+      context.translate(centerX, floor + scale * 7);
+      context.scale(1, .16);
+      const shadowRadius = width * (.27 + .15 * Math.abs(Math.cos(yaw)));
+      const shadow = context.createRadialGradient(0, 0, 0, 0, 0, shadowRadius);
+      shadow.addColorStop(0, "#030608db");
+      shadow.addColorStop(.52, "#03060868");
+      shadow.addColorStop(1, "#03060800");
+      context.fillStyle = shadow;
+      context.fillRect(-shadowRadius, -shadowRadius, shadowRadius * 2, shadowRadius * 2);
+      context.restore();
 
-    if (reflectionContext) {
-      const squeeze = .34;
-      const origin = floor + squeeze * (centerY + 49 * scale);
-      reflectionContext.clearRect(0, 0, width, height);
-      reflectionContext.save();
-      reflectionContext.translate(0, origin);
-      reflectionContext.scale(1, -squeeze);
-      paintFaces(reflectionContext, faces, centerY, scale, sweep, true);
-      reflectionContext.restore();
+      if (reflectionContext) {
+        const squeeze = .34;
+        const origin = floor + squeeze * (centerY + 49 * scale);
+        reflectionContext.clearRect(0, 0, width, height);
+        reflectionContext.save();
+        reflectionContext.translate(0, origin);
+        reflectionContext.scale(1, -squeeze);
+        paintFaces(reflectionContext, faces, centerY, scale, sweep, true);
+        reflectionContext.restore();
 
-      const fade = reflectionContext.createLinearGradient(0, floor + 5 * scale, 0, floor + 38 * scale);
-      fade.addColorStop(0, "#ffffff32");
-      fade.addColorStop(1, "#ffffff00");
-      reflectionContext.globalCompositeOperation = "destination-in";
-      reflectionContext.fillStyle = fade;
-      reflectionContext.fillRect(0, 0, width, height);
-      const chair = reflectionContext.createLinearGradient(width * .43, 0, width * .74, 0);
-      chair.addColorStop(0, "#fff");
-      chair.addColorStop(1, "#fff0");
-      reflectionContext.fillStyle = chair;
-      reflectionContext.fillRect(0, 0, width, height);
-      reflectionContext.globalCompositeOperation = "source-over";
-      context.drawImage(reflection, 0, 0, width, height);
+        const fade = reflectionContext.createLinearGradient(0, floor + 5 * scale, 0, floor + 38 * scale);
+        fade.addColorStop(0, "#ffffff32");
+        fade.addColorStop(1, "#ffffff00");
+        reflectionContext.globalCompositeOperation = "destination-in";
+        reflectionContext.fillStyle = fade;
+        reflectionContext.fillRect(0, 0, width, height);
+        const chair = reflectionContext.createLinearGradient(width * .43, 0, width * .74, 0);
+        chair.addColorStop(0, "#fff");
+        chair.addColorStop(1, "#fff0");
+        reflectionContext.fillStyle = chair;
+        reflectionContext.fillRect(0, 0, width, height);
+        reflectionContext.globalCompositeOperation = "source-over";
+        context.drawImage(reflection, 0, 0, width, height);
+      }
     }
-
     paintFaces(context, faces, centerY, scale, sweep, false);
   }
 
@@ -407,14 +411,14 @@
         width: `${hitWidth}px`, height: `${hitHeight}px`,
       });
     }
-    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const density = Math.min(window.devicePixelRatio || 1, smartphone.matches ? 1.5 : 2);
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     context.setTransform(density, 0, 0, density, 0, 0);
     reflection.width = canvas.width;
     reflection.height = canvas.height;
     reflectionContext?.setTransform(density, 0, 0, density, 0, 0);
-    draw(reducedMotion.matches ? 0 : elapsed);
+    draw(motionEnabled() ? elapsed : 0);
     if (width && height) stage.classList.add("is-rendered");
   }
 
@@ -427,6 +431,17 @@
     const x = (sceneWidth - 1536 * scale) * Number(style.getPropertyValue("--studio-x"));
     const y = (sceneHeight - 1024 * scale) * Number(style.getPropertyValue("--studio-y"));
     lights.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    if (smartphone.matches && sceneWidth && sceneHeight) {
+      // Match the exact background cover crop instead of mixing vh/dvh with
+      // fixed-element coordinates while the mobile toolbar changes height.
+      document.body.style.setProperty("--studio-unit", `${scale}px`);
+      document.body.style.setProperty("--studio-left", `${x}px`);
+      document.body.style.setProperty("--studio-top", `${y}px`);
+    } else if (document.body.style.getPropertyValue("--studio-unit")) {
+      for (const property of ["--studio-unit", "--studio-left", "--studio-top"]) {
+        document.body.style.removeProperty(property);
+      }
+    }
   }
 
   // Keep the side signature flat and readable. Both signatures share the same outlines.
@@ -486,23 +501,36 @@
     }
 
     resizeSignature();
-    new ResizeObserver(resizeSignature).observe(name);
+    if (typeof ResizeObserver === "function") new ResizeObserver(resizeSignature).observe(name);
+    else window.addEventListener("resize", resizeSignature);
   }
 
   function tick(now) {
+    if (smartphone.matches && previous && now - previous < 32) {
+      animation = window.requestAnimationFrame(tick);
+      return;
+    }
     elapsed += previous ? Math.min(now - previous, 100) : 0;
     previous = now;
     draw(elapsed);
     animation = window.requestAnimationFrame(tick);
   }
 
+  function motionEnabled() {
+    return smartphone.matches && mobileMotionChoice !== null
+      ? mobileMotionChoice : !reducedMotion.matches && !paused;
+  }
+
   function syncMotion() {
-    const enabled = !reducedMotion.matches && !paused;
-    const ambientMotion = enabled && seen && !document.hidden;
+    const enabled = motionEnabled();
+    const ambientMotion = enabled && !document.hidden &&
+      (smartphone.matches ? document.body.dataset.rubrique === "accueil" : seen);
     const moving = ambientMotion && !document.body.hasAttribute("data-monogramme");
     scene?.classList.toggle("is-moving", ambientMotion);
-    control.hidden = reducedMotion.matches;
+    control.hidden = reducedMotion.matches && !smartphone.matches;
     control.setAttribute("aria-pressed", String(enabled));
+    control.title = enabled ? "Mettre les animations en pause" : "Lancer les animations";
+    control.setAttribute("aria-label", control.title);
 
     if (moving) {
       if (!animation) animation = window.requestAnimationFrame(tick);
@@ -510,7 +538,7 @@
       window.cancelAnimationFrame(animation);
       animation = 0;
       previous = 0;
-      if (reducedMotion.matches) draw(0);
+      if (!enabled && reducedMotion.matches) draw(0);
     }
     if (ambientMotion) {
       if (!lightFrame) lightFrame = requestAnimationFrame(tickLights);
@@ -518,7 +546,7 @@
       cancelAnimationFrame(lightFrame);
       lightFrame = 0;
       lightPrevious = 0;
-      if (reducedMotion.matches) {
+      if (!enabled && reducedMotion.matches) {
         for (const beam of beamMotion) {
           beam.element.style.transform = `rotate(${beam.base}deg)`;
           beam.element.style.opacity = ".38";
@@ -536,18 +564,38 @@
   }
 
   control.addEventListener("click", () => {
-    paused = !paused;
+    if (smartphone.matches) mobileMotionChoice = !motionEnabled();
+    else paused = !paused;
     syncMotion();
   });
   document.addEventListener("visibilitychange", syncMotion);
-  document.addEventListener("monogramme:change", syncMotion);
-  reducedMotion.addEventListener("change", syncMotion);
-  new ResizeObserver(resize).observe(stage);
-  if (scene) new ResizeObserver(resizeStudioLights).observe(scene);
-  new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting;
+  document.addEventListener("monogramme:change", () => {
+    if (smartphone.matches) resize();
     syncMotion();
-  }).observe(stage);
+  });
+  reducedMotion.addEventListener("change", () => {
+    mobileMotionChoice = null;
+    syncMotion();
+  });
+  function updateLayout() {
+    resizeStudioLights();
+    resize();
+    syncMotion();
+  }
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(resize).observe(stage);
+    if (scene) new ResizeObserver(resizeStudioLights).observe(scene);
+  }
+  if (typeof IntersectionObserver === "function") {
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      syncMotion();
+    }).observe(stage);
+  } else seen = true;
+  window.addEventListener("resize", updateLayout);
+  window.addEventListener("pageshow", updateLayout);
+  window.addEventListener("hashchange", syncMotion);
+  smartphone.addEventListener("change", updateLayout);
 
   resize();
   resizeStudioLights();

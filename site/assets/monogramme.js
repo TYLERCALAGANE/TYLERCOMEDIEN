@@ -11,9 +11,11 @@
   const canvas = scene?.querySelector(".monogram-particles");
   const erosion = scene?.querySelector(".monogram-erosion");
   const dismiss = scene?.querySelector(".monogram-dismiss");
+  const mobileArt = scene?.querySelector(".monogram-mobile-art");
+  const mobileInk = mobileArt?.getContext("2d");
   const ink = canvas?.getContext("2d");
   const metalInk = erosion?.getContext("2d");
-  if (!trigger || !scene || !decor || !word || !flight || !card || !logo || !ink || !erosion || !dismiss) return;
+  if (!trigger || !scene || !decor || !word || !flight || !card || !logo || !canvas || !erosion || !dismiss) return;
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 48rem)");
@@ -48,6 +50,88 @@
   let frame = 0;
   let waitingForHome = false;
   let layout;
+  let mobileSource;
+  let mobileGeometry;
+  const chairMask = new Image();
+  chairMask.src = new URL("chaise-premier-plan.svg", document.currentScript.src).href;
+
+  // On phones, draw the same artwork once on a flat transparent surface.
+  // Cut the chair out of the logo instead of painting a second copy of the
+  // background over the lit chair (which created mismatched shadows).
+  function prepareMobileSource() {
+    if (!logo.naturalWidth || !mobileInk || mobileSource) return;
+    try {
+      const source = document.createElement("canvas");
+      source.width = 465;
+      source.height = 450;
+      const ctx = source.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(logo, 0, 0, source.width, source.height);
+      const pixels = ctx.getImageData(0, 0, source.width, source.height);
+      for (let y = 0; y < source.height; y++) {
+        for (let x = 0; x < source.width; x++) {
+          const i = (y * source.width + x) * 4;
+          const peak = Math.max(pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]);
+          const fade = Math.min(1, x / (source.width * .07), (source.width - 1 - x) / (source.width * .07),
+            y / (source.height * .04), (source.height - 1 - y) / (source.height * .02));
+          // Approximate the original screen blend with a premultiplied-like
+          // transparent image, removing the dark rectangle from the JPEG.
+          const opacity = clamp((peak - 18) / 237, 0, 1);
+          if (peak) for (let channel = 0; channel < 3; channel++) {
+            pixels.data[i + channel] = Math.round(pixels.data[i + channel] * 255 / peak);
+          }
+          pixels.data[i + 3] = Math.round(255 * opacity * fade);
+        }
+      }
+      ctx.putImageData(pixels, 0, 0);
+      mobileSource = source;
+    } catch (error) {
+      // A regular image remains visible even if reading canvas pixels fails.
+      mobileSource = null;
+    }
+  }
+
+  function paintMobileLogo() {
+    if (!smartphone.matches || !mobileGeometry || !mobileInk || !chairMask.complete || !chairMask.naturalWidth) return;
+    prepareMobileSource();
+    if (!mobileSource) return;
+    const { width, height, x, y, size } = mobileGeometry;
+    const aspect = 900 / 930;
+    const scale = mobileArt.width / size;
+    const cover = Math.max(width / 1536, height / 1024);
+    const style = getComputedStyle(decor);
+    const left = (width - 1536 * cover) * Number(style.getPropertyValue("--studio-x"));
+    const top = (height - 1024 * cover) * Number(style.getPropertyValue("--studio-y"));
+    mobileInk.clearRect(0, 0, mobileArt.width, mobileArt.height);
+    mobileInk.drawImage(mobileSource, 0, 0, mobileArt.width, mobileArt.height);
+    mobileInk.globalCompositeOperation = "destination-out";
+    mobileInk.drawImage(chairMask, (left - x + size / 2) * scale,
+      (top - y + size * aspect / 2) * scale, 1536 * cover * scale, 1024 * cover * scale);
+    mobileInk.globalCompositeOperation = "source-over";
+    scene.classList.add("mobile-art-ready");
+  }
+
+  function positionMobile() {
+    const { width, height } = decor.getBoundingClientRect();
+    if (!width || !height) return;
+    const headerBottom = app.querySelector(".header").getBoundingClientRect().bottom;
+    const floorTop = app.querySelector(".footer").getBoundingClientRect().top;
+    const top = Math.min(headerBottom + 8, height * .63);
+    const bottom = Math.max(top + 50, Math.min(height - 8, floorTop - 8));
+    const size = Math.min(width * .72, (bottom - top) / (900 / 930), 420);
+    const y = top + (bottom - top) * .46;
+    const safeY = clamp(y, top + size * (900 / 930) / 2, bottom - size * (900 / 930) / 2);
+    mobileGeometry = { width, height, x: width / 2, y: safeY, size };
+    app.style.setProperty("--mobile-logo-y", `${safeY}px`);
+    app.style.setProperty("--mobile-logo-size", `${size}px`);
+    app.style.setProperty("--mobile-letter-center", String(safeY / height));
+    paintMobileLogo();
+  }
+  chairMask.addEventListener("load", paintMobileLogo);
+  logo.addEventListener("load", paintMobileLogo);
+  mobileArt?.addEventListener("contextlost", () => scene.classList.remove("mobile-art-ready"));
+  mobileArt?.addEventListener("contextrestored", paintMobileLogo);
+
 
   function setState(state) {
     if (state) app.dataset.monogramme = state;
@@ -279,8 +363,16 @@
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
+    if (smartphone.matches) {
+      positionMobile();
+      canvas.hidden = erosion.hidden = true;
+      flight.hidden = false;
+      card.style.transform = "none";
+      setState("open");
+      return;
+    }
     layout = measure();
-    ink.clearRect(0, 0, layout.width, layout.height);
+    ink?.clearRect(0, 0, layout.width, layout.height);
     canvas.hidden = true;
     erosion.hidden = true;
     flight.hidden = false;
@@ -300,7 +392,7 @@
   }
 
   function animationEnabled() {
-    return !reducedMotion.matches && motionControl?.getAttribute("aria-pressed") !== "false";
+    return !smartphone.matches && Boolean(ink) && !reducedMotion.matches && motionControl?.getAttribute("aria-pressed") !== "false";
   }
 
   function restoreWord() {
@@ -340,11 +432,11 @@
 
   function reveal() {
     scene.hidden = false;
-    layout = measure();
     if (!animationEnabled()) {
       settle();
       return;
     }
+    layout = measure();
 
     const snapshot = snapshotWord();
     const trail = createTrail();
@@ -423,7 +515,31 @@
   window.addEventListener("resize", () => {
     if (app.dataset.monogramme === "restore") close();
     else if (app.dataset.monogramme) settle();
+    else if (smartphone.matches && app.dataset.rubrique === "accueil") {
+      positionMobile();
+      document.dispatchEvent(new Event("monogramme:change"));
+    }
   });
+  // Viewport changes when the phone browser expands/collapses its address bar,
+  // and a return from the back-forward cache must not leave the first layout stale.
+  let mobileResize = 0;
+  function scheduleMobileLayout() {
+    if (!smartphone.matches || app.dataset.rubrique !== "accueil" || mobileResize) return;
+    mobileResize = requestAnimationFrame(() => {
+      mobileResize = 0;
+      if (!smartphone.matches || app.dataset.rubrique !== "accueil") return;
+      positionMobile();
+      document.dispatchEvent(new Event("monogramme:change"));
+    });
+  }
+  window.visualViewport?.addEventListener("resize", scheduleMobileLayout);
+  window.addEventListener("pageshow", scheduleMobileLayout);
+  window.addEventListener("load", scheduleMobileLayout);
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(scheduleMobileLayout);
+    observer.observe(decor);
+    observer.observe(app.querySelector(".header"));
+  }
   reducedMotion.addEventListener("change", () => {
     if (!reducedMotion.matches) return;
     if (app.dataset.monogramme === "flight") settle();
@@ -439,6 +555,14 @@
     scene.hidden = false;
     settle();
   }
-  if (logo.complete) prepareMetalMask();
-  else logo.addEventListener("load", prepareMetalMask, { once: true });
+  function prepareArtwork() {
+    if (smartphone.matches) paintMobileLogo();
+    else prepareMetalMask();
+  }
+  if (logo.complete) prepareArtwork();
+  else logo.addEventListener("load", prepareArtwork, { once: true });
+  smartphone.addEventListener("change", () => {
+    if (app.dataset.monogramme) settle();
+    prepareArtwork();
+  });
 })();

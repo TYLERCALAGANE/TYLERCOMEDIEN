@@ -626,17 +626,6 @@
 .monogram-shade { background: radial-gradient(ellipse at 50% 54%, #02060bc9 0%, #02060b87 27%, transparent 65%); }
 .portfolio-app[data-monogramme="restore"] .monogram-shade { opacity: 0; transition: opacity .65s ease-out; }
 .monogram-flight { mix-blend-mode: screen; perspective: 700px; }
-.studio-chair-foreground { display: none; }
-@media (max-width: 40rem) {
-  .portfolio-app[data-rubrique="accueil"][data-monogramme="open"] .studio-chair-foreground {
-    display: block; position: fixed; z-index: 3; pointer-events: none;
-    left: var(--studio-left); top: var(--studio-top);
-    width: calc(1536 * var(--studio-unit)); height: calc(1024 * var(--studio-unit));
-    background: url("plateau-cinema-clap.jpg") center / 100% 100% no-repeat;
-    -webkit-mask: url("chaise-premier-plan.svg") center / 100% 100% no-repeat;
-    mask: url("chaise-premier-plan.svg") center / 100% 100% no-repeat;
-  }
-}
 .monogram-dismiss {
   z-index: 4; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: auto;
 }
@@ -673,4 +662,51 @@
 .portfolio-app[data-monogramme="open"] .monogram-card.has-metal-mask::after { opacity: var(--studio-glint-opacity, .7); }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-app[data-monogramme="open"] .monogram-card::after { opacity: .3; background-position: 50% 50%; }
+}
+
+/* Stable phone composition: no nested perspective, animated blend/mask layers,
+   or duplicate background over the chair. Desktop/tablet keep their artwork. */
+.monogram-mobile-art { display: none; }
+@media (max-width: 40rem) {
+  .portfolio-app .hero-stage {
+    inset: 0; --lettering-center: var(--mobile-letter-center, .55); --lettering-floor: .82;
+  }
+  .portfolio-app .hero-lettering { inset: 0; display: block; }
+  .portfolio-app .hero-word { top: var(--mobile-logo-y, 55%); left: 50%; transform: translate(-50%, -50%); }
+  .monogram-shade, .monogram-flight, .monogram-dismiss {
+    top: var(--mobile-logo-y, 55%); left: 50%; width: var(--mobile-logo-size, 65vw);
+    max-width: 80vw; height: auto; aspect-ratio: 930 / 900;
+    transform: translate(-50%, -50%);
+  }
+  .monogram-flight { perspective: none; mix-blend-mode: normal; }
+  .monogram-card { transform: none !important; transform-style: flat; }
+  .monogram-card .monogram-depth, .monogram-card .monogram-back, .monogram-card::after { display: none; }
+  .monogram-front {
+    transform: none; filter: none; backface-visibility: visible;
+    background: none; mask-image: none; -webkit-mask-image: none;
+    border-radius: .35rem;
+  }
+  .monogram-scene.mobile-art-ready .monogram-card { visibility: hidden; }
+  .monogram-scene.mobile-art-ready .monogram-mobile-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .monogram-shade { display: none; }
+  .studio-lights { mix-blend-mode: normal; }
+  .studio-beam { filter: none; mask-image: none; -webkit-mask-image: none; will-change: auto; }
+  .studio-beam::before {
+    clip-path: none;
+    background: radial-gradient(ellipse 32% 54% at 50% 40%, #d7e5f32b, #d7e5f311 53%, transparent 98%);
+  }
+  .studio-beam-left::before, .studio-beam-high::before {
+    background: radial-gradient(ellipse 32% 54% at 50% 40%, #ffe1af30, #ffe1af12 53%, transparent 98%);
+  }
+  .portfolio-app .rubriques-nav a { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .studio-easel::before {
+    inset: 96% 8% -7%; mask: none; -webkit-mask: none; filter: none;
+    background: radial-gradient(ellipse at center, #02040880, transparent 70%);
+    transform: skewY(var(--easel-floor-tilt));
+  }
+  .studio-easel-reflection { display: none; }
+  .studio-easel-plane { filter: none; }
+  .portfolio-app .studio-easel-plane:has(.studio-photo:is(:hover, :focus-visible)) { filter: none; }
+  /* An explicit Play click may override reduced motion for this visit only. */
+  .hero-visual.is-moving .hero-light { animation: plateau-lumiere 18s ease-in-out infinite; }
 }
