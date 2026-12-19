@@ -6,9 +6,9 @@
   "sous_categorie": "articles",
   "medias": [
     {
-      "type": "lien",
-      "source": "https://www.leprogres.fr/beaujolais/2017/02/13/un-acteur-nomme-tyler-calagane",
-      "libelle": "Voir le contenu"
+      "type": "image",
+      "source": "contributions/bf5525a3-8eeb-4ad7-97a3-44a5cc727fa3-8f764c72-ef81-4ccc-98e7-0a6423c55715.jpg",
+      "libelle": "Un acteur nommé Tyler calagane"
     }
   ]
 }
