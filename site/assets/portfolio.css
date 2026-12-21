@@ -593,7 +593,7 @@
 .rubriques-toggle { display: none; }
 @media (max-width: 40rem) {
   .portfolio-app.navigation-active[data-rubrique]:not([data-rubrique="accueil"]) .header {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
     align-items: center; gap: .55rem; padding: .5rem var(--side); max-height: none;
   }
   .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rail-title .role,
@@ -603,27 +603,25 @@
     width: 2rem; margin: 0;
   }
   .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rubriques-toggle {
-    display: inline-flex; grid-column: 3; grid-row: 1; align-items: center; gap: .45rem;
+    display: inline-flex; grid-column: 2; grid-row: 1; align-items: center; gap: .55rem;
+    min-height: 44px; padding: .5rem .85rem;
     border: 1px solid var(--bubble-metal-border); border-radius: 2rem;
-    background: var(--bubble-rest); color: #e7eef4; padding: .45rem .7rem;
-    font: 600 .76rem var(--sans); cursor: pointer;
+    background: #243648; color: #fff; font: 600 .875rem var(--sans); cursor: pointer;
+  }
+  .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rubriques-toggle[aria-expanded="true"] {
+    background: var(--bubble-metal);
   }
   .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rubriques-toggle:focus-visible {
     outline: 2px solid #e8dfd1; outline-offset: 2px;
   }
   .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rubriques-nav {
-    grid-column: 2; grid-row: 1; display: flex; width: auto; min-width: 0;
-  }
-  .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]):not(.mobile-menu-open) .rubriques-nav a:not([aria-current="page"]) { display: none; }
-  .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rubriques-nav a[aria-current="page"] {
-    padding: .45rem .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    grid-column: 1 / -1; grid-row: 2; display: none; max-width: none;
   }
   .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]).mobile-menu-open .rubriques-nav {
-    grid-column: 1 / -1; grid-row: 2; display: grid; width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem;
   }
-  .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]).mobile-menu-open .rubriques-nav a[aria-current="page"] {
-    white-space: normal;
+  .portfolio-app[data-rubrique]:not([data-rubrique="accueil"]) .rubriques-nav a {
+    display: grid; place-items: center; min-height: 44px;
   }
 }
 

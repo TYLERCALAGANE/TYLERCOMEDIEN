@@ -1,11 +1,17 @@
 import { ouvrirAcces } from "./contribution-acces.mjs";
 import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=2";
+import { installerStatistiques } from "./statistiques.mjs";
 import { installerVignette } from "./vignette-video.mjs";
 
 const byId = id => document.getElementById(id);
 const connexion = byId("connexion");
 const activation = byId("activation");
 const gestion = byId("gestion");
+const navigationEdition = byId("edition-navigation");
+const boutonContenus = byId("ouvrir-contenus");
+const boutonStatistiques = byId("ouvrir-statistiques");
+const tableauStatistiques = byId("statistiques");
+const initialiserPeriode = installerStatistiques(tableauStatistiques);
 const quitter = byId("quitter");
 const statut = byId("statut");
 const select = byId("rubrique");
@@ -229,6 +235,7 @@ function setBusy(next) {
   enregistrerOrdre.disabled = next || !ordreModifie();
   selectSousCategorie.disabled = next || !(rubriqueFiche()?.sous_categories?.length);
   quitter.disabled = next || Boolean(brouillonOrdre);
+  boutonStatistiques.disabled = next;
 }
 
 function nettoyerApercu() {
@@ -513,6 +520,24 @@ enregistrerOrdre.addEventListener("click", async () => {
   }
 });
 
+function afficherEspace(afficherStats) {
+  gestion.hidden = afficherStats;
+  tableauStatistiques.hidden = !afficherStats;
+  boutonContenus.setAttribute("aria-pressed", String(!afficherStats));
+  boutonStatistiques.setAttribute("aria-pressed", String(afficherStats));
+  if (afficherStats) byId("titre-statistiques").focus();
+  else select.focus();
+}
+
+boutonContenus.addEventListener("click", () => {
+  if (tableauStatistiques.hidden) return;
+  afficherEspace(false);
+});
+boutonStatistiques.addEventListener("click", () => {
+  if (gestion.hidden) return;
+  afficherEspace(true);
+});
+
 connexion.addEventListener("submit", async event => {
   event.preventDefault();
   const button = connexion.querySelector("button");
@@ -530,10 +555,11 @@ connexion.addEventListener("submit", async event => {
     connexion.reset();
     connexion.hidden = true;
     quitter.hidden = false;
-    gestion.hidden = false;
     renderListe();
+    initialiserPeriode();
     message("");
-    select.focus();
+    navigationEdition.hidden = false;
+    afficherEspace(false);
   } catch (problem) {
     message(problem.message);
   } finally {
@@ -546,6 +572,8 @@ quitter.addEventListener("click", () => {
   suivi++;
   fermerFiche();
   gestion.hidden = true;
+  navigationEdition.hidden = true;
+  tableauStatistiques.hidden = true;
   quitter.hidden = true;
   connexion.hidden = false;
   connexion.elements.code.focus();

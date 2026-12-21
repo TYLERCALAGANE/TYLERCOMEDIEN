@@ -56,7 +56,10 @@
   ouvrir();
   menuToggle?.addEventListener("click", () => afficherMenu(!app.classList.contains("mobile-menu-open")));
   nav.addEventListener("click", event => {
-    if (event.target.closest("a[aria-current='page']")) afficherMenu(false);
+    if (app.classList.contains("mobile-menu-open") && event.target.closest("a[aria-current='page']")) {
+      afficherMenu(false);
+      menuToggle?.focus();
+    }
   });
   window.addEventListener("hashchange", ouvrir);
   const performances = document.querySelector("#performeur");

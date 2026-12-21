@@ -9,9 +9,9 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=5">
+  <link rel="stylesheet" href="../assets/contribution.css?v=6">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=7"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=8"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -33,6 +33,11 @@
       <a class="button" href="activation.html">Activer depuis GitHub <span aria-hidden="true">↗</span></a>
     </div>
     <p id="statut" class="edition-status" role="status" aria-live="polite">Vérification de l’accès…</p>
+
+    <nav id="edition-navigation" class="edition-actions edition-navigation" aria-label="Espace Tyler" hidden>
+      <button id="ouvrir-contenus" class="button button-outline" type="button" aria-pressed="true" aria-controls="gestion">Contenus</button>
+      <button id="ouvrir-statistiques" class="button button-outline" type="button" aria-pressed="false" aria-controls="statistiques">Statistiques</button>
+    </nav>
 
     <div id="gestion" class="edition-grid" hidden>
       <section class="edition-panel" aria-labelledby="titre-liste">
@@ -116,6 +121,54 @@
         </div>
       </form>
     </div>
+
+    <section id="statistiques" class="edition-panel" aria-labelledby="titre-statistiques" hidden>
+      <h2 id="titre-statistiques" tabindex="-1">Statistiques du site</h2>
+      <fieldset class="statistiques-periode">
+        <legend>Afficher par</legend>
+        <div class="edition-actions">
+          <label><input class="sr-only" type="radio" name="periode-statistiques" value="jour" checked><span>Jour</span></label>
+          <label><input class="sr-only" type="radio" name="periode-statistiques" value="semaine"><span>Semaine</span></label>
+          <label><input class="sr-only" type="radio" name="periode-statistiques" value="mois"><span>Mois</span></label>
+          <label><input class="sr-only" type="radio" name="periode-statistiques" value="annee"><span>Année</span></label>
+        </div>
+      </fieldset>
+      <div class="statistiques-filtres">
+        <label id="statistiques-champ-jour">Jour <input id="statistiques-jour" type="date" required></label>
+        <label id="statistiques-champ-annee" hidden>Année <input id="statistiques-annee" type="number" inputmode="numeric" min="1" step="1" required></label>
+        <label id="statistiques-champ-semaine" hidden>Semaine <select id="statistiques-semaine"></select></label>
+        <label id="statistiques-champ-mois" hidden>Mois <select id="statistiques-mois"></select></label>
+      </div>
+      <p id="statistiques-plage" class="statistiques-plage" role="status"></p>
+      <p class="edition-note">La mesure d’audience est à connecter. Les chiffres s’afficheront ici après son activation.</p>
+
+      <div class="statistiques-cartes">
+        <section class="statistiques-carte" aria-labelledby="stats-audience">
+          <h3 id="stats-audience">Audience</h3>
+          <ul><li>Visites</li><li>Estimation des visiteurs distincts</li><li>Temps moyen par visite</li></ul>
+        </section>
+        <section class="statistiques-carte" aria-labelledby="stats-provenance">
+          <h3 id="stats-provenance">Provenance et appareils</h3>
+          <ul><li>Pays approximatif</li><li>Origine de la visite</li><li>Téléphones, tablettes et ordinateurs</li></ul>
+        </section>
+        <section class="statistiques-carte" aria-labelledby="stats-rubriques">
+          <h3 id="stats-rubriques">Rubriques consultées</h3>
+          <ul><li>Ouvertures par rubrique</li><li>Temps d’affichage estimé par rubrique</li></ul>
+        </section>
+        <section class="statistiques-carte" aria-labelledby="stats-videos">
+          <h3 id="stats-videos">Vidéos</h3>
+          <ul><li>Lectures par vidéo</li><li>Temps moyen de lecture</li><li>Part des lectures arrivées à la fin</li></ul>
+        </section>
+        <section class="statistiques-carte" aria-labelledby="stats-photos">
+          <h3 id="stats-photos">Photos</h3>
+          <ul><li>Ouvertures du diaporama</li><li>Photos sélectionnées manuellement</li><li>Temps d’affichage estimé par photo</li></ul>
+        </section>
+        <section class="statistiques-carte" aria-labelledby="stats-presse">
+          <h3 id="stats-presse">Presse</h3>
+          <ul><li>Ouvertures et zooms par PDF</li><li>Clics sur les articles externes</li></ul>
+        </section>
+      </div>
+    </section>
   </main>
 </body>
 </html>
