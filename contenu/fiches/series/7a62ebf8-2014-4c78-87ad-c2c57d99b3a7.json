@@ -1,0 +1,15 @@
+{
+  "titre": "cesari",
+  "description": "rôle de Franck",
+  "credit": "",
+  "date": "2025-06-08",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/7a62ebf8-2014-4c78-87ad-c2c57d99b3a7-ee7766f0-6695-434b-9307-2ba7736a718f.mp4",
+      "libelle": "cesari",
+      "vignette": "contributions/7a62ebf8-2014-4c78-87ad-c2c57d99b3a7-883ffe2c-8a07-41b9-ad0f-da119e5575b5.jpg",
+      "vignette_secondes": 78.9
+    }
+  ]
+}
