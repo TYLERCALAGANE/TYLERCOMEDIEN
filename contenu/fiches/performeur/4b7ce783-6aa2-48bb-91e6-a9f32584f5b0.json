@@ -1,0 +1,16 @@
+{
+  "titre": "discothèque phoenix",
+  "description": "",
+  "credit": "",
+  "date": "",
+  "sous_categorie": "halloween",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/4b7ce783-6aa2-48bb-91e6-a9f32584f5b0-37964b0c-cc0e-4efc-b203-2f5c1eef9d95.mp4",
+      "libelle": "discothèque phoenix",
+      "vignette": "contributions/4b7ce783-6aa2-48bb-91e6-a9f32584f5b0-52a97426-dd4b-4c15-8f4c-9244c32be7ed.jpg",
+      "vignette_secondes": 0
+    }
+  ]
+}
