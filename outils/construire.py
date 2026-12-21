@@ -48,17 +48,35 @@ def source_media(media):
     return "medias/" + quote(relatif.as_posix())
 
 
-def afficher_media(media):
+def afficher_media(media, *, presse=False):
     source = escape(source_media(media))
     libelle = escape(media["libelle"])
     genre = media["type"]
     if genre == "image":
-        return f'<img src="{source}" alt="{libelle}" loading="lazy" decoding="async">'
+        image = f'<img src="{source}" alt="{libelle}" loading="lazy" decoding="async">'
+        if presse:
+            return (
+                f'<a class="presse-scan" href="{source}" target="_blank" rel="noopener noreferrer">'
+                f'{image}<span>Lire en grand</span></a>'
+            )
+        return image
     if genre == "video":
         vignette = media.get("vignette")
         affiche = escape(source_media({"type": "image", "source": vignette})) if vignette else ""
         poster = f' poster="{affiche}"' if affiche else ""
         return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"{poster}></video>'
+    if genre == "pdf" and presse:
+        return (
+            '<div class="presse-pdf">'
+            '<div class="presse-pdf-commandes" role="group" aria-label="Commandes de lecture du PDF">'
+            '<button type="button" data-pdf-zoom="-25" aria-label="Réduire le zoom du PDF">−</button>'
+            '<output class="presse-pdf-zoom" aria-live="polite">100 %</output>'
+            '<button type="button" data-pdf-zoom="25" aria-label="Agrandir le PDF">+</button>'
+            f'<a href="{source}" target="_blank" rel="noopener noreferrer">Ouvrir le PDF dans un nouvel onglet</a>'
+            '</div>'
+            f'<iframe class="presse-pdf-lecteur" src="{source}#zoom=100" title="{libelle}" loading="lazy"></iframe>'
+            '</div>'
+        )
     if genre == "fichier":
         return f'<a href="{source}" download>{libelle}</a>'
     if genre == "lien":
@@ -111,7 +129,8 @@ def afficher_fiche(fiche, niveau, rubrique):
         date_affichee = f'<time datetime="{date_fiche}">{jour}/{mois}/{annee}</time>' if date_fiche else ""
         return (f'<li class="temoignage"><blockquote><p>{escape(message)}</p></blockquote>{note}'
                 f'<p class="signature-temoignage"><span>{titre}</span>{date_affichee}</p></li>')
-    medias = "".join(f'<li data-type-media="{escape(media["type"], quote=True)}">{afficher_media(media)}</li>'
+    presse = rubrique["id"] == "presse"
+    medias = "".join(f'<li data-type-media="{escape(media["type"], quote=True)}">{afficher_media(media, presse=presse)}</li>'
                      for media in fiche.get("medias", []))
     galerie = f'<ul class="media">{medias}</ul>' if medias else ""
     return (

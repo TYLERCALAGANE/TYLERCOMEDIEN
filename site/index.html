@@ -12,11 +12,12 @@
   <link rel="preload" href="assets/plateau-cinema-clap.jpg" as="image">
   <link rel="preload" href="assets/identite-tc.jpg" as="image">
   <link rel="stylesheet" href="assets/style.css?v=5">
-  <link rel="stylesheet" href="assets/portfolio.css?v=46">
+  <link rel="stylesheet" href="assets/portfolio.css?v=47">
   <link rel="stylesheet" href="assets/etoiles.css?v=2">
   <link rel="stylesheet" href="assets/cadres.css?v=2">
   <link rel="stylesheet" href="assets/chat-plateau.css?v=2">
   <script src="assets/navigation.js?v=9" defer></script>
+  <script src="assets/presse-lecture.js?v=1" defer></script>
   <script src="assets/lettrage.js?v=13" defer></script>
   <script src="assets/monogramme.js?v=10" defer></script>
   <script src="assets/cadres.js?v=5" defer></script>
@@ -200,6 +201,20 @@
     </section>
     <!-- GUESTBOOK_SECTION -->
   </main>
+  <dialog class="presse-lecture" aria-labelledby="presse-lecture-titre">
+    <div class="presse-pdf-commandes">
+      <h2 id="presse-lecture-titre"></h2>
+      <div class="presse-lecture-zoom" role="group" aria-label="Zoom de l’article">
+        <button type="button" data-scan-zoom="-25" aria-label="Réduire le zoom">−</button>
+        <output class="presse-pdf-zoom" aria-live="polite">100 %</output>
+        <button type="button" data-scan-zoom="25" aria-label="Agrandir l’article">+</button>
+      </div>
+      <form method="dialog"><button class="presse-lecture-fermer" autofocus type="submit">Fermer</button></form>
+    </div>
+    <div class="presse-lecture-page" role="region" aria-label="Page de l’article" tabindex="0">
+      <img alt="">
+    </div>
+  </dialog>
   <div class="slideshow" role="dialog" aria-modal="true" aria-label="Diaporama photo" hidden>
     <div class="slideshow-toolbar">
       <span class="slideshow-count" aria-live="polite"></span>
