@@ -1,3 +1,4 @@
+import { installerSynthese } from "./synthese.mjs";
 import { encodeBase64, readStatsAccess, saveStatsAccess } from "./contribution-github.mjs?v=3";
 
 const compteur = "7338546570";
@@ -60,6 +61,7 @@ export function rapportStatistiques(lien, rapport, debut, fin) {
 // Aucun secret n'est affiché ni sauvegardé en clair dans le dépôt.
 // Le lien est disponible après ouverture de l'Espace Tyler, sur les deux appareils.
 export function installerAccesStatistiques(tableau, obtenirToken) {
+  const bilan = installerSynthese(tableau, obtenirToken);
   const form = tableau.querySelector("#statistiques-acces");
   const input = form.elements.lien;
   const titre = tableau.querySelector("#statistiques-etat");
@@ -78,6 +80,7 @@ export function installerAccesStatistiques(tableau, obtenirToken) {
     }
   }
   function vider() {
+    bilan.vider();
     session++;
     lien = fichier = plage = null;
     form.reset();
@@ -94,6 +97,7 @@ export function installerAccesStatistiques(tableau, obtenirToken) {
     configurer.hidden = true;
   }
   async function charger() {
+    void bilan.charger();
     const courant = ++session;
     const token = obtenirToken();
     if (!token) return;
@@ -106,7 +110,7 @@ export function installerAccesStatistiques(tableau, obtenirToken) {
         const ouvert = await ouvrirLien(token, fichier.value);
         if (courant !== session || token !== obtenirToken()) return;
         lien = ouvert;
-        titre.textContent = "Compteur connecté. Ouvre un rapport pour la période choisie.";
+        titre.textContent = "Accès privé aux rapports Stats4U.";
         configurer.hidden = false;
         form.hidden = true;
       } else {
@@ -140,6 +144,7 @@ export function installerAccesStatistiques(tableau, obtenirToken) {
       if (courant !== session || token !== obtenirToken()) return;
       const precedent = await readStatsAccess(token);
       if (courant !== session || token !== obtenirToken()) return;
+      if (precedent?.value.bilan) payload.bilan = precedent.value.bilan;
       await saveStatsAccess(token, payload, precedent);
       if (courant !== session || token !== obtenirToken()) return;
       const ouvert = await ouvrirLien(token, payload);
@@ -147,7 +152,7 @@ export function installerAccesStatistiques(tableau, obtenirToken) {
       lien = ouvert;
       form.reset();
       form.hidden = true;
-      titre.textContent = "Compteur connecté. Ouvre un rapport pour la période choisie.";
+      titre.textContent = "Accès privé aux rapports Stats4U.";
       configurer.hidden = false;
       messages.textContent = "Accès enregistré pour Tyler et Cédric.";
       actualiser();
@@ -158,5 +163,5 @@ export function installerAccesStatistiques(tableau, obtenirToken) {
     }
   });
   vider();
-  return { charger, vider, selectionner(debut, fin) { plage = debut && fin ? [debut, fin] : null; actualiser(); } };
+  return { charger, vider, selectionner(debut, fin) { plage = debut && fin ? [debut, fin] : null; bilan.selectionner(plage); actualiser(); } };
 }

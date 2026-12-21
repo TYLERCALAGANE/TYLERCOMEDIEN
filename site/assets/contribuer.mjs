@@ -551,7 +551,7 @@ boutonStatistiques.addEventListener("click", async () => {
   try {
     if (!initialiserPeriode) {
       const [{ installerStatistiques }, { installerAccesStatistiques }] = await Promise.all([
-        import("./statistiques.mjs?v=2"), import("./statistiques-acces.mjs?v=1"),
+        import("./statistiques.mjs?v=2"), import("./statistiques-acces.mjs?v=2"),
       ]);
       if (session !== suivi) return;
       accesStatistiques = installerAccesStatistiques(tableauStatistiques, () => token);

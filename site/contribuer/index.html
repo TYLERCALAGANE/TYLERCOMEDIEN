@@ -9,9 +9,9 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=8">
+  <link rel="stylesheet" href="../assets/contribution.css?v=9">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=11"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=12"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -141,6 +141,20 @@
         <label hidden>Mois <select id="statistiques-mois"></select></label>
       </div>
       <p id="statistiques-plage" class="statistiques-plage" role="status"></p>
+      <section aria-label="Synthèse de la période">
+        <div id="bilan"></div>
+        <p id="bilan-etat" role="status" class="edition-note"></p>
+        <button id="bilan-actualiser" type="button" class="button button-outline">Relire la dernière synthèse</button>
+        <details class="bilan-options">
+          <summary>Configurer la lecture de la synthèse</summary>
+          <form id="bilan-cle" class="statistiques-acces">
+            <p>Après la première synchronisation GitHub, renseigne une seule fois la clé API de lecture Stats4U. Seule la clé de déchiffrement dérivée est enregistrée, sous forme chiffrée.</p>
+            <label>Clé API de lecture <input type="password" name="secret" autocomplete="off" required></label>
+            <button type="submit" class="button">Vérifier et activer</button>
+          </form>
+        </details>
+      </section>
+      <h3>Rapports détaillés</h3>
       <p id="statistiques-etat" class="edition-note" role="status"></p>
       <form id="statistiques-acces" class="statistiques-acces" hidden>
         <p>Colle ici le lien de gestion privé remis par Stats4U lors de la création du compteur. Il sera chiffré avec l’accès actuel à l’Espace Tyler et partagé avec les deux administrateurs. Ne le partage pas ailleurs.</p>
