@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../assets/style.css?v=5">
   <link rel="stylesheet" href="../assets/contribution.css?v=7">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=9"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=10"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -37,6 +37,7 @@
     <nav id="edition-navigation" class="edition-actions edition-navigation" aria-label="Espace Tyler" hidden>
       <button id="ouvrir-contenus" class="button button-outline" type="button" aria-pressed="true" aria-controls="gestion">Contenus</button>
       <button id="ouvrir-statistiques" class="button button-outline" type="button" aria-pressed="false" aria-controls="statistiques">Statistiques</button>
+      <button id="ouvrir-outils" class="button button-outline" type="button" aria-pressed="false" aria-controls="outils">Outils</button>
     </nav>
 
     <div id="gestion" class="edition-grid" hidden>
@@ -167,6 +168,18 @@
           <h3 id="stats-presse">Presse</h3>
           <ul><li>Ouvertures et zooms par PDF</li><li>Clics sur les articles externes</li></ul>
         </section>
+      </div>
+    </section>
+
+    <section id="outils" class="edition-panel" aria-labelledby="titre-outils" hidden>
+      <h2 id="titre-outils" tabindex="-1">Outils</h2>
+      <h3>QR code du site</h3>
+      <div class="edition-preview">
+        <img src="../assets/qr-tyler-calagane.png" width="168" height="168" alt="QR code ouvrant le site Tyler Calagane">
+      </div>
+      <div class="edition-actions">
+        <a class="button button-outline" href="../assets/qr-tyler-calagane.png" download="Tyler-Calagane-QR.png">Télécharger en PNG</a>
+        <a class="button button-outline" href="../assets/qr-tyler-calagane.svg" download="Tyler-Calagane-QR.svg">Télécharger en SVG</a>
       </div>
     </section>
   </main>

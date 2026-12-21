@@ -10,6 +10,8 @@ const navigationEdition = byId("edition-navigation");
 const boutonContenus = byId("ouvrir-contenus");
 const boutonStatistiques = byId("ouvrir-statistiques");
 const tableauStatistiques = byId("statistiques");
+const boutonOutils = byId("ouvrir-outils");
+const panneauOutils = byId("outils");
 const quitter = byId("quitter");
 const statut = byId("statut");
 const select = byId("rubrique");
@@ -237,6 +239,7 @@ function setBusy(next) {
   selectSousCategorie.disabled = next || !(rubriqueFiche()?.sous_categories?.length);
   quitter.disabled = next || Boolean(brouillonOrdre);
   boutonStatistiques.disabled = next || ouvertureStatistiques;
+  boutonOutils.disabled = next;
 }
 
 function nettoyerApercu() {
@@ -521,22 +524,27 @@ enregistrerOrdre.addEventListener("click", async () => {
   }
 });
 
-function afficherEspace(afficherStats) {
-  gestion.hidden = afficherStats;
-  tableauStatistiques.hidden = !afficherStats;
-  boutonContenus.setAttribute("aria-pressed", String(!afficherStats));
-  boutonStatistiques.setAttribute("aria-pressed", String(afficherStats));
-  if (afficherStats) byId("titre-statistiques").focus();
-  else select.focus();
+function afficherEspace(panneau) {
+  gestion.hidden = panneau !== gestion;
+  tableauStatistiques.hidden = panneau !== tableauStatistiques;
+  panneauOutils.hidden = panneau !== panneauOutils;
+  boutonContenus.setAttribute("aria-pressed", String(!gestion.hidden));
+  boutonStatistiques.setAttribute("aria-pressed", String(!tableauStatistiques.hidden));
+  boutonOutils.setAttribute("aria-pressed", String(!panneauOutils.hidden));
+  if (panneau === gestion) select.focus();
+  else byId(panneau.getAttribute("aria-labelledby")).focus();
 }
 
 boutonContenus.addEventListener("click", () => {
-  if (tableauStatistiques.hidden) return;
-  afficherEspace(false);
+  if (token && gestion.hidden) afficherEspace(gestion);
+});
+boutonOutils.addEventListener("click", () => {
+  if (token && !busy && panneauOutils.hidden) afficherEspace(panneauOutils);
 });
 boutonStatistiques.addEventListener("click", async () => {
-  if (gestion.hidden || busy || ouvertureStatistiques) return;
+  if (!token || !tableauStatistiques.hidden || busy || ouvertureStatistiques) return;
   const session = suivi;
+  const panneauPrecedent = gestion.hidden ? panneauOutils : gestion;
   ouvertureStatistiques = true;
   boutonStatistiques.disabled = true;
   try {
@@ -544,12 +552,12 @@ boutonStatistiques.addEventListener("click", async () => {
       const { installerStatistiques } = await import("./statistiques.mjs?v=1");
       initialiserPeriode = installerStatistiques(tableauStatistiques);
     }
-    if (session !== suivi || busy) return;
+    if (session !== suivi || panneauPrecedent.hidden || busy) return;
     if (!periodeInitialisee) {
       initialiserPeriode();
       periodeInitialisee = true;
     }
-    afficherEspace(true);
+    afficherEspace(tableauStatistiques);
   } catch {
     if (session === suivi) message("Impossible d’ouvrir les statistiques. Recharge la page et réessaie.");
   } finally {
@@ -578,7 +586,7 @@ connexion.addEventListener("submit", async event => {
     renderListe();
     message("");
     navigationEdition.hidden = false;
-    afficherEspace(false);
+    afficherEspace(gestion);
   } catch (problem) {
     message(problem.message);
   } finally {
@@ -594,6 +602,7 @@ quitter.addEventListener("click", () => {
   gestion.hidden = true;
   navigationEdition.hidden = true;
   tableauStatistiques.hidden = true;
+  panneauOutils.hidden = true;
   quitter.hidden = true;
   connexion.hidden = false;
   connexion.elements.code.focus();
