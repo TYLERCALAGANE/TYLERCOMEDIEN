@@ -1,6 +1,5 @@
 import { ouvrirAcces } from "./contribution-acces.mjs";
 import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=2";
-import { installerStatistiques } from "./statistiques.mjs";
 import { installerVignette } from "./vignette-video.mjs";
 
 const byId = id => document.getElementById(id);
@@ -11,7 +10,6 @@ const navigationEdition = byId("edition-navigation");
 const boutonContenus = byId("ouvrir-contenus");
 const boutonStatistiques = byId("ouvrir-statistiques");
 const tableauStatistiques = byId("statistiques");
-const initialiserPeriode = installerStatistiques(tableauStatistiques);
 const quitter = byId("quitter");
 const statut = byId("statut");
 const select = byId("rubrique");
@@ -51,6 +49,9 @@ let blobUrl;
 let busy = false;
 let suivi = 0;
 let brouillonOrdre = null;
+let initialiserPeriode;
+let periodeInitialisee = false;
+let ouvertureStatistiques = false;
 
 const message = value => { statut.textContent = value; };
 const values = () => ({
@@ -235,7 +236,7 @@ function setBusy(next) {
   enregistrerOrdre.disabled = next || !ordreModifie();
   selectSousCategorie.disabled = next || !(rubriqueFiche()?.sous_categories?.length);
   quitter.disabled = next || Boolean(brouillonOrdre);
-  boutonStatistiques.disabled = next;
+  boutonStatistiques.disabled = next || ouvertureStatistiques;
 }
 
 function nettoyerApercu() {
@@ -533,9 +534,28 @@ boutonContenus.addEventListener("click", () => {
   if (tableauStatistiques.hidden) return;
   afficherEspace(false);
 });
-boutonStatistiques.addEventListener("click", () => {
-  if (gestion.hidden) return;
-  afficherEspace(true);
+boutonStatistiques.addEventListener("click", async () => {
+  if (gestion.hidden || busy || ouvertureStatistiques) return;
+  const session = suivi;
+  ouvertureStatistiques = true;
+  boutonStatistiques.disabled = true;
+  try {
+    if (!initialiserPeriode) {
+      const { installerStatistiques } = await import("./statistiques.mjs?v=1");
+      initialiserPeriode = installerStatistiques(tableauStatistiques);
+    }
+    if (session !== suivi || busy) return;
+    if (!periodeInitialisee) {
+      initialiserPeriode();
+      periodeInitialisee = true;
+    }
+    afficherEspace(true);
+  } catch {
+    if (session === suivi) message("Impossible d’ouvrir les statistiques. Recharge la page et réessaie.");
+  } finally {
+    ouvertureStatistiques = false;
+    boutonStatistiques.disabled = busy;
+  }
 });
 
 connexion.addEventListener("submit", async event => {
@@ -556,7 +576,6 @@ connexion.addEventListener("submit", async event => {
     connexion.hidden = true;
     quitter.hidden = false;
     renderListe();
-    initialiserPeriode();
     message("");
     navigationEdition.hidden = false;
     afficherEspace(false);
@@ -569,6 +588,7 @@ connexion.addEventListener("submit", async event => {
 
 quitter.addEventListener("click", () => {
   token = "";
+  periodeInitialisee = false;
   suivi++;
   fermerFiche();
   gestion.hidden = true;

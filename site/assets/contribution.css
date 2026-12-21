@@ -84,6 +84,28 @@
 .activation-steps li + li { margin-top: .35rem; }
 .edition-code code { overflow-wrap: anywhere; color: var(--gold); font-size: clamp(.85rem, 3vw, 1.15rem); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.edition-navigation { margin-bottom: 1rem; }
+.edition-navigation .button[aria-pressed="true"] { background: var(--ink); color: #141718; }
+.statistiques-periode { min-width: 0; border: 0; padding: 0; margin: 0; }
+.statistiques-periode legend { padding: 0; margin-bottom: .35rem; font-size: .88rem; font-weight: 600; }
+.statistiques-periode label { position: relative; }
+.statistiques-periode label > span {
+  display: flex; align-items: center; min-height: 2.75rem; padding-inline: .8rem;
+  border: 1px solid #829fb566; border-radius: .2rem; background: #12202d; cursor: pointer;
+}
+.statistiques-periode input:checked + span { background: var(--ink); color: #141718; }
+.statistiques-periode input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+.statistiques-filtres { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.statistiques-filtres label { flex: 0 1 11rem; }
+.statistiques-filtres label:has(select) { flex-basis: 21rem; }
+.statistiques-filtres select { margin-top: .35rem; }
+.statistiques-plage { margin: 0; color: var(--gold); }
+.statistiques-cartes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem;
+}
+.statistiques-carte { min-width: 0; border: 1px solid #9bb9cd42; padding: .85rem 1rem; background: #17263570; }
+.statistiques-carte h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
+.statistiques-carte ul { margin: 0; padding-inline-start: 1.1rem; color: var(--muted); font-size: .89rem; line-height: 1.6; }
 @media (max-width: 40rem) {
   .edition-grid { grid-template-columns: 1fr; }
   .edition-heading { margin-bottom: 1.25rem; }
