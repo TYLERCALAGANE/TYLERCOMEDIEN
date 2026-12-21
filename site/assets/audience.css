@@ -1,0 +1,24 @@
+.portfolio-app .audience-reglages {
+  color: #d6deea; background: transparent; border: 0; font: inherit;
+  font-size: .73rem; padding: .45rem .3rem; cursor: pointer; order: 1;
+  text-decoration: underline; text-underline-offset: .2em;
+}
+.portfolio-app .audience-dialogue {
+  position: fixed; z-index: 19; right: 1rem; bottom: 3.5rem;
+  max-width: min(25rem, calc(100vw - 2rem)); padding: 1rem;
+  color: #f0f3f5; background: #101923f5; border: 1px solid #aeb9ca80;
+  border-radius: .55rem; box-shadow: 0 .4rem 1.5rem #0008;
+  font-size: .82rem; line-height: 1.45; text-align: left;
+}
+.audience-dialogue h2 { font-size: 1rem; margin: 0 0 .45rem; color: inherit; }
+.audience-dialogue p { margin: 0 0 .6rem; }
+.audience-dialogue details { margin-bottom: .7rem; }
+.audience-dialogue summary { cursor: pointer; text-decoration: underline; }
+.audience-dialogue details p { margin: .4rem 0 0; }
+.audience-dialogue a { color: #dae6f5; text-decoration: underline; }
+.audience-actions { display: flex; gap: .55rem; }
+.audience-actions button {
+  flex: 1; background: #263745; border: 1px solid #b1c2d0;
+  color: #fff; padding: .55rem .65rem; font: inherit; border-radius: .3rem; cursor: pointer;
+}
+.audience-actions button:focus-visible, .audience-reglages:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

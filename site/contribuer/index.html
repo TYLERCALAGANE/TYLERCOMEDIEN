@@ -9,9 +9,9 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=7">
+  <link rel="stylesheet" href="../assets/contribution.css?v=8">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=10"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=11"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -141,32 +141,55 @@
         <label hidden>Mois <select id="statistiques-mois"></select></label>
       </div>
       <p id="statistiques-plage" class="statistiques-plage" role="status"></p>
-      <p class="edition-note">La mesure d’audience est à connecter. Les chiffres s’afficheront ici après son activation.</p>
+      <p id="statistiques-etat" class="edition-note" role="status"></p>
+      <form id="statistiques-acces" class="statistiques-acces" hidden>
+        <p>Colle ici le lien de gestion privé remis par Stats4U lors de la création du compteur. Il sera chiffré avec l’accès actuel à l’Espace Tyler et partagé avec les deux administrateurs. Ne le partage pas ailleurs.</p>
+        <label>Lien privé Stats4U <input name="lien" type="password" autocomplete="off" spellcheck="false" required></label>
+        <div class="edition-actions">
+          <button class="button" type="submit">Enregistrer l’accès privé</button>
+          <button class="button button-outline" id="statistiques-annuler" type="button" hidden>Annuler</button>
+        </div>
+      </form>
+      <div class="edition-actions">
+        <button class="button" type="button" data-rapport="" disabled>Ouvrir le tableau de bord ↗</button>
+        <button class="button button-outline" id="statistiques-configurer" type="button" hidden>Modifier l’accès privé</button>
+      </div>
+      <p id="statistiques-message" class="edition-note" role="status"></p>
+      <p class="edition-note">Les rapports privés s’ouvrent dans un nouvel onglet sur Stats4U, pour la période sélectionnée. Les données détaillées sont conservées 400 jours. Seules les visites ayant accepté la mesure sont comptabilisées.</p>
 
       <div class="statistiques-cartes">
         <section class="statistiques-carte" aria-labelledby="stats-audience">
           <h3 id="stats-audience">Audience</h3>
-          <ul><li>Visites</li><li>Estimation des visiteurs distincts</li><li>Temps moyen par visite</li></ul>
+          <ul><li>Vues et estimation des visiteurs par jour</li><li>Temps de présence estimé sur le site</li></ul>
+          <button class="button button-outline" type="button" data-rapport="visitors" disabled>Audience ↗</button>
+          <button class="button button-outline" type="button" data-rapport="pages" disabled>Temps de consultation ↗</button>
         </section>
         <section class="statistiques-carte" aria-labelledby="stats-provenance">
           <h3 id="stats-provenance">Provenance et appareils</h3>
-          <ul><li>Pays approximatif</li><li>Origine de la visite</li><li>Téléphones, tablettes et ordinateurs</li></ul>
+          <ul><li>Pays approximatif, origine et appareils</li></ul>
+          <button class="button button-outline" type="button" data-rapport="geo" disabled>Géographie ↗</button>
+          <button class="button button-outline" type="button" data-rapport="sources" disabled>Provenance ↗</button>
+          <button class="button button-outline" type="button" data-rapport="technology" disabled>Appareils ↗</button>
         </section>
         <section class="statistiques-carte" aria-labelledby="stats-rubriques">
           <h3 id="stats-rubriques">Rubriques consultées</h3>
-          <ul><li>Ouvertures par rubrique</li><li>Temps d’affichage estimé par rubrique</li></ul>
+          <ul><li>Ouvertures et présence visible (15 s, 60 s, 180 s) par rubrique</li></ul>
+          <button class="button button-outline" type="button" data-rapport="goals" disabled>Événements rubriques ↗</button>
         </section>
         <section class="statistiques-carte" aria-labelledby="stats-videos">
           <h3 id="stats-videos">Vidéos</h3>
-          <ul><li>Lectures par vidéo</li><li>Temps moyen de lecture</li><li>Part des lectures arrivées à la fin</li></ul>
+          <ul><li>Lectures démarrées et arrivées à la fin</li><li>Seuils de lecture (10 s, 30 s, 60 s, 180 s), toutes vidéos confondues</li></ul>
+          <button class="button button-outline" type="button" data-rapport="goals" disabled>Événements vidéos ↗</button>
         </section>
         <section class="statistiques-carte" aria-labelledby="stats-photos">
           <h3 id="stats-photos">Photos</h3>
-          <ul><li>Ouvertures du diaporama</li><li>Photos sélectionnées manuellement</li><li>Temps d’affichage estimé par photo</li></ul>
+          <ul><li>Ouvertures du diaporama et navigation manuelle</li><li>Seuils de présence dans le diaporama</li></ul>
+          <button class="button button-outline" type="button" data-rapport="goals" disabled>Événements photos ↗</button>
         </section>
         <section class="statistiques-carte" aria-labelledby="stats-presse">
           <h3 id="stats-presse">Presse</h3>
-          <ul><li>Ouvertures et zooms par PDF</li><li>Clics sur les articles externes</li></ul>
+          <ul><li>Ouvertures et zooms de PDF et scans</li><li>Clics sur les articles externes</li></ul>
+          <button class="button button-outline" type="button" data-rapport="goals" disabled>Événements presse ↗</button>
         </section>
       </div>
     </section>

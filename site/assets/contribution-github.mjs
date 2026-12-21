@@ -162,3 +162,22 @@ export async function saveAccess(token, payload, previous) {
     },
   });
 }
+
+// Accès privé aux rapports de statistiques : uniquement un document chiffré.
+const statsRoute = "/contents/contenu/acces-statistiques.json";
+
+export async function readStatsAccess(token) {
+  const file = await github(token, statsRoute + "?ref=" + branch, { optional: true });
+  return file && { value: decodeDocument(file.content), sha: file.sha };
+}
+
+export async function saveStatsAccess(token, payload, previous) {
+  const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2) + "\n");
+  await github(token, statsRoute, {
+    method: "PUT",
+    data: {
+      branch, message: "Configurer l’accès privé aux statistiques", content: encodeBase64(bytes),
+      ...(previous ? { sha: previous.sha } : {}),
+    },
+  });
+}

@@ -43,7 +43,7 @@ export function plageStatistiques(periode, annee, numero = 1) {
   }
 }
 
-export function installerStatistiques(tableau) {
+export function installerStatistiques(tableau, selectionner = () => {}) {
   const modes = [...tableau.querySelectorAll('input[name="periode-statistiques"]')];
   const jour = tableau.querySelector("#statistiques-jour");
   const annee = tableau.querySelector("#statistiques-annee");
@@ -54,9 +54,11 @@ export function installerStatistiques(tableau) {
   let aujourdHui, semaineCourante, selections;
 
   function afficherPlage() {
+    selectionner(null, null);
     const periode = periodeActive();
     if (periode === "jour") {
       plage.textContent = jour.validity.valid ? dateLongue.format(new Date(`${jour.value}T00:00:00Z`)) : "Choisis une date valide.";
+      if (jour.validity.valid) selectionner(jour.value, jour.value);
       return;
     }
     if (!annee.validity.valid) {
@@ -70,6 +72,7 @@ export function installerStatistiques(tableau) {
     const libelle = periode === "semaine" ? `Semaine ${selection.numero}` :
       periode === "mois" ? moisAnnee.format(debut) : `Année ${selection.annee}`;
     plage.textContent = `${libelle} · ${intervalle}${fin > aujourdHui ? " · en cours" : ""}`;
+    selectionner(dateISO(debut), dateISO(fin > aujourdHui ? aujourdHui : fin));
   }
 
   function remplirPeriodes() {

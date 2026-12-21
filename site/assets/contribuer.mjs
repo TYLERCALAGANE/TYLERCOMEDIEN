@@ -1,5 +1,5 @@
 import { ouvrirAcces } from "./contribution-acces.mjs";
-import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=2";
+import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=3";
 import { installerVignette } from "./vignette-video.mjs";
 
 const byId = id => document.getElementById(id);
@@ -52,6 +52,7 @@ let busy = false;
 let suivi = 0;
 let brouillonOrdre = null;
 let initialiserPeriode;
+let accesStatistiques;
 let periodeInitialisee = false;
 let ouvertureStatistiques = false;
 
@@ -549,13 +550,18 @@ boutonStatistiques.addEventListener("click", async () => {
   boutonStatistiques.disabled = true;
   try {
     if (!initialiserPeriode) {
-      const { installerStatistiques } = await import("./statistiques.mjs?v=1");
-      initialiserPeriode = installerStatistiques(tableauStatistiques);
+      const [{ installerStatistiques }, { installerAccesStatistiques }] = await Promise.all([
+        import("./statistiques.mjs?v=2"), import("./statistiques-acces.mjs?v=1"),
+      ]);
+      if (session !== suivi) return;
+      accesStatistiques = installerAccesStatistiques(tableauStatistiques, () => token);
+      initialiserPeriode = installerStatistiques(tableauStatistiques, (debut, fin) => accesStatistiques.selectionner(debut, fin));
     }
     if (session !== suivi || panneauPrecedent.hidden || busy) return;
     if (!periodeInitialisee) {
       initialiserPeriode();
       periodeInitialisee = true;
+      void accesStatistiques.charger();
     }
     afficherEspace(tableauStatistiques);
   } catch {
@@ -596,6 +602,7 @@ connexion.addEventListener("submit", async event => {
 
 quitter.addEventListener("click", () => {
   token = "";
+  accesStatistiques?.vider();
   periodeInitialisee = false;
   suivi++;
   fermerFiche();

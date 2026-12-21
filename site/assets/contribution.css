@@ -114,3 +114,7 @@
   .edition-list .edition-ordre-fiche { flex-wrap: wrap; }
   .edition-ordre-position { margin-left: auto; }
 }
+.statistiques-acces { display: grid; gap: .65rem; max-width: 46rem; border: 1px solid #9bb9cd42; padding: 1rem; }
+.statistiques-acces p { margin: 0; font-size: .88rem; color: var(--muted); line-height: 1.5; }
+.statistiques-carte .button { margin: .55rem .25rem 0 0; font-size: .8rem; }
+.statistiques-carte .button:disabled, #statistiques .button:disabled { opacity: .43; cursor: not-allowed; }

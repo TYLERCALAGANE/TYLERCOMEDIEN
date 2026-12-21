@@ -24,6 +24,8 @@
   <script src="assets/diaporama.js?v=2" defer></script>
   <script src="assets/livre-d-or.js?v=2" defer></script>
   <script src="assets/chat-plateau.js?v=6" defer></script>
+  <link rel="stylesheet" href="assets/audience.css?v=1">
+  <script src="assets/audience.js?v=1" defer></script>
 </head>
 <body class="portfolio-app">
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -222,7 +224,18 @@
     </div>
     <p class="slideshow-caption"></p>
   </div>
+  <aside id="audience-dialogue" class="audience-dialogue" aria-labelledby="audience-titre" hidden>
+    <h2 id="audience-titre">Mesure d’audience</h2>
+    <p>Autorisez-vous les statistiques de consultation pour aider Tyler à améliorer son portfolio ? Vous pouvez refuser sans conséquence pour votre navigation.</p>
+    <details>
+      <summary>En savoir plus</summary>
+      <p>Avec votre accord, Stats4U (LW IT Solutions Company, Pologne) mesure les visites, la provenance, les appareils et les interactions avec les rubriques et les médias. L’adresse IP sert notamment à estimer la localisation et le nombre de visiteurs distincts. Elle ne figure pas dans les rapports, mais reste jusqu’à 14 jours dans les journaux techniques du prestataire. Les statistiques agrégées sont conservées 400 jours. Le compteur standard n’utilise pas de cookies.</p>
+      <p>Vous pouvez modifier votre choix à tout moment via « Confidentialité », et contacter Tyler via la rubrique Contact. <a href="https://www.stats4u.net/fr/privacy" target="_blank" rel="noopener noreferrer">Confidentialité de Stats4U</a>.</p>
+    </details>
+    <div class="audience-actions"><button type="button" data-audience-non>Refuser</button><button type="button" data-audience-oui>Accepter</button></div>
+  </aside>
   <footer class="footer">
+    <button id="audience-reglages" class="audience-reglages" type="button" aria-controls="audience-dialogue" aria-expanded="false" hidden>Confidentialité</button>
     <button class="hero-motion" type="button" aria-label="Animation du décor et du lettrage" aria-pressed="true" hidden>
       <span class="hero-motion-icon" aria-hidden="true"></span>
     </button>
