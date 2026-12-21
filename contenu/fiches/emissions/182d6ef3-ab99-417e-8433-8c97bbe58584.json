@@ -1,0 +1,15 @@
+{
+  "titre": "esosr",
+  "description": "",
+  "credit": "",
+  "date": "2025-11-12",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/182d6ef3-ab99-417e-8433-8c97bbe58584-f595fe1f-815b-4542-9ad5-d78ad28e5d1d.mp4",
+      "libelle": "esosr",
+      "vignette": "contributions/182d6ef3-ab99-417e-8433-8c97bbe58584-966d4d3c-4315-44ff-af3f-9c26d717a9ce.jpg",
+      "vignette_secondes": 157.24
+    }
+  ]
+}
