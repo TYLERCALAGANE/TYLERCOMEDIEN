@@ -1,0 +1,15 @@
+{
+  "titre": "intermarché",
+  "description": "",
+  "credit": "",
+  "date": "2014-12-21",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/5da5efa2-350c-480b-954a-3f917ccbe361-d0be47ec-a06d-4d64-87ae-145c1a1bde4d.mp4",
+      "libelle": "intermarché",
+      "vignette": "contributions/5da5efa2-350c-480b-954a-3f917ccbe361-3daca08f-0bd2-46d5-801b-cfc4257c40dc.jpg",
+      "vignette_secondes": 11.91
+    }
+  ]
+}
