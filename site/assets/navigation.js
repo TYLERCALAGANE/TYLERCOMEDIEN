@@ -62,6 +62,12 @@
     }
   });
   window.addEventListener("hashchange", ouvrir);
+  const qrSite = document.querySelector(".contact-qr");
+  qrSite?.addEventListener("click", () => {
+    const agrandi = qrSite.getAttribute("aria-pressed") === "false";
+    qrSite.setAttribute("aria-pressed", String(agrandi));
+    if (agrandi) qrSite.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+  });
   const performances = document.querySelector("#performeur");
   if (performances) {
     const boutons = [...performances.querySelectorAll("[data-filtre]")];
