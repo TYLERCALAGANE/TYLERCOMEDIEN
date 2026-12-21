@@ -1,4 +1,4 @@
-import { installerSynthese } from "./synthese.mjs";
+import { installerSynthese } from "./synthese.mjs?v=2";
 import { encodeBase64, readStatsAccess, saveStatsAccess } from "./contribution-github.mjs?v=3";
 
 const compteur = "7338546570";

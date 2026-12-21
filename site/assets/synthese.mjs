@@ -1,3 +1,4 @@
+import { lireAudience } from "./import-audience.mjs";
 import { encodeBase64, readStatsAccess, saveStatsAccess } from "./contribution-github.mjs?v=3";
 
 const sections = { accueil:"Accueil", "a-propos":"À propos", "a-lecran":"À l’écran", performeur:"Performeur",
@@ -55,12 +56,38 @@ export function installerSynthese(root,token){
   const zone=root.querySelector("#bilan"), etat=root.querySelector("#bilan-etat");
   const form=root.querySelector("#bilan-cle"), details=form.closest("details");
   let source, plage, session=0;
+  const fichier=root.querySelector("#bilan-csv"), effacer=root.querySelector("#bilan-effacer");
+  const info=root.querySelector("#bilan-import");
+  function retirerImport(){
+    fichier.value=""; info.textContent=""; effacer.hidden=true;
+    if(source?.importLocal)source=null;
+  }
+  fichier.addEventListener("change",async()=>{
+    const csv=fichier.files[0];
+    if(!csv || !token()) return;
+    const id=++session;
+    try{
+      if(csv.size>512000) throw Error("Fichier trop volumineux pour un export quotidien.");
+      const resultat=lireAudience(await csv.text());
+      if(id!==session)return;
+      const dates=Object.keys(resultat.days).sort();
+      const court=d=>d.split("-").reverse().join("/");
+      source=resultat;
+      effacer.hidden=false;
+      etat.textContent="Import local du "+court(dates[0])+" au "+court(dates.at(-1))+". Sélectionne une période couverte par le fichier.";
+      info.textContent="Ce fichier sera oublié à la déconnexion.";
+      afficher();
+    }catch(e){
+      if(id===session)info.textContent=e.message;
+    }finally{if(id===session)fichier.value="";}
+  });
+  effacer.onclick=()=>{retirerImport();zone.replaceChildren();void charger();};
   function afficher(){
     zone.replaceChildren();
     if (!source || !plage) return;
     const [debut,fin]=plage;
     const r=resumer(source.days,debut,fin);
-    if (!r){ajouter(zone,"p","Aucune donnée synchronisée pour cette période.");return;}
+    if (!r){ajouter(zone,"p","Aucune donnée disponible pour cette période.");return;}
     const nb=1+(Date.parse(fin)-Date.parse(debut))/86400000;
     const n=nom=>r.complet ? r.actions.get(nom)||0 : null;
     const cartes=ajouter(zone,"div","");
@@ -71,6 +98,13 @@ export function installerSynthese(root,token){
     }
     chiffre(nb===1?"Visiteurs estimés":"Visiteurs cumulés par jour",r.audience);
     chiffre("Pages vues",r.pages);
+    if(source.importLocal){
+      chiffre("Vues de robots",r.dates.reduce((s,d)=>s+source.days[d].summary.rows[0][2],0));
+      if(r.dates.length<nb)ajouter(zone,"p","Période partielle · "+r.dates.length+" jour(s) disponible(s) sur "+nb+".");
+      if(nb>1)ajouter(zone,"p","Une personne qui revient un autre jour est comptée à nouveau.");
+      ajouter(zone,"p","Le CSV ne contient pas les interactions avec les médias. Elles restent consultables dans les rapports détaillés.");
+      return;
+    }
     chiffre("Lectures vidéo",n("video-lecture"));
     chiffre("Diaporamas ouverts",n("diaporama-ouverture"));
     if(r.dates.length<nb) ajouter(zone,"p","Période partielle · "+r.dates.length+" jour(s) disponible(s) sur "+nb+".");
@@ -104,6 +138,7 @@ export function installerSynthese(root,token){
     groupe("Presse",[["Articles agrandis","presse-scan-ouverture"],["PDF ouverts à part","presse-pdf-ouverture"],["Zooms sur les articles","presse-scan-zoom"],["Zooms sur les PDF","presse-pdf-zoom"],["Liens externes","presse-lien-externe"]]);
   }
   async function charger(secret){
+    retirerImport();zone.replaceChildren();source=null;
     const id=++session, t=token();
     if(!t)return;
     etat.textContent="Lecture de la synthèse…";
@@ -142,5 +177,5 @@ export function installerSynthese(root,token){
     if(valeur)void charger(valeur);
   });
   root.querySelector("#bilan-actualiser").onclick=()=>charger();
-  return {charger,selectionner(p){plage=p;afficher();},vider(){session++;source=plage=null;zone.replaceChildren();etat.textContent="";form.reset();details.open=false;}};
+  return {charger,selectionner(p){plage=p;afficher();},vider(){session++;retirerImport();source=plage=null;zone.replaceChildren();etat.textContent="";form.reset();details.open=false;}};
 }

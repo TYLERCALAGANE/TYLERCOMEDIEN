@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../assets/style.css?v=5">
   <link rel="stylesheet" href="../assets/contribution.css?v=9">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=12"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=13"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -145,6 +145,14 @@
         <div id="bilan"></div>
         <p id="bilan-etat" role="status" class="edition-note"></p>
         <button id="bilan-actualiser" type="button" class="button button-outline">Relire la dernière synthèse</button>
+        <details class="bilan-options">
+          <summary>Importer les visites depuis Stats4U</summary>
+          <p>Choisis la période puis ouvre le tableau de bord Stats4U. Clique sur CSV en haut du rapport et sélectionne ici le fichier téléchargé. Les chiffres restent dans ce navigateur.</p>
+          <button type="button" class="button button-outline" data-rapport="" disabled>Ouvrir Stats4U pour cette période ↗</button>
+          <label>Export quotidien CSV <input id="bilan-csv" type="file" accept=".csv,text/csv"></label>
+          <p role="status" id="bilan-import"></p>
+          <button id="bilan-effacer" type="button" class="button button-outline" hidden>Retirer le fichier</button>
+        </details>
         <details class="bilan-options">
           <summary>Configurer la lecture de la synthèse</summary>
           <form id="bilan-cle" class="statistiques-acces">
