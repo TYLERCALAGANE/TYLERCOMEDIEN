@@ -351,6 +351,7 @@
   }, { once: true });
 
   reducedMotion.addEventListener("change", sync);
+  smartphone.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   document.addEventListener("monogramme:change", () => {
     const mode = document.body.getAttribute("data-monogramme");

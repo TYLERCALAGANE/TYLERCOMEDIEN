@@ -9,9 +9,9 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=4">
+  <link rel="stylesheet" href="../assets/contribution.css?v=5">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=6"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=7"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -36,10 +36,21 @@
 
     <div id="gestion" class="edition-grid" hidden>
       <section class="edition-panel" aria-labelledby="titre-liste">
-        <h2 id="titre-liste">Contenus publiés</h2>
+        <h2 id="titre-liste" tabindex="-1">Contenus publiés</h2>
         <label for="rubrique">Afficher la rubrique</label>
         <select id="rubrique"></select>
-        <button id="ajouter" class="button" type="button">Ajouter un contenu</button>
+        <div class="edition-actions">
+          <button id="ajouter" class="button" type="button">Ajouter un contenu</button>
+          <button id="classer" class="button button-outline" type="button" hidden>Classer les contenus</button>
+        </div>
+        <div id="ordre-commandes" class="edition-ordre-commandes" hidden>
+          <p class="edition-note">Utilise les flèches ou choisis un numéro. La position 1 apparaît en premier sur le site.</p>
+          <div class="edition-actions">
+            <button id="ordre-enregistrer" class="button" type="button" disabled>Enregistrer l’ordre</button>
+            <button id="ordre-annuler" class="button button-outline" type="button">Annuler</button>
+          </div>
+          <p id="ordre-statut" class="edition-note" role="status" aria-live="polite"></p>
+        </div>
         <ul id="liste-fiches" class="edition-list"></ul>
       </section>
 

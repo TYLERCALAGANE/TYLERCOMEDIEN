@@ -84,7 +84,21 @@ def afficher_media(media, *, presse=False):
     return f'<a href="{source}">{libelle}</a>'
 
 
-def lire_fiches(rubrique):
+def lire_ordre(rubrique):
+    chemin = CONTENU / "ordre" / f"{rubrique}.json"
+    if not chemin.is_file():
+        return [], None
+    octets = chemin.read_bytes()
+    ordre = json.loads(octets)
+    if not isinstance(ordre, list) or not all(
+        isinstance(identifiant, str) and re.fullmatch(r"[a-z0-9-]+", identifiant) for identifiant in ordre
+    ) or len(ordre) != len(set(ordre)):
+        raise ValueError(f"Ordre des fiches invalide : {chemin}")
+    version = sha1(f"blob {len(octets)}\0".encode() + octets).hexdigest()
+    return ordre, version
+
+
+def lire_fiches(rubrique, ordre=()):
     fiches = []
     for chemin in sorted((CONTENU / "fiches" / rubrique).glob("*.json")):
         fiche = lire_json(chemin)
@@ -98,7 +112,9 @@ def lire_fiches(rubrique):
         fiches.append(fiche)
     if rubrique == "livre-d-or":
         return sorted(fiches, key=lambda fiche: (fiche.get("date") or "", -fiche.get("ordre_archive", 100000)), reverse=True)
-    return sorted(fiches, key=lambda fiche: fiche.get("date") or "", reverse=True)
+    fiches.sort(key=lambda fiche: fiche.get("date") or "", reverse=True)
+    positions = {identifiant: position for position, identifiant in enumerate(ordre)}
+    return sorted(fiches, key=lambda fiche: positions.get(fiche["id"], len(positions)))
 
 
 def afficher_fiche(fiche, niveau, rubrique):
@@ -220,7 +236,11 @@ def construire():
             not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", item) for item in sous_ids
         ):
             raise ValueError(f"Sous-rubriques invalides : {rubrique['id']}")
-        rubrique["fiches"] = lire_fiches(rubrique["id"])
+        if rubrique["id"] == "livre-d-or":
+            rubrique["fiches"] = lire_fiches(rubrique["id"])
+        else:
+            ordre, version = lire_ordre(rubrique["id"])
+            rubrique.update(ordre=ordre, ordre_version=version, fiches=lire_fiches(rubrique["id"], ordre))
 
     ecran = {"cinema", "series", "publicites", "emissions"}
     cartes = "".join(afficher_rubrique(item, 3) for item in rubriques if item["id"] in ecran)

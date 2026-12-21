@@ -71,12 +71,25 @@ function managedFiles(fiche, id) {
     .map(source => `contenu/medias/${source}`);
 }
 
+async function branchHead(token) {
+  const ref = await github(token, `/git/ref/heads/${branch}`);
+  return github(token, `/git/commits/${ref.object.sha}`);
+}
+
+async function publishTree(token, head, entries, message) {
+  const tree = await github(token, "/git/trees", { method: "POST", data: { base_tree: head.tree.sha, tree: entries } });
+  const commit = await github(token, "/git/commits", { method: "POST", data: {
+    message, tree: tree.sha, parents: [head.sha],
+  } });
+  await github(token, `/git/refs/heads/${branch}`, { method: "PATCH", data: { sha: commit.sha, force: false } });
+  return commit.sha;
+}
+
 export async function publishEntry(token, { rubrique, origine = rubrique, id, version, fiche, uploads = [] }) {
   if (![rubrique, origine].every(value => /^[a-z]+(?:-[a-z]+)*$/.test(value)) || !idPattern.test(id)) {
     throw error(400, "Identifiant de fiche invalide.");
   }
-  const ref = await github(token, `/git/ref/heads/${branch}`);
-  const head = await github(token, `/git/commits/${ref.object.sha}`);
+  const head = await branchHead(token);
   const current = await readEntry(token, origine, id, head.sha);
   if ((current?.version || "") !== (version || "")) {
     throw error(409, "La fiche a changé. Actualise-la avant de réessayer.");
@@ -102,13 +115,34 @@ export async function publishEntry(token, { rubrique, origine = rubrique, id, ve
   for (const old of new Set(managedFiles(current?.fiche, id))) {
     if (!keep.includes(old)) entries.push({ ...item, path: old, sha: null });
   }
-  const tree = await github(token, "/git/trees", { method: "POST", data: { base_tree: head.tree.sha, tree: entries } });
   const action = fiche ? (current ? "Modifier" : "Ajouter") : "Retirer";
-  const commit = await github(token, "/git/commits", { method: "POST", data: {
-    message: `${action} une fiche du portfolio (${rubrique})`, tree: tree.sha, parents: [head.sha],
-  } });
-  await github(token, `/git/refs/heads/${branch}`, { method: "PATCH", data: { sha: commit.sha, force: false } });
-  return { id, revision: commit.sha, version: fiche ? await gitBlobId(content) : null };
+  const revision = await publishTree(token, head, entries, `${action} une fiche du portfolio (${rubrique})`);
+  return { id, revision, version: fiche ? await gitBlobId(content) : null };
+}
+
+export async function publishOrder(token, { rubrique, ids, version }) {
+  const orderedIds = new Set(ids);
+  if (!/^[a-z]+(?:-[a-z]+)*$/.test(rubrique) || rubrique === "livre-d-or" ||
+      ids.length < 2 || orderedIds.size !== ids.length || !ids.every(id => idPattern.test(id))) {
+    throw error(400, "Ordre des fiches invalide.");
+  }
+  const head = await branchHead(token);
+  const path = `contenu/ordre/${rubrique}.json`;
+  const [current, entries] = await Promise.all([
+    github(token, `/contents/${path}?ref=${head.sha}`, { optional: true }),
+    github(token, `/contents/contenu/fiches/${rubrique}?ref=${head.sha}`, { optional: true }),
+  ]);
+  const currentIds = (entries || []).filter(file => file.type === "file" && file.name.endsWith(".json"))
+    .map(file => file.name.slice(0, -5)).filter(id => idPattern.test(id));
+  if ((current?.sha ?? null) !== version || currentIds.length !== ids.length ||
+      !currentIds.every(id => orderedIds.has(id))) {
+    throw error(409, "Cette rubrique a changé. Recharge l’Espace Tyler une fois le site mis à jour, puis réessaie.");
+  }
+  const content = JSON.stringify(ids, null, 2) + "\n";
+  const nextVersion = await gitBlobId(content);
+  await publishTree(token, head, [{ path, mode: "100644", type: "blob", content }],
+    `Classer les fiches du portfolio (${rubrique})`);
+  return nextVersion;
 }
 
 export async function readAccess(token = "") {

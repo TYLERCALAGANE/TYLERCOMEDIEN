@@ -109,7 +109,6 @@
   let floorRatio = .74;
   let seen = false;
   let paused = false;
-  let mobileMotionChoice = null;
   let animation = 0;
   let elapsed = 0;
   let previous = 0;
@@ -517,17 +516,17 @@
   }
 
   function motionEnabled() {
-    return smartphone.matches && mobileMotionChoice !== null
-      ? mobileMotionChoice : !reducedMotion.matches && !paused;
+    return !paused && (smartphone.matches || !reducedMotion.matches);
   }
 
   function syncMotion() {
     const enabled = motionEnabled();
+    const reduced = reducedMotion.matches && !smartphone.matches;
     const ambientMotion = enabled && !document.hidden &&
       (smartphone.matches ? document.body.dataset.rubrique === "accueil" : seen);
     const moving = ambientMotion && !document.body.hasAttribute("data-monogramme");
     scene?.classList.toggle("is-moving", ambientMotion);
-    control.hidden = reducedMotion.matches && !smartphone.matches;
+    control.hidden = reduced;
     control.setAttribute("aria-pressed", String(enabled));
     control.title = enabled ? "Mettre les animations en pause" : "Lancer les animations";
     control.setAttribute("aria-label", control.title);
@@ -538,7 +537,7 @@
       window.cancelAnimationFrame(animation);
       animation = 0;
       previous = 0;
-      if (!enabled && reducedMotion.matches) draw(0);
+      if (reduced) draw(0);
     }
     if (ambientMotion) {
       if (!lightFrame) lightFrame = requestAnimationFrame(tickLights);
@@ -546,7 +545,7 @@
       cancelAnimationFrame(lightFrame);
       lightFrame = 0;
       lightPrevious = 0;
-      if (!enabled && reducedMotion.matches) {
+      if (reduced) {
         for (const beam of beamMotion) {
           beam.element.style.transform = `rotate(${beam.base}deg)`;
           beam.element.style.opacity = ".38";
@@ -564,8 +563,7 @@
   }
 
   control.addEventListener("click", () => {
-    if (smartphone.matches) mobileMotionChoice = !motionEnabled();
-    else paused = !paused;
+    paused = !paused;
     syncMotion();
   });
   document.addEventListener("visibilitychange", syncMotion);
@@ -573,10 +571,7 @@
     if (smartphone.matches) resize();
     syncMotion();
   });
-  reducedMotion.addEventListener("change", () => {
-    mobileMotionChoice = null;
-    syncMotion();
-  });
+  reducedMotion.addEventListener("change", syncMotion);
   function updateLayout() {
     resizeStudioLights();
     resize();

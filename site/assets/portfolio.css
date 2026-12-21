@@ -774,6 +774,5 @@
   .studio-easel-reflection { display: none; }
   .studio-easel-plane { filter: none; }
   .portfolio-app .studio-easel-plane:has(.studio-photo:is(:hover, :focus-visible)) { filter: none; }
-  /* An explicit Play click may override reduced motion for this visit only. */
-  .hero-visual.is-moving .hero-light { animation: plateau-lumiere 18s ease-in-out infinite; }
+  .hero-light { animation: plateau-lumiere 18s ease-in-out infinite paused; }
 }

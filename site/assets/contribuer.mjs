@@ -1,5 +1,5 @@
 import { ouvrirAcces } from "./contribution-acces.mjs";
-import { getEntry, publishEntry, readAccess } from "./contribution-github.mjs";
+import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=2";
 import { installerVignette } from "./vignette-video.mjs";
 
 const byId = id => document.getElementById(id);
@@ -19,6 +19,11 @@ const retrait = byId("retrait");
 const ajouter = byId("ajouter");
 const retirer = byId("retirer");
 const apercuRaw = byId("champ-apercu-raw");
+const classer = byId("classer");
+const commandesOrdre = byId("ordre-commandes");
+const enregistrerOrdre = byId("ordre-enregistrer");
+const annulerOrdre = byId("ordre-annuler");
+const statutOrdre = byId("ordre-statut");
 const vignetteVideo = installerVignette(byId("champ-vignette-video"));
 const maxFile = 25 * 1024 * 1024;
 const types = Object.freeze({
@@ -39,6 +44,7 @@ let ouvert;
 let blobUrl;
 let busy = false;
 let suivi = 0;
+let brouillonOrdre = null;
 
 const message = value => { statut.textContent = value; };
 const values = () => ({
@@ -118,7 +124,14 @@ async function lireCatalogue() {
 }
 
 function renderListe() {
-  const fiches = rubriqueActive().fiches.filter(fiche => uuid.test(fiche.id));
+  const rubrique = rubriqueActive();
+  const fiches = rubrique.fiches.filter(fiche => uuid.test(fiche.id));
+  classer.hidden = Boolean(brouillonOrdre) || rubrique.id === "livre-d-or" || fiches.length < 2;
+  if (brouillonOrdre) {
+    liste.replaceChildren(...brouillonOrdre.map((fiche, index) => ligneClassement(fiche, index, rubrique)));
+    enregistrerOrdre.disabled = busy || !ordreModifie();
+    return;
+  }
   liste.replaceChildren();
   if (!fiches.length) {
     const item = liste.appendChild(document.createElement("li"));
@@ -130,7 +143,7 @@ function renderListe() {
     const edit = item.appendChild(document.createElement("button"));
     edit.type = "button";
     edit.textContent = fiche.titre;
-    const sousCategorie = nomSousCategorie(rubriqueActive(), fiche);
+    const sousCategorie = nomSousCategorie(rubrique, fiche);
     if (sousCategorie) {
       const indication = item.appendChild(document.createElement("small"));
       indication.textContent = sousCategorie;
@@ -139,11 +152,83 @@ function renderListe() {
   }
 }
 
+function ordreModifie() {
+  const courant = rubriqueActive().fiches.filter(fiche => uuid.test(fiche.id));
+  return brouillonOrdre?.some((fiche, index) => fiche.id !== courant[index].id) ?? false;
+}
+
+function ligneClassement(fiche, index, rubrique) {
+  const ligne = document.createElement("li");
+  ligne.className = "edition-ordre-fiche";
+  ligne.dataset.fiche = fiche.id;
+  const libelle = ligne.appendChild(document.createElement("div"));
+  libelle.appendChild(document.createElement("strong")).textContent = fiche.titre;
+  const sousCategorie = nomSousCategorie(rubrique, fiche);
+  if (sousCategorie) libelle.appendChild(document.createElement("small")).textContent = sousCategorie;
+
+  const commandes = ligne.appendChild(document.createElement("div"));
+  commandes.className = "edition-ordre-position";
+  const position = document.createElement("select");
+  position.setAttribute("aria-label", `Position de « ${fiche.titre} »`);
+  position.append(...brouillonOrdre.map((_, numero) => new Option(String(numero + 1), String(numero))));
+  position.value = String(index);
+  position.addEventListener("change", () => deplacerFiche(index, Number(position.value), "select"));
+
+  for (const [sens, symbole, libelle] of [[-1, "↑", "Monter"], [1, "↓", "Descendre"]]) {
+    const bouton = commandes.appendChild(document.createElement("button"));
+    const destination = index + sens;
+    bouton.type = "button";
+    bouton.textContent = symbole;
+    bouton.dataset.sens = sens;
+    bouton.setAttribute("aria-label", `${libelle} « ${fiche.titre} »`);
+    const borne = destination < 0 || destination >= brouillonOrdre.length;
+    bouton.toggleAttribute("data-ordre-borne", borne);
+    bouton.disabled = busy || borne;
+    bouton.addEventListener("click", () => deplacerFiche(index, destination, `[data-sens="${sens}"]`));
+  }
+  commandes.append(position);
+  return ligne;
+}
+
+function deplacerFiche(depart, arrivee, commande) {
+  if (busy || depart === arrivee || arrivee < 0 || arrivee >= brouillonOrdre.length) return;
+  const [fiche] = brouillonOrdre.splice(depart, 1);
+  brouillonOrdre.splice(arrivee, 0, fiche);
+  renderListe();
+  statutOrdre.textContent = `« ${fiche.titre} » est en position ${arrivee + 1} sur ${brouillonOrdre.length}.`;
+  const ligne = liste.querySelector(`[data-fiche="${fiche.id}"]`);
+  (ligne.querySelector(`${commande}:not(:disabled)`) || ligne.querySelector("select")).focus();
+}
+
+function afficherClassement(actif) {
+  brouillonOrdre = actif ? rubriqueActive().fiches.filter(fiche => uuid.test(fiche.id)) : null;
+  commandesOrdre.hidden = !actif;
+  ajouter.hidden = actif;
+  gestion.classList.toggle("edition-classement", actif);
+  byId("titre-liste").textContent = actif ? `Ordre de publication · ${rubriqueActive().titre}` : "Contenus publiés";
+  statutOrdre.textContent = "";
+  renderListe();
+  setBusy(busy);
+}
+
+function trierFiches(rubrique) {
+  if (rubrique.id === "livre-d-or") return;
+  const positions = new Map((rubrique.ordre || []).map((id, index) => [id, index]));
+  const rang = fiche => positions.get(fiche.id) ?? positions.size;
+  rubrique.fiches.sort((a, b) => rang(a) - rang(b) ||
+    (b.date || "").localeCompare(a.date || "") || a.id.localeCompare(b.id));
+}
+
 function setBusy(next) {
   busy = next;
-  for (const control of gestion.querySelectorAll("button, select")) control.disabled = next;
+  for (const control of gestion.querySelectorAll("button, select")) {
+    control.disabled = next || control.hasAttribute("data-ordre-borne");
+  }
+  classer.disabled = next || !form.hidden;
+  select.disabled = next || Boolean(brouillonOrdre);
+  enregistrerOrdre.disabled = next || !ordreModifie();
   selectSousCategorie.disabled = next || !(rubriqueFiche()?.sous_categories?.length);
-  quitter.disabled = next;
+  quitter.disabled = next || Boolean(brouillonOrdre);
 }
 
 function nettoyerApercu() {
@@ -162,6 +247,7 @@ function fermerFiche() {
   nettoyerApercu();
   apercuRaw.hidden = true;
   ouvert = undefined;
+  classer.disabled = busy;
 }
 
 function typeFichier(file) {
@@ -206,6 +292,7 @@ function afficherFiche(id, version, fiche) {
     existant.hidden = false;
   }
   form.hidden = false;
+  classer.disabled = true;
   actualiserVideo();
   byId("titre-fiche").focus();
 }
@@ -336,7 +423,7 @@ async function contenuFiche(champs) {
     ...(sousCategories.length ? { sous_categorie: champs.sous_categorie } : {}), medias } };
 }
 
-async function attendrePublication(rubrique, id, version) {
+async function attendrePublication(verifier, confirmation) {
   const generation = ++suivi;
   for (let essai = 0; essai < 10; essai++) {
     await new Promise(resolve => setTimeout(resolve, 7500));
@@ -344,9 +431,8 @@ async function attendrePublication(rubrique, id, version) {
     try {
       const catalogue = await lireCatalogue();
       if (generation !== suivi) return;
-      const publication = catalogue.find(item => item.id === rubrique)?.fiches.find(item => item.id === id);
-      if ((publication?.version || null) === version) {
-        message(version ? "La fiche est en ligne." : "La fiche a été retirée du portfolio.");
+      if (verifier(catalogue)) {
+        message(confirmation);
         return;
       }
     } catch {
@@ -367,7 +453,9 @@ async function modifierFiche(suppression) {
     const misAJour = await publishEntry(token, { origine, id, version, ...contenu });
     for (const rubrique of rubriques) rubrique.fiches = rubrique.fiches.filter(fiche => fiche.id !== id);
     if (!suppression) {
-      rubriques.find(item => item.id === contenu.rubrique).fiches.unshift({ ...contenu.fiche, id, version: misAJour.version });
+      const rubrique = rubriques.find(item => item.id === contenu.rubrique);
+      rubrique.fiches.unshift({ ...contenu.fiche, id, version: misAJour.version });
+      trierFiches(rubrique);
       select.value = contenu.rubrique;
       const url = new URL(location.href);
       url.searchParams.set("rubrique", select.value);
@@ -376,7 +464,10 @@ async function modifierFiche(suppression) {
     fermerFiche();
     renderListe();
     message("Modification enregistrée. Mise en ligne en cours…");
-    attendrePublication(contenu.rubrique, id, misAJour.version);
+    attendrePublication(catalogue => {
+      const fiche = catalogue.find(item => item.id === contenu.rubrique)?.fiches.find(item => item.id === id);
+      return (fiche?.version || null) === misAJour.version;
+    }, suppression ? "La fiche a été retirée du portfolio." : "La fiche est en ligne.");
   } catch (problem) {
     message(problem.message || "La modification a échoué. Vérifie la connexion et réessaie.");
   } finally {
@@ -384,6 +475,43 @@ async function modifierFiche(suppression) {
     if (form.hidden) ajouter.focus();
   }
 }
+
+classer.addEventListener("click", () => {
+  if (busy || !form.hidden) return;
+  suivi++;
+  message("");
+  afficherClassement(true);
+  byId("titre-liste").focus();
+});
+
+annulerOrdre.addEventListener("click", () => {
+  afficherClassement(false);
+  classer.focus();
+});
+
+enregistrerOrdre.addEventListener("click", async () => {
+  if (busy || !ordreModifie()) return;
+  const rubrique = rubriqueActive();
+  const ids = brouillonOrdre.map(fiche => fiche.id);
+  setBusy(true);
+  statutOrdre.textContent = "Enregistrement de l’ordre…";
+  try {
+    const version = await publishOrder(token, { rubrique: rubrique.id, ids, version: rubrique.ordre_version ?? null });
+    rubrique.ordre = ids;
+    rubrique.ordre_version = version;
+    trierFiches(rubrique);
+    afficherClassement(false);
+    message("Ordre enregistré. Mise en ligne en cours…");
+    attendrePublication(catalogue =>
+      catalogue.find(item => item.id === rubrique.id)?.ordre_version === version,
+    "Le nouvel ordre est en ligne.");
+  } catch (problem) {
+    statutOrdre.textContent = problem.message || "Impossible d’enregistrer l’ordre. Réessaie.";
+  } finally {
+    setBusy(false);
+    (brouillonOrdre ? enregistrerOrdre : classer).focus();
+  }
+});
 
 connexion.addEventListener("submit", async event => {
   event.preventDefault();
