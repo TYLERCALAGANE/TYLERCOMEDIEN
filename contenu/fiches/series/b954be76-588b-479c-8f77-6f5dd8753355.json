@@ -1,0 +1,15 @@
+{
+  "titre": "les réservistes",
+  "description": "gendarme du psig",
+  "credit": "",
+  "date": "2018-11-12",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/b954be76-588b-479c-8f77-6f5dd8753355-0e3fa727-c20d-4826-95fd-e2b43acdac7d.mp4",
+      "libelle": "les réservistes",
+      "vignette": "contributions/b954be76-588b-479c-8f77-6f5dd8753355-5ef22b66-8641-49a7-99d4-79d75905a397.jpg",
+      "vignette_secondes": 35.31
+    }
+  ]
+}
