@@ -1,0 +1,14 @@
+{
+  "titre": "cow-boy",
+  "description": "",
+  "credit": "",
+  "date": "2022-12-22",
+  "sous_categorie": "portraits",
+  "medias": [
+    {
+      "type": "image",
+      "source": "contributions/f8d5995f-17e3-42f0-bdb6-9c8e037a0c86-f7f5df09-ae82-450f-aef1-a188c50702a3.png",
+      "libelle": "cow-boy"
+    }
+  ]
+}
