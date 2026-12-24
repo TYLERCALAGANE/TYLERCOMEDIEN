@@ -36,6 +36,22 @@ try {
   id("joindre").click();
   if (!joint || joint.type !== "video/mp4") throw new Error("La fiche n’a pas reçu le MP4.");
   await signal({ original: fichier.size, taille: joint.size, duree, nom: joint.name });
+  // Attendre la fermeture effective du premier dialogue avant sa réouverture.
+  await new Promise(resolve => setTimeout(resolve, 150));
+  const long = new File([await (await fetch("/long.avi")).blob()], "long.avi", { type: "video/x-msvideo" });
+  joint = null;
+  montage.ouvrir(long, true);
+  await attendre(() => !id("reglages").hidden);
+  id("debut").value = "0:30";
+  id("debut").dispatchEvent(new Event("input"));
+  id("fin").value = "0:36,792";
+  id("fin").dispatchEvent(new Event("input"));
+  id("lancer").click();
+  await attendre(() => !id("resultat").hidden);
+  await attendre(() => video.readyState >= 1);
+  const dimensions = { largeur: video.videoWidth, hauteur: video.videoHeight, duree: video.duration };
+  id("joindre").click();
+  await signal({ original: long.size, taille: joint.size, ...dimensions });
 } catch (e) {
   await signal({ erreur: e.message });
 }

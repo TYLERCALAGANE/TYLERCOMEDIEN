@@ -38,6 +38,8 @@ jobs:
             ${{ runner.os }}-videos-
       - name: Reconstruire le catalogue et la vitrine
         run: python3 outils/construire.py
+      - name: Préparer le moteur de montage pour l’Espace Tyler
+        run: python3 outils/preparer_montage.py
       - name: Préparer la vitrine publiée
         uses: actions/upload-pages-artifact@v4
         with:

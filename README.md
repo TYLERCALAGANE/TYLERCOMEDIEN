@@ -22,7 +22,7 @@ Pour conserver un seul passage, utiliser les deux curseurs, les boutons de marqu
 
 Le moteur mono-thread @ffmpeg/core 0.12.10 est préparé à la construction depuis une archive vérifiée (SHA-512), puis servi par le site et chargé à la demande dans un worker. WORKERFS lit l’original par blocs. Le budget dépend de la durée, du son et d’une marge de 5 %. H.264, audio AAC si présent, côté long limité à 1920 px, 30 images/s maximum, débit ajusté jusqu’à trois tentatives. Le résultat est contrôlé en octets et en durée avant utilisation. Pas de garantie pour toute source ou tout téléphone. Préférer un ordinateur pour les longs fichiers ou les vidéos 4K. À durée excessive, raccourcir la sélection.
 
-Vérifications : `node --test outils/test-montage.mjs`, `python3 outils/test_encoder_videos.py`, puis `python3 outils/test_montage_navigateur.py` après construction avec Chrome et FFmpeg installés. Le test Chrome utilise 3 secondes de vidéo verticale et un bloc de remplissage MP4 pour atteindre 500 Mo. Il ne simule pas le coût de décodage de 500 Mo d’images.
+Vérifications : `node --test outils/test-montage.mjs`, `python3 outils/test_encoder_videos.py`, puis `python3 outils/test_montage_navigateur.py` après construction avec Chrome et FFmpeg installés. Le test Chrome couvre un MP4 vertical avec piste sonore et bloc de remplissage, un AVI de 75 Mo et une source vidéo AVI de 500 Mo sans remplissage, dont on garde 163 images à partir de la 30e seconde.
 
 ## Catalogue et publication
 

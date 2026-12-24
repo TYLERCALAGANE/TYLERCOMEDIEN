@@ -58,6 +58,10 @@ def tester():
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x480:r=24",
                         "-frames:v", "163", "-pix_fmt", "yuv420p", "-c:v", "rawvideo",
                         str(racine / "original.avi")], check=True)
+        # 1086 images vidéo non compressées représentent 500 428 800 octets, hors conteneur.
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x480:r=24",
+                        "-frames:v", "1086", "-pix_fmt", "yuv420p", "-c:v", "rawvideo",
+                        str(racine / "long.avi")], check=True)
         page = (DIST / "contribuer/index.html").read_text()
         page = re.sub(r'<script type="module" src="[^"]*contribuer[.]mjs[^"]*"></script>',
                       '<script type="module" src="/assets/test-interface-montage.mjs"></script>', page)
@@ -94,6 +98,12 @@ def tester():
                 assert "erreur" not in interface, interface
                 assert interface["original"] > 75_000_000 and 0 < interface["taille"] <= 25_000_000
                 assert abs(interface["duree"] - 163 / 24) < 0.15
+                long = controle.get(timeout=100)
+                print("Découpe et compression de 500 Mo", long)
+                assert "erreur" not in long, long
+                assert long["original"] > 500_000_000 and 0 < long["taille"] <= 25_000_000
+                assert abs(long["duree"] - 163 / 24) < 0.15
+                assert (long["largeur"], long["hauteur"]) == (640, 480)
             finally:
                 chrome.terminate()
                 chrome.wait(timeout=10)

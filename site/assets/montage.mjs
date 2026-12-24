@@ -46,7 +46,7 @@ export function installerMontage(joindre) {
     arreter();
     arreterLecture();
     viderSortie();
-    lecteur.onerror = null;
+    lecteur.onloadedmetadata = lecteur.onerror = null;
     lecteur.removeAttribute("src");
     lecteur.load();
     image.removeAttribute("src");
@@ -81,12 +81,14 @@ export function installerMontage(joindre) {
   function actualiser(nom) {
     arreterLecture();
     viderSortie();
+    const debut = secondes(id("debut").value), fin = secondes(id("fin").value);
+    if (Number.isFinite(debut)) curseur("debut").value = debut;
+    if (Number.isFinite(fin)) curseur("fin").value = fin;
+    const valide = debut >= 0 && fin > debut && fin <= infos.duree + 0.001;
+    bande.style.marginLeft = valide ? debut / infos.duree * 100 + "%" : "0";
+    bande.style.width = valide ? (fin - debut) / infos.duree * 100 + "%" : "0";
     try {
-      const { debut, fin, options } = intervalle();
-      curseur("debut").value = debut;
-      curseur("fin").value = fin;
-      bande.style.marginLeft = debut / infos.duree * 100 + "%";
-      bande.style.width = (fin - debut) / infos.duree * 100 + "%";
+      const { options } = intervalle();
       id("budget").textContent = "Durée " + horloge(fin - debut) + " · " +
         Math.min(options.bord, Math.max(infos.largeur, infos.hauteur)) + " px maximum sur le grand côté · " +
         options.debit.toLocaleString("fr-FR") + " kbit/s vidéo" +
@@ -238,7 +240,7 @@ export function installerMontage(joindre) {
     }
   };
   id("fermer").onclick = () => cadre.close();
-  cadre.onclose = nettoyer;
+  cadre.onclose = () => { if (!cadre.open) nettoyer(); };
   return {
     ouvrir(original, depuisFiche) {
       nettoyer();
