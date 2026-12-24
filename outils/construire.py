@@ -6,8 +6,10 @@ from pathlib import Path
 import json
 import re
 import shutil
+import subprocess
 from urllib.parse import quote, urlsplit
 from generer_qr import generer
+from encoder_videos import FORMATS_A_ENCODER, preparer_copie
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENU = ROOT / "contenu"
@@ -48,10 +50,36 @@ def source_media(media):
     return "medias/" + quote(relatif.as_posix())
 
 
+def preparer_videos(rubriques):
+    """Ajoute les sources de lecture au catalogue généré, sans toucher aux fiches GitHub."""
+    for rubrique in rubriques:
+        for fiche in rubrique["fiches"]:
+            for media in fiche.get("medias", []):
+                media.pop("lecture_mp4", None)
+                media.pop("affiche_mp4", None)
+                if media["type"] != "fichier" or Path(media["source"]).suffix.lower() not in FORMATS_A_ENCODER:
+                    continue
+                source_media(media)  # Valide également la présence et le chemin de l’original.
+                try:
+                    fichier, affiche = preparer_copie(MEDIAS / media["source"], SORTIE / "videos-encodees",
+                                                      ROOT / ".cache-videos")
+                except (OSError, ValueError, subprocess.SubprocessError) as problem:
+                    print(f"Conversion impossible pour {fiche['titre']} : {problem} Original conservé en téléchargement.")
+                    continue
+                media["lecture_mp4"] = f"videos-encodees/{fichier}"
+                if affiche:
+                    media["affiche_mp4"] = f"videos-encodees/{affiche}"
+                print(f"Vidéo MP4 prête : {fiche['titre']}")
+
+
+def type_affiche(media):
+    return "video" if media.get("lecture_mp4") else media["type"]
+
+
 def afficher_media(media, *, presse=False):
-    source = escape(source_media(media))
-    libelle = escape(media["libelle"])
-    genre = media["type"]
+    source = escape(media.get("lecture_mp4") or source_media(media), quote=True)
+    libelle = escape(media["libelle"].removeprefix("Télécharger ") if media.get("lecture_mp4") else media["libelle"], quote=True)
+    genre = type_affiche(media)
     if genre == "image":
         image = f'<img src="{source}" alt="{libelle}" loading="lazy" decoding="async">'
         if presse:
@@ -62,7 +90,7 @@ def afficher_media(media, *, presse=False):
         return image
     if genre == "video":
         vignette = media.get("vignette")
-        affiche = escape(source_media({"type": "image", "source": vignette})) if vignette else ""
+        affiche = escape(source_media({"type": "image", "source": vignette}) if vignette else media.get("affiche_mp4", ""), quote=True)
         poster = f' poster="{affiche}"' if affiche else ""
         return f'<video controls playsinline preload="none" aria-label="{libelle}" src="{source}"{poster}></video>'
     if genre == "pdf" and presse:
@@ -146,7 +174,7 @@ def afficher_fiche(fiche, niveau, rubrique):
         return (f'<li class="temoignage"><blockquote><p>{escape(message)}</p></blockquote>{note}'
                 f'<p class="signature-temoignage"><span>{titre}</span>{date_affichee}</p></li>')
     presse = rubrique["id"] == "presse"
-    medias = "".join(f'<li data-type-media="{escape(media["type"], quote=True)}">{afficher_media(media, presse=presse)}</li>'
+    medias = "".join(f'<li data-type-media="{escape(type_affiche(media), quote=True)}">{afficher_media(media, presse=presse)}</li>'
                      for media in fiche.get("medias", []))
     galerie = f'<ul class="media">{medias}</ul>' if medias else ""
     return (
@@ -242,6 +270,12 @@ def construire():
             ordre, version = lire_ordre(rubrique["id"])
             rubrique.update(ordre=ordre, ordre_version=version, fiches=lire_fiches(rubrique["id"], ordre))
 
+    if SORTIE.exists():
+        shutil.rmtree(SORTIE)
+    shutil.copytree(ROOT / "site" / "assets", SORTIE / "assets")
+    shutil.copytree(ROOT / "site" / "contribuer", SORTIE / "contribuer")
+    preparer_videos(rubriques)
+
     ecran = {"cinema", "series", "publicites", "emissions"}
     cartes = "".join(afficher_rubrique(item, 3) for item in rubriques if item["id"] in ecran)
     collections = "".join(afficher_rubrique(item, 2) for item in rubriques if item["id"] not in ecran | {"livre-d-or"})
@@ -274,10 +308,6 @@ def construire():
         .replace("<!-- CONTACT_LINKS -->", "\n          ".join(liens))
     )
 
-    if SORTIE.exists():
-        shutil.rmtree(SORTIE)
-    shutil.copytree(ROOT / "site" / "assets", SORTIE / "assets")
-    shutil.copytree(ROOT / "site" / "contribuer", SORTIE / "contribuer")
     qr_sociaux = []
     for service in ("instagram", "tiktok"):
         adresse = profils.get(service)

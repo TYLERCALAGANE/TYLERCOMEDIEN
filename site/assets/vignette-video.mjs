@@ -139,8 +139,11 @@ export function installerVignette(champ) {
         image.src = new URL("../medias/" + media.vignette.split("/").map(encodeURIComponent).join("/"), location.href).href;
         image.hidden = false;
         if (Number.isFinite(media.vignette_secondes)) remplirTemps(media.vignette_secondes);
+      } else if (media.afficheAutomatique) {
+        image.src = media.afficheAutomatique;
+        image.hidden = false;
       }
-      statut.textContent = media.vignette ? "Vignette actuelle. Tu peux choisir une nouvelle image." :
+      statut.textContent = media.vignette || media.afficheAutomatique ? "Vignette actuelle. Tu peux choisir une nouvelle image." :
         "Indique un moment ou parcours la vidéo, puis utilise l’image affichée.";
     },
     async preparer() {

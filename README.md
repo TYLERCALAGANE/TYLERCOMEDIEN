@@ -4,7 +4,7 @@ Vitrine artistique de Tyler Calagane. Cette première version présente la direc
 
 ## Aperçu local
 
-Construire la vitrine depuis la racine du dépôt avec Python 3.
+Construire la vitrine depuis la racine du dépôt avec Python 3. Installer également FFmpeg et FFprobe pour activer l’encodage vidéo local (sinon les originaux concernés restent téléchargeables). GitHub Actions les prépare automatiquement.
 
 ```sh
 python3 outils/construire.py
@@ -27,7 +27,7 @@ Pour une vidéo MP4 ou WebM, un panneau « Vignette de la vidéo » permet de sa
 
 L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer, déplacer dans une autre rubrique ou retirer une fiche. Les deux utilisent le même code. Choisir la rubrique, puis une sous-rubrique si elle existe, saisir le titre et, si souhaité, une description, un crédit et une date. Joindre un fichier ou un lien HTTPS, cocher l’autorisation de diffusion et publier. Le formulaire enregistre la fiche et ses médias dans un seul commit, puis vérifie la mise en ligne à partir du catalogue.
 
-Les formats affichables directement sont JPEG/JPG, PNG, WebP, MP4 et WebM. Les PDF sont liés. Les fichiers RAW DNG, CR2, CR3, NEF, ARW, RAF, ORF et RW2, les photos HEIC/HEIF et les vidéos MOV, M4V, OGV, AVI et MKV sont proposés au téléchargement. Un RAW peut être accompagné d’un aperçu JPEG, PNG ou WebP pour que la photo soit visible dans le portfolio. Chaque fichier est limité à 25 Mio, y compris l’aperçu ; utiliser un lien HTTPS pour un média plus lourd. Un fichier RAW sans aperçu ne donne qu’un lien de téléchargement.
+Les formats affichables directement sont JPEG/JPG, PNG, WebP, MP4 et WebM. Les PDF sont liés. Les fichiers RAW DNG, CR2, CR3, NEF, ARW, RAF, ORF et RW2, les photos HEIC/HEIF sont proposés au téléchargement. Les vidéos MOV, M4V, OGV, AVI et MKV sont converties automatiquement en MP4 à la construction du site. L’encodeur FFmpeg copie les pistes compatibles sans réencodage lorsque possible ; sinon il encode en H.264/AAC et prépare une vignette. Les originaux et leurs fiches ne sont pas modifiés ; une copie de lecture de 25 Mio au maximum est générée dans `dist/videos-encodees/`. En cas d’échec, l’original reste téléchargeable, sans bloquer la publication. Les copies sont mises en cache pour éviter de les recalculer à chaque publication. Une fois la vidéo publiée, sa vignette est modifiable dans l’Espace Tyler comme celle d’un MP4 natif. Un RAW peut être accompagné d’un aperçu JPEG, PNG ou WebP pour que la photo soit visible dans le portfolio. Chaque fichier est limité à 25 Mio, y compris l’aperçu ; utiliser un lien HTTPS pour un média plus lourd. Un fichier RAW sans aperçu ne donne qu’un lien de téléchargement.
 
 Les liens TikTok, Instagram, YouTube, Vimeo et les autres liens HTTPS autorisés peuvent remplacer l’envoi d’une vidéo. `contenu/profils.json` contient les profils publics et l’email de contact validés pour affichage dans Contact. L’email devient également public dans le code HTML et l’historique du dépôt. Les QR codes Instagram et TikTok sont régénérés depuis ces URL à chaque construction, afin de rester cohérents avec les liens affichés.
 

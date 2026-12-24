@@ -1,6 +1,6 @@
 import { ouvrirAcces } from "./contribution-acces.mjs";
 import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=3";
-import { installerVignette } from "./vignette-video.mjs";
+import { installerVignette } from "./vignette-video.mjs?v=2";
 
 const byId = id => document.getElementById(id);
 const connexion = byId("connexion");
@@ -40,6 +40,8 @@ const types = Object.freeze({
   webm: "video", mov: "fichier", m4v: "fichier", ogv: "fichier",
   avi: "fichier", mkv: "fichier",
 });
+const formatsAEncoder = new Set(["mov", "m4v", "ogv", "avi", "mkv"]);
+const aEncoder = media => media.type === "fichier" && formatsAEncoder.has(media.source.split(".").pop().toLowerCase());
 const rawFormats = new Set(["dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2"]);
 const imageFormats = new Set(["jpg", "jpeg", "png", "webp"]);
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -278,9 +280,9 @@ function choisirRubrique() {
   renderListe();
 }
 
-function afficherFiche(id, version, fiche) {
+function afficherFiche(id, version, fiche, mediasPublies = []) {
   fermerFiche();
-  ouvert = { id, version, fiche, origine: select.value };
+  ouvert = { id, version, fiche, mediasPublies, origine: select.value };
   byId("titre-fiche").textContent = version ? "Modifier le contenu" : "Ajouter un contenu";
   retirer.hidden = !version;
   selectFiche.value = select.value;
@@ -318,8 +320,18 @@ function actualiserVideo() {
       vignetteVideo.charger(blobUrl);
     }
   } else {
-    const media = ouvert?.fiche?.medias?.find(item => item.type === "video");
-    if (media) vignetteVideo.charger(new URL("../medias/" + media.source.split("/").map(encodeURIComponent).join("/"), location.href).href, media);
+    const media = ouvert?.fiche?.medias?.find(item => item.type === "video" || aEncoder(item));
+    if (!media) return;
+    if (media.type === "video") {
+      vignetteVideo.charger(new URL("../medias/" + media.source.split("/").map(encodeURIComponent).join("/"), location.href).href, media);
+    } else {
+      const publie = ouvert.mediasPublies.find(item => item.source === media.source);
+      if (/^videos-encodees\/[a-f0-9]{64}\.mp4$/.test(publie?.lecture_mp4 || "")) {
+        const afficheAutomatique = /^videos-encodees\/[a-f0-9]{64}\.jpg$/.test(publie.affiche_mp4 || "") ?
+          new URL("../" + publie.affiche_mp4, location.href).href : undefined;
+        vignetteVideo.charger(new URL("../" + publie.lecture_mp4, location.href).href, { ...media, afficheAutomatique });
+      }
+    }
   }
 }
 
@@ -329,8 +341,16 @@ async function ouvrirFiche(id) {
   setBusy(true);
   try {
     const { version, fiche } = await getEntry(token, rubrique, id);
-    afficherFiche(id, version, fiche);
-    message("");
+    let publie = rubriqueActive().fiches.find(item => item.id === id && item.version === version);
+    if (fiche.medias?.some(aEncoder) && !publie?.medias?.some(item => item.lecture_mp4)) {
+      try {
+        const catalogue = await lireCatalogue();
+        publie = catalogue.find(item => item.id === rubrique)?.fiches.find(item => item.id === id && item.version === version);
+      } catch { /* La fiche reste modifiable même sans la copie publiée. */ }
+    }
+    afficherFiche(id, version, fiche, publie?.medias || []);
+    message(fiche.medias?.some(aEncoder) && !publie?.medias?.some(item => item.lecture_mp4) ?
+      "La copie MP4 de cette vidéo n’est pas encore disponible. Réessaie après la publication." : "");
   } catch (problem) {
     message(problem.message || "Impossible d’ouvrir cette fiche.");
   } finally {
@@ -350,7 +370,7 @@ async function formatValide(file, ext) {
     case "pdf": return ascii("%PDF-");
     case "mp4": return ascii("ftyp", 4);
     case "webm": return starts([0x1a, 0x45, 0xdf, 0xa3]);
-    case "mov":
+    case "mov": return ["ftyp", "moov", "mdat", "wide", "free", "skip"].some(atom => ascii(atom, 4));
     case "m4v":
     case "cr3":
     case "heic":
@@ -417,7 +437,7 @@ async function contenuFiche(champs) {
     if (champs.etoiles && !/^[0-5]$/.test(champs.etoiles)) throw new Error("Choisis une note de 1 à 5 étoiles.");
     medias = [];
   } else if (!medias.length) throw new Error("Ajoute un fichier ou un lien.");
-  const videoIndex = medias.findIndex(media => media.type === "video");
+  const videoIndex = medias.findIndex(media => media.type === "video" || aEncoder(media));
   if (videoIndex !== -1) {
     const vignette = await vignetteVideo.preparer();
     if (vignette) {
@@ -435,16 +455,17 @@ async function contenuFiche(champs) {
     ...(sousCategories.length ? { sous_categorie: champs.sous_categorie } : {}), medias } };
 }
 
-async function attendrePublication(verifier, confirmation) {
+async function attendrePublication(verifier, confirmation, tentatives = 10) {
   const generation = ++suivi;
-  for (let essai = 0; essai < 10; essai++) {
+  for (let essai = 0; essai < tentatives; essai++) {
     await new Promise(resolve => setTimeout(resolve, 7500));
     if (generation !== suivi) return;
     try {
       const catalogue = await lireCatalogue();
       if (generation !== suivi) return;
-      if (verifier(catalogue)) {
-        message(confirmation);
+      const resultat = verifier(catalogue);
+      if (resultat) {
+        message(typeof resultat === "string" ? resultat : confirmation);
         return;
       }
     } catch {
@@ -475,11 +496,25 @@ async function modifierFiche(suppression) {
     }
     fermerFiche();
     renderListe();
-    message("Modification enregistrée. Mise en ligne en cours…");
+    message(!suppression && contenu.fiche.medias.some(aEncoder) ?
+      "Modification enregistrée. Encodage MP4 et mise en ligne en cours…" :
+      "Modification enregistrée. Mise en ligne en cours…");
     attendrePublication(catalogue => {
       const fiche = catalogue.find(item => item.id === contenu.rubrique)?.fiches.find(item => item.id === id);
-      return (fiche?.version || null) === misAJour.version;
-    }, suppression ? "La fiche a été retirée du portfolio." : "La fiche est en ligne.");
+      if ((fiche?.version || null) !== misAJour.version) return false;
+      if (fiche && !suppression) {
+        const rubrique = rubriques.find(item => item.id === contenu.rubrique);
+        const index = rubrique.fiches.findIndex(item => item.id === id && item.version === fiche.version);
+        if (index !== -1) rubrique.fiches[index] = fiche;
+        if (fiche.medias.some(aEncoder)) {
+          return fiche.medias.filter(aEncoder).every(item => item.lecture_mp4) ?
+            "La vidéo convertie en MP4 est en ligne. Tu peux maintenant modifier sa vignette." :
+            "La fiche est en ligne, mais l’encodage MP4 a échoué. L’original reste proposé en téléchargement.";
+        }
+      }
+      return true;
+    }, suppression ? "La fiche a été retirée du portfolio." : "La fiche est en ligne.",
+    !suppression && contenu.fiche.medias.some(aEncoder) ? 40 : 10);
   } catch (problem) {
     message(problem.message || "La modification a échoué. Vérifie la connexion et réessaie.");
   } finally {
@@ -634,7 +669,7 @@ form.elements.fichier.addEventListener("change", () => {
   const file = form.elements.fichier.files[0];
   if (!file) { actualiserVideo(); return; }
   try {
-    const { type, raw } = typeFichier(file);
+    const { type, raw, ext } = typeFichier(file);
     apercuRaw.hidden = !raw;
     if (type === "video") {
       blobUrl = URL.createObjectURL(file);
@@ -647,8 +682,10 @@ form.elements.fichier.addEventListener("change", () => {
       apercu.replaceChildren(element);
       apercu.hidden = false;
     } else if (type === "fichier") {
-      message(raw ? "RAW choisi. Ajoute si possible son aperçu JPEG pour l’afficher dans le portfolio." :
-        "Ce format sera proposé en téléchargement. Pour une vidéo lisible partout, préfère MP4 ou WebM.");
+      message(formatsAEncoder.has(ext) ?
+        "Vidéo choisie. Elle sera automatiquement convertie en MP4 après publication. Tu pourras ensuite choisir sa vignette." :
+        raw ? "RAW choisi. Ajoute si possible son aperçu JPEG pour l’afficher dans le portfolio." :
+        "Ce format sera proposé en téléchargement.");
       return;
     }
     message("");
