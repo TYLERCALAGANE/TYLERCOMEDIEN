@@ -131,3 +131,33 @@
 #bilan b { color:var(--gold); }
 .bilan-options { margin-top:.8rem; }
 .bilan-options summary { cursor:pointer; }
+
+/* Montage local */
+#montage { width: min(94vw, 46rem); max-height: 92dvh; padding: 0; color: var(--ink);
+  background: #101c28; border: 1px solid #7990a4; border-radius: .7rem; overscroll-behavior: contain; }
+#montage::backdrop { background: #02080fde; }
+body:has(#montage[open]) { overflow: hidden; }
+.montage-interieur, #montage-reglages, #montage-resultat { display: grid; grid-template-columns: minmax(0,1fr); gap: .85rem; }
+.montage-interieur { padding: clamp(.85rem, 3vw, 1.65rem); }
+.montage-entete, #montage-travail { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+#montage video, #montage img { width: 100%; max-height: 34dvh; background: #04090d; object-fit: contain; border-radius: .3rem; }
+#montage fieldset { margin: 0; min-width: 0; padding: .8rem; border: 1px solid #8eafc155; border-radius: .45rem; }
+#montage legend { padding-inline: .5rem; }
+#montage :is(p,small), #extrait-joint { overflow-wrap: anywhere; }
+#montage p:empty { display: none; }
+#montage-info, #montage-budget, #montage-etat, .montage-reperes input { font-variant-numeric: tabular-nums; font-size: .9rem; }
+#montage-etat { color: #b7e7d4; }
+#montage-etat[data-erreur] { color: #ffbfad; }
+#montage :is(progress,input[type=range]) { accent-color: #b3d6e8; width: 100%; padding: 0; margin: 0; }
+.montage-selection { background: #415060; height: .45rem; border-radius: .3rem; overflow: hidden; }
+.montage-selection div { height: 100%; background: #bee6d5; }
+.montage-reperes { display: grid; grid-template-columns: 9.5rem minmax(0,1fr) 7rem; align-items: end; gap: .6rem .8rem; }
+#montage .button { justify-content: center; padding: .7rem .85rem; }
+#montage small a { text-decoration: underline; }
+@media (max-width: 560px) {
+  .montage-reperes { grid-template-columns: minmax(0,1fr) auto; gap: .2rem .5rem; }
+  .montage-reperes input[type=range] { grid-column: 1/-1; }
+  #marquer-debut { grid-row: 1; grid-column: 2; }
+  #marquer-fin { grid-row: 3; grid-column: 2; }
+  #montage .button { font-size: .8rem; }
+}

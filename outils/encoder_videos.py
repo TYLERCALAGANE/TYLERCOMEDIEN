@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 
 FORMATS_A_ENCODER = {".mov", ".m4v", ".avi", ".mkv", ".ogv"}
-LIMITE = 25 * 1024 * 1024
+LIMITE = 25_000_000
+PIXELS_AVC = {"yuv420p", "yuvj420p"}  # 4:2:0 sur 8 bits, plage limitée ou complète
 # Toute modification de la recette invalide aussi les copies mises en cache.
 RECETTE = sha256(Path(__file__).read_bytes()).hexdigest()[:12]
 
@@ -50,19 +51,20 @@ def encoder(source, sortie):
               "-map", "0:V:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1"]
     fin = ["-movflags", "+faststart", str(sortie)]
     # Si les pistes sont déjà compatibles, changer uniquement de conteneur évite une perte de qualité.
-    if (video.get("codec_name") == "h264" and video.get("pix_fmt") == "yuv420p"
+    if (video.get("codec_name") == "h264" and video.get("pix_fmt") in PIXELS_AVC
             and (not audio or (audio.get("codec_name") == "aac" and audio.get("channels", 0) <= 2))):
         try:
             executer(entree + ["-c", "copy"] + fin)
             if 0 < sortie.stat().st_size <= LIMITE:
+                verifier(sortie)
                 return
-        except subprocess.CalledProcessError:
+        except (ValueError, subprocess.CalledProcessError):
             pass
         sortie.unlink(missing_ok=True)
     # H.264 8 bits, AAC stéréo, orientation prise en compte par FFmpeg, proportions conservées.
     codec = ["-c:v", "libx264", "-preset", "fast", "-threads", "2",
              "-pix_fmt", "yuv420p", "-vf",
-             "scale=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+             "scale=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:out_range=tv", "-color_range", "tv",
              "-c:a", "aac", "-b:a", "128k", "-ac", "2"]
     executer(entree + codec + ["-crf", "21"] + fin)
     if sortie.stat().st_size > LIMITE:
@@ -70,7 +72,7 @@ def encoder(source, sortie):
         secondes = duree(infos)
         debit = int(LIMITE * 8 * 0.88 / secondes / 1000) - (128 if audio else 0) if secondes else 0
         if debit < 80:
-            raise ValueError("La vidéo est trop longue pour une copie de 25 Mio sans dégradation excessive.")
+            raise ValueError("La vidéo est trop longue pour une copie de 25 Mo sans dégradation excessive.")
         executer(entree + codec + ["-b:v", f"{debit}k", "-maxrate", f"{debit}k",
                                   "-bufsize", f"{debit * 2}k"] + fin)
     if not 0 < sortie.stat().st_size <= LIMITE:
@@ -80,9 +82,11 @@ def encoder(source, sortie):
 def verifier(sortie):
     infos = sonder(sortie)
     video, audio = pistes(infos)
-    if (not video or video.get("codec_name") != "h264" or video.get("pix_fmt") != "yuv420p"
+    if (not video or video.get("codec_name") != "h264" or video.get("pix_fmt") not in PIXELS_AVC
             or (audio and audio.get("codec_name") != "aac") or not duree(infos)):
-        raise ValueError("La copie obtenue n’est pas une vidéo MP4 compatible.")
+        raise ValueError(f"MP4 invalide : vidéo={(video or {}).get('codec_name')}, "
+                         f"pixels={(video or {}).get('pix_fmt')}, audio={(audio or {}).get('codec_name')}, "
+                         f"durée={duree(infos)}.")
     return infos
 
 

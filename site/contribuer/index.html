@@ -9,9 +9,9 @@
   <title>Espace Tyler | Tyler Calagane</title>
   <link rel="icon" href="../assets/identite-tc-icone.png" type="image/png">
   <link rel="stylesheet" href="../assets/style.css?v=5">
-  <link rel="stylesheet" href="../assets/contribution.css?v=9">
+  <link rel="stylesheet" href="../assets/contribution.css?v=10">
   <link rel="stylesheet" href="../assets/etoiles.css?v=1">
-  <script type="module" src="../assets/contribuer.mjs?v=14"></script>
+  <script type="module" src="../assets/contribuer.mjs?v=15"></script>
 </head>
 <body class="edition">
   <header class="header">
@@ -81,7 +81,12 @@
         </div>
         <div id="media-existant" class="edition-existing" hidden></div>
         <label id="libelle-fichier" class="media-only">Photo, vidéo ou PDF <input name="fichier" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,.pdf,.mp4,.webm,.mov,.m4v,.ogv,.avi,.mkv"></label>
-        <p class="edition-note media-only">JPEG/JPG, PNG, WebP, HEIC, RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2), PDF et vidéos MP4, WebM, MOV, M4V, OGV, AVI ou MKV. 25 Mio maximum par fichier.</p>
+        <p class="edition-note media-only">JPEG/JPG, PNG, WebP, HEIC, RAW (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2), PDF et vidéos MP4, WebM, MOV, M4V, OGV, AVI ou MKV. 25 Mo maximum par vidéo publiée, 25 Mio pour les autres fichiers. Pour une vidéo plus lourde, sélectionne-la ici pour la préparer sur ton appareil.</p>
+        <div class="edition-actions media-only">
+          <button type="button" class="button button-outline" id="monter-video">Découper ou compresser une vidéo</button>
+          <span id="extrait-joint" class="edition-note" role="status"></span>
+          <button type="button" class="button button-outline" id="retirer-extrait" hidden>Retirer l’extrait</button>
+        </div>
         <label id="champ-apercu-raw" hidden>Aperçu JPEG/JPG, PNG ou WebP du RAW (facultatif, recommandé pour afficher la photo dans le portfolio)
           <input name="apercu" type="file" accept=".jpg,.jpeg,.png,.webp">
         </label>
@@ -218,6 +223,9 @@
 
     <section id="outils" class="edition-panel" aria-labelledby="titre-outils" hidden>
       <h2 id="titre-outils" tabindex="-1">Outils</h2>
+      <h3>Montage vidéo</h3>
+      <p class="edition-note">Garde une scène ou compresse une vidéo entière en MP4 de 25 Mo maximum.</p>
+      <button type="button" class="button" id="outil-video">Préparer une vidéo</button>
       <h3>QR code du site</h3>
       <div class="edition-preview">
         <img src="../assets/qr-tyler-calagane.png" width="168" height="168" alt="QR code ouvrant le site Tyler Calagane">
@@ -228,5 +236,53 @@
       </div>
     </section>
   </main>
+  <dialog id="montage" aria-labelledby="titre-montage">
+    <div class="montage-interieur">
+      <div class="montage-entete">
+        <h2 id="titre-montage">Préparer une vidéo</h2>
+        <button type="button" class="button button-outline" id="montage-fermer" aria-label="Fermer le montage">Fermer</button>
+      </div>
+      <p class="edition-note">Le montage reste sur cet appareil. Sur téléphone, garde cette fenêtre ouverte pendant la compression.</p>
+      <label>Vidéo originale
+        <input type="file" id="montage-source" accept=".mov,.mp4,.avi,.mkv,.webm,.m4v,.ogv">
+      </label>
+      <p id="montage-info"></p>
+      <video id="montage-lecteur" aria-label="Vidéo originale" controls playsinline preload="metadata" hidden></video>
+      <img id="montage-image" alt="Image au repère sélectionné" hidden>
+      <p class="edition-note" id="montage-sans-lecture" hidden>Ce navigateur ne lit pas directement l’original. Modifie les repères pour afficher une image, puis vérifie la vidéo après conversion.</p>
+      <fieldset id="montage-reglages" hidden>
+        <legend>Passage à conserver</legend>
+        <div class="montage-selection" aria-hidden="true"><div></div></div>
+        <div class="montage-reperes">
+          <label>Début<input id="montage-debut" type="text" autocomplete="off" spellcheck="false"></label>
+          <input type="range" min="0" step="0.01" id="curseur-debut" aria-label="Début de l’extrait">
+          <button type="button" class="button button-outline" id="marquer-debut">Début ici</button>
+          <label>Fin<input id="montage-fin" type="text" autocomplete="off" spellcheck="false"></label>
+          <input type="range" min="0" step="0.01" id="curseur-fin" aria-label="Fin de l’extrait">
+          <button type="button" class="button button-outline" id="marquer-fin">Fin ici</button>
+        </div>
+        <p class="edition-note">Déplace les curseurs ou saisis un temps en heures:minutes:secondes. Tu peux aussi mettre la vidéo en pause et marquer le début ou la fin.</p>
+        <div class="edition-actions">
+          <button type="button" class="button button-outline" id="montage-lire">Lire la sélection</button>
+          <button type="button" class="button button-outline" id="montage-tout">Vidéo entière</button>
+        </div>
+        <p id="montage-budget" aria-live="polite"></p>
+        <button type="button" class="button" id="montage-lancer">Créer le MP4 · 25 Mo max.</button>
+      </fieldset>
+      <div id="montage-travail" hidden>
+        <progress aria-label="Avancement du montage" max="100"></progress>
+        <button type="button" class="button button-outline" id="montage-stop">Interrompre</button>
+      </div>
+      <p role="status" id="montage-etat"></p>
+      <div id="montage-resultat" hidden>
+        <video aria-label="Vérifier le MP4 obtenu" controls playsinline preload="metadata"></video>
+        <div class="edition-actions">
+          <button type="button" class="button" id="montage-joindre">Utiliser dans la fiche</button>
+          <a class="button button-outline" download>Télécharger le MP4</a>
+        </div>
+      </div>
+      <small class="edition-note">Moteur FFmpeg.wasm 0.12.10 · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" target="_blank" rel="noopener noreferrer">Code source et licences ↗</a></small>
+    </div>
+  </dialog>
 </body>
 </html>

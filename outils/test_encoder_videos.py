@@ -12,6 +12,16 @@ import encoder_videos as enc
 
 
 class Catalogue(unittest.TestCase):
+    def test_plage_complete_h264(self):
+        infos = {"format": {"duration": "16.2"}, "streams": [
+            {"codec_type": "video", "codec_name": "h264", "pix_fmt": "yuvj420p"},
+            {"codec_type": "audio", "codec_name": "aac"}]}
+        with patch.object(enc, "sonder", return_value=infos):
+            self.assertEqual(enc.verifier("extrait.mp4"), infos)
+            infos["streams"][0]["pix_fmt"] = "yuv444p"
+            with self.assertRaises(ValueError):
+                enc.verifier("extrait.mp4")
+
     def test_video_convertie_et_vignette(self):
         with tempfile.TemporaryDirectory() as dossier:
             racine = Path(dossier)
@@ -47,6 +57,22 @@ class Catalogue(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg indisponible localement")
 class Encodage(unittest.TestCase):
+    def test_i3p_si_presente(self):
+        # Cas réel déposé avant la mise en place de l’encodeur. La fiche peut être retirée.
+        fichiers = list((construire.MEDIAS / "contributions").glob("f45f9b9a-8a91-43d6-8f8f-bedb77d5c68f-4e233e24-*.mov"))
+        if not fichiers:
+            self.skipTest("Original i3P absent")
+        source = fichiers[0]
+        with tempfile.TemporaryDirectory() as dossier:
+            destination = Path(dossier)
+            mp4, jpg = enc.preparer_copie(source, destination, destination / "cache")
+            infos = enc.verifier(destination / mp4)
+            self.assertLessEqual((destination / mp4).stat().st_size, 25_000_000)
+            self.assertAlmostEqual(enc.duree(infos), enc.duree(enc.sonder(source)), delta=0.25)
+            self.assertEqual(enc.pistes(infos)[1]["codec_name"], "aac")
+            self.assertTrue(jpg and (destination / jpg).stat().st_size)
+
+
     def test_mov_avi_mkv(self):
         with tempfile.TemporaryDirectory() as dossier:
             racine = Path(dossier)

@@ -8,10 +8,21 @@ Construire la vitrine depuis la racine du dépôt avec Python 3. Installer égal
 
 ```sh
 python3 outils/construire.py
+python3 outils/preparer_montage.py
 python3 -m http.server 8000 --directory dist
 ```
 
 Ouvrir http://localhost:8000. La sortie `dist/` est régénérée à chaque construction.
+
+## Préparer une vidéo avant envoi
+
+Dans une fiche, sélectionner une vidéo supérieure à 25 Mo ouvre le montage. Le bouton « Découper ou compresser une vidéo » permet aussi de travailler sur un fichier plus petit. Dans Outils, « Préparer une vidéo » permet de télécharger le MP4 sans créer de fiche. Formats acceptés : MOV, MP4, M4V, AVI, MKV, WebM, OGV. La lecture de l’original dépend du navigateur. En cas d’incompatibilité, les repères et les images fixes permettent la découpe si FFmpeg sait décoder les pistes.
+
+Pour conserver un seul passage, utiliser les deux curseurs, les boutons de marquage pendant la lecture ou saisir les temps (par exemple 00:01:14,5). « Vidéo entière » réinitialise les repères. Créer le MP4, vérifier l’aperçu, puis télécharger ou joindre le résultat. Dans une fiche, terminer la publication habituelle, avec la vignette choisie. Seul l’extrait validé est alors envoyé. Fermer le montage abandonne le travail non joint ou non téléchargé.
+
+Le moteur mono-thread @ffmpeg/core 0.12.10 est préparé à la construction depuis une archive vérifiée (SHA-512), puis servi par le site et chargé à la demande dans un worker. WORKERFS lit l’original par blocs. Le budget dépend de la durée, du son et d’une marge de 5 %. H.264, audio AAC si présent, côté long limité à 1920 px, 30 images/s maximum, débit ajusté jusqu’à trois tentatives. Le résultat est contrôlé en octets et en durée avant utilisation. Pas de garantie pour toute source ou tout téléphone. Préférer un ordinateur pour les longs fichiers ou les vidéos 4K. À durée excessive, raccourcir la sélection.
+
+Vérifications : `node --test outils/test-montage.mjs`, `python3 outils/test_encoder_videos.py`, puis `python3 outils/test_montage_navigateur.py` après construction avec Chrome et FFmpeg installés. Le test Chrome utilise 3 secondes de vidéo verticale et un bloc de remplissage MP4 pour atteindre 500 Mo. Il ne simule pas le coût de décodage de 500 Mo d’images.
 
 ## Catalogue et publication
 
@@ -27,7 +38,7 @@ Pour une vidéo MP4 ou WebM, un panneau « Vignette de la vidéo » permet de sa
 
 L’espace `contribuer/` permet à Tyler et à Cédric d’ajouter, remplacer, déplacer dans une autre rubrique ou retirer une fiche. Les deux utilisent le même code. Choisir la rubrique, puis une sous-rubrique si elle existe, saisir le titre et, si souhaité, une description, un crédit et une date. Joindre un fichier ou un lien HTTPS, cocher l’autorisation de diffusion et publier. Le formulaire enregistre la fiche et ses médias dans un seul commit, puis vérifie la mise en ligne à partir du catalogue.
 
-Les formats affichables directement sont JPEG/JPG, PNG, WebP, MP4 et WebM. Les PDF sont liés. Les fichiers RAW DNG, CR2, CR3, NEF, ARW, RAF, ORF et RW2, les photos HEIC/HEIF sont proposés au téléchargement. Les vidéos MOV, M4V, OGV, AVI et MKV sont converties automatiquement en MP4 à la construction du site. L’encodeur FFmpeg copie les pistes compatibles sans réencodage lorsque possible ; sinon il encode en H.264/AAC et prépare une vignette. Les originaux et leurs fiches ne sont pas modifiés ; une copie de lecture de 25 Mio au maximum est générée dans `dist/videos-encodees/`. En cas d’échec, l’original reste téléchargeable, sans bloquer la publication. Les copies sont mises en cache pour éviter de les recalculer à chaque publication. Une fois la vidéo publiée, sa vignette est modifiable dans l’Espace Tyler comme celle d’un MP4 natif. Un RAW peut être accompagné d’un aperçu JPEG, PNG ou WebP pour que la photo soit visible dans le portfolio. Chaque fichier est limité à 25 Mio, y compris l’aperçu ; utiliser un lien HTTPS pour un média plus lourd. Un fichier RAW sans aperçu ne donne qu’un lien de téléchargement.
+Les formats affichables directement sont JPEG/JPG, PNG, WebP, MP4 et WebM. Les PDF sont liés. Les fichiers RAW DNG, CR2, CR3, NEF, ARW, RAF, ORF et RW2, les photos HEIC/HEIF sont proposés au téléchargement. Les vidéos MOV, M4V, OGV, AVI et MKV sont converties automatiquement en MP4 à la construction du site. L’encodeur FFmpeg copie les pistes compatibles sans réencodage lorsque possible ; sinon il encode en H.264/AAC et prépare une vignette. Les originaux et leurs fiches ne sont pas modifiés ; une copie de lecture de 25 Mo au maximum est générée dans `dist/videos-encodees/`. En cas d’échec, l’original reste téléchargeable, sans bloquer la publication. Les copies sont mises en cache pour éviter de les recalculer à chaque publication. Une fois la vidéo publiée, sa vignette est modifiable dans l’Espace Tyler comme celle d’un MP4 natif. Un RAW peut être accompagné d’un aperçu JPEG, PNG ou WebP pour que la photo soit visible dans le portfolio. Chaque vidéo envoyée est limitée à 25 Mo (25 000 000 octets), les autres fichiers à 25 Mio. Un lien HTTPS reste possible pour une vidéo hébergée ailleurs. Un fichier RAW sans aperçu ne donne qu’un lien de téléchargement.
 
 Les liens TikTok, Instagram, YouTube, Vimeo et les autres liens HTTPS autorisés peuvent remplacer l’envoi d’une vidéo. `contenu/profils.json` contient les profils publics et l’email de contact validés pour affichage dans Contact. L’email devient également public dans le code HTML et l’historique du dépôt. Les QR codes Instagram et TikTok sont régénérés depuis ces URL à chaque construction, afin de rester cohérents avec les liens affichés.
 

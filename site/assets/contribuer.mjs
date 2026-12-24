@@ -1,3 +1,5 @@
+import { installerMontage } from "./montage.mjs";
+import { estVideo, MAX_MP4 } from "./reglages-montage.mjs";
 import { ouvrirAcces } from "./contribution-acces.mjs";
 import { getEntry, publishEntry, publishOrder, readAccess } from "./contribution-github.mjs?v=3";
 import { installerVignette } from "./vignette-video.mjs?v=2";
@@ -50,6 +52,28 @@ let rubriques = [];
 let token = "";
 let ouvert;
 let blobUrl;
+let extraitJoint;
+const fichierChoisi = () => extraitJoint || form.elements.fichier.files[0];
+function oublierExtrait() {
+  extraitJoint = undefined;
+  byId("extrait-joint").textContent = "";
+  byId("retirer-extrait").hidden = true;
+}
+const montage = installerMontage(extrait => {
+  form.elements.fichier.value = "";
+  form.elements.lien.value = "";
+  extraitJoint = extrait;
+  byId("retirer-extrait").hidden = false;
+  byId("extrait-joint").textContent = extrait.name + " · " +
+    (extrait.size / 1e6).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " Mo";
+  afficherFichier();
+});
+byId("retirer-extrait").onclick = () => { oublierExtrait(); afficherFichier(); };
+byId("monter-video").onclick = () => {
+  const fichier = fichierChoisi();
+  montage.ouvrir(estVideo(fichier) ? fichier : null, true);
+};
+byId("outil-video").onclick = () => montage.ouvrir(null, false);
 let busy = false;
 let suivi = 0;
 let brouillonOrdre = null;
@@ -105,6 +129,7 @@ function remplirSousCategories(value = "") {
   form.elements.description.placeholder = livre ? "Un mot à partager sur le parcours de Tyler" : "Quelques mots pour situer ce contenu";
   for (const element of form.querySelectorAll(".media-only")) element.hidden = livre;
   if (livre) {
+    oublierExtrait();
     form.elements.fichier.value = "";
     form.elements.lien.value = "";
     form.elements.apercu.value = "";
@@ -253,6 +278,8 @@ function nettoyerApercu() {
 }
 
 function fermerFiche() {
+  oublierExtrait();
+  montage.fermer();
   vignetteVideo.vider();
   form.reset();
   form.hidden = true;
@@ -268,6 +295,7 @@ function typeFichier(file) {
   const ext = file.name.split(".").pop().toLowerCase();
   if (!Object.hasOwn(types, ext)) throw new Error("Format non pris en charge. Consulte la liste sous le choix du fichier.");
   if (!file.size) throw new Error(`${file.name} est vide.`);
+  if (estVideo(file) && file.size > MAX_MP4) throw new Error("Prépare cette vidéo avec l’outil de montage avant de publier.");
   if (file.size > maxFile) throw new Error(`${file.name} dépasse 25 Mio. Utilise un lien HTTPS pour un fichier plus lourd.`);
   return { ext, type: types[ext], raw: rawFormats.has(ext) };
 }
@@ -314,7 +342,7 @@ function afficherFiche(id, version, fiche, mediasPublies = []) {
 function actualiserVideo() {
   vignetteVideo.vider();
   if (form.elements.lien.value.trim()) return;
-  const file = form.elements.fichier.files[0];
+  const file = fichierChoisi();
   if (file) {
     if (types[file.name.split(".").pop().toLowerCase()] === "video") {
       vignetteVideo.charger(blobUrl);
@@ -399,7 +427,7 @@ async function contenuFiche(champs) {
   }
   const titre = champs.titre.trim();
   if (!titre || !champs.accord) throw new Error("Renseigne le titre et confirme l’autorisation de diffusion.");
-  const file = form.elements.fichier.files[0];
+  const file = fichierChoisi();
   const compagnon = form.elements.apercu.files[0];
   const lien = champs.lien.trim();
   if (file && lien) throw new Error("Choisis un fichier ou un lien, pas les deux.");
@@ -662,11 +690,23 @@ byId("annuler-retrait").addEventListener("click", () => { retrait.hidden = true;
 byId("confirmer-retrait").addEventListener("click", () => modifierFiche(true));
 form.addEventListener("submit", event => { event.preventDefault(); modifierFiche(false); });
 form.elements.fichier.addEventListener("change", () => {
+  oublierExtrait();
+  const original = form.elements.fichier.files[0];
+  if (estVideo(original) && original.size > MAX_MP4) {
+    // Ne jamais laisser le gros original dans le formulaire de publication.
+    form.elements.fichier.value = "";
+    afficherFichier();
+    montage.ouvrir(original, true);
+    return;
+  }
+  afficherFichier();
+});
+function afficherFichier() {
   vignetteVideo.vider();
   nettoyerApercu();
   form.elements.apercu.value = "";
   apercuRaw.hidden = true;
-  const file = form.elements.fichier.files[0];
+  const file = fichierChoisi();
   if (!file) { actualiserVideo(); return; }
   try {
     const { type, raw, ext } = typeFichier(file);
@@ -692,8 +732,9 @@ form.elements.fichier.addEventListener("change", () => {
   } catch (problem) {
     message(problem.message);
     form.elements.fichier.value = "";
+    oublierExtrait();
   }
-});
+}
 form.elements.apercu.addEventListener("change", () => {
   nettoyerApercu();
   const file = form.elements.apercu.files[0];

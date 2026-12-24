@@ -1,0 +1,36 @@
+name: Tester le montage local
+on:
+  push:
+    branches: [test/montage-local-25mo-20261224]
+permissions:
+  contents: read
+jobs:
+  montage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Préparer l’encodeur vidéo
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Vérifier l’encodeur vidéo
+        run: python3 outils/test_encoder_videos.py
+      - name: Mettre en cache les vidéos converties
+        uses: actions/cache@v4
+        with:
+          path: .cache-videos
+          key: ${{ runner.os }}-videos-${{ hashFiles('outils/encoder_videos.py', 'contenu/medias/**') }}
+          restore-keys: |
+            ${{ runner.os }}-videos-
+      - name: Reconstruire le catalogue et la vitrine
+        run: python3 outils/construire.py
+      - name: Installer et vérifier le montage vidéo local
+        run: |
+          python3 outils/preparer_montage.py
+          node --test outils/test-montage.mjs
+          python3 outils/test_montage_navigateur.py
