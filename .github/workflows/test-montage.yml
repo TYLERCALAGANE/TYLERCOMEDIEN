@@ -12,6 +12,14 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /outils/
+            /site/contribuer/
+            /site/assets/*.mjs
+            /site/assets/*.js
+            /site/assets/*.css
+            /contenu/medias/contributions/f45f9b9a-8a91-43d6-8f8f-bedb77d5c68f-4e233e24-*.mov
       - name: Préparer l’encodeur vidéo
         run: |
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
@@ -27,8 +35,8 @@ jobs:
           key: ${{ runner.os }}-videos-${{ hashFiles('outils/encoder_videos.py', 'contenu/medias/**') }}
           restore-keys: |
             ${{ runner.os }}-videos-
-      - name: Reconstruire le catalogue et la vitrine
-        run: python3 outils/construire.py
+      - name: Préparer les seuls fichiers du montage
+        run: cp -R site dist
       - name: Installer et vérifier le montage vidéo local
         run: |
           python3 outils/preparer_montage.py

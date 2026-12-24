@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import threading
 import queue
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -21,7 +22,7 @@ try {
     if(data.type === 'erreur') signal({erreur:data.message});
     if(data.type === 'pret') worker.postMessage({type:'convertir',debut:0.5,fin:1.5});
     if(data.type === 'termine') signal({taille:data.octets.length,son:data.son,codec:data.codec,
-      duree:data.duree,largeur:data.largeur,hauteur:data.hauteur});
+      duree:data.duree,largeur:data.largeur,hauteur:data.hauteur}).then(() => location.href = "/interface.html");
   };
   const court = await (await fetch('/clip.mp4')).blob();
   const libre = 500000000 - court.size;
@@ -53,6 +54,19 @@ def tester():
                         "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "3", "-c:v", "libx264",
                         "-c:a", "aac", "-movflags", "+faststart", str(racine / "clip.mp4")], check=True)
 
+        # Une vraie vidéo AVI d’environ 75 Mo, sans audio, compressée en entier dans la fenêtre de montage.
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x480:r=24",
+                        "-frames:v", "163", "-pix_fmt", "yuv420p", "-c:v", "rawvideo",
+                        str(racine / "original.avi")], check=True)
+        page = (DIST / "contribuer/index.html").read_text()
+        page = re.sub(r'<script type="module" src="[^"]*contribuer[.]mjs[^"]*"></script>',
+                      '<script type="module" src="/assets/test-interface-montage.mjs"></script>', page)
+        assert "/assets/test-interface-montage.mjs" in page
+        (racine / "interface.html").write_text(page)
+        for nom in ["montage.mjs", "style.css", "contribution.css", "etoiles.css"]:
+            shutil.copyfile(DIST / "assets" / nom, racine / "assets" / nom)
+        shutil.copyfile(ROOT / "outils/test-interface-montage.mjs", racine / "assets/test-interface-montage.mjs")
+
         class Serveur(http.server.SimpleHTTPRequestHandler):
             def __init__(self, *args, **kwargs):
                 super().__init__(*args, directory=dossier, **kwargs)
@@ -75,6 +89,11 @@ def tester():
                 assert resultat["son"] == "aac" and resultat["codec"] == "h264"
                 assert 0 < resultat["taille"] <= 25_000_000 and abs(resultat["duree"] - 1) < 0.15
                 assert (resultat["largeur"], resultat["hauteur"]) == (240, 320)
+                interface = controle.get(timeout=80)
+                print("Test du formulaire AVI", interface)
+                assert "erreur" not in interface, interface
+                assert interface["original"] > 75_000_000 and 0 < interface["taille"] <= 25_000_000
+                assert abs(interface["duree"] - 163 / 24) < 0.15
             finally:
                 chrome.terminate()
                 chrome.wait(timeout=10)
