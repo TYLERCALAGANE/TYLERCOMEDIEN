@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("bodoni-moda.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 .portfolio-app {
   --side: clamp(1.35rem, 4vw, 4.5rem);
   background: #0b1420;
@@ -798,4 +806,54 @@
   .studio-easel-plane { filter: none; }
   .portfolio-app .studio-easel-plane:has(.studio-photo:is(:hover, :focus-visible)) { filter: none; }
   .hero-light { animation: plateau-lumiere 18s ease-in-out infinite paused; }
+}
+
+/* La Didot grasse et les tons argentés reprennent le lettrage de l’affiche. */
+.portfolio-app :is(.vue h2, .vue h3, .vue h4, .screen-grid .collection h3, .bio .bio-name, .presse-lecture h2, .slideshow-caption) {
+  color: #e7ebed;
+  font-family: Didot, "Bodoni Moda", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-app .intro > h2 {
+  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  line-height: 1.12;
+  text-transform: none;
+}
+
+.portfolio-app .fiche :is(h3, h4) {
+  font-size: clamp(1.22rem, 1.5vw, 1.45rem);
+  line-height: 1.25;
+}
+
+.portfolio-app .slideshow-caption {
+  font-size: 1.22rem;
+  line-height: 1.25;
+}
+
+@media (max-width: 40rem) {
+  .portfolio-app :is(.vue > h2, #ecran-titre, #contact-titre) {
+    font-size: clamp(1.65rem, 6.7vw, 2.45rem);
+    line-height: 1.12;
+  }
+}
+
+@media (forced-colors: none) {
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .portfolio-app :is(.vue h2, .vue h3, .vue h4, .screen-grid .collection h3, .bio .bio-name, .presse-lecture h2, .slideshow-caption) {
+      background-image: linear-gradient(172deg, #fffaf0 12%, #e7ebed 33%, #b8b9b8 48%, #fdf6e9 59%, #aeb8bf 87%, #d8dfe3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(.018em .038em 0 #685e53) drop-shadow(0 .08em .12em #000b);
+    }
+
+    .portfolio-app :is(.vue h2, .vue h3, .vue h4, .bio .bio-name, .presse-lecture h2, .slideshow-caption)::selection {
+      background: #e7ebed;
+      color: #0b1420;
+    }
+  }
 }

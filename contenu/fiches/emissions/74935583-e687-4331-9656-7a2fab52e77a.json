@@ -1,13 +1,13 @@
 {
-  "titre": "NINJA WARRIOR",
-  "description": "Premiére participation en spiderman.",
+  "titre": "Ninja Warrior",
+  "description": "Première participation en Spider-Man.",
   "credit": "",
   "date": "2022-08-11",
   "medias": [
     {
       "type": "video",
       "source": "contributions/74935583-e687-4331-9656-7a2fab52e77a-d2135718-a9f9-4271-bccc-416a51f44766.mp4",
-      "libelle": "NINJA WARRIOR",
+      "libelle": "Ninja Warrior",
       "vignette": "contributions/74935583-e687-4331-9656-7a2fab52e77a-751035f5-783e-4585-97cc-b63133f400cb.jpg",
       "vignette_secondes": 66.79
     }

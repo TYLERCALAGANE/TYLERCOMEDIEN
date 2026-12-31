@@ -1,5 +1,5 @@
 {
-  "titre": "shooting",
+  "titre": "Séance photo",
   "description": "",
   "credit": "",
   "date": "2026-12-01",
@@ -8,7 +8,7 @@
     {
       "type": "image",
       "source": "contributions/c43dbe31-d0e5-411a-8b26-b89a7d6dc89e-191f1db7-4f38-472a-8099-21ff406baaa3.jpg",
-      "libelle": "shooting"
+      "libelle": "Séance photo"
     }
   ]
 }
