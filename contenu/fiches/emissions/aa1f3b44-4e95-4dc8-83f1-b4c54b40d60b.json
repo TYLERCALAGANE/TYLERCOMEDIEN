@@ -1,0 +1,15 @@
+{
+  "titre": "TPMP (COVID)",
+  "description": "Cyril hanouna reviens sur les moments les plus fou de la télé.",
+  "credit": "",
+  "date": "2021-07-12",
+  "medias": [
+    {
+      "type": "video",
+      "source": "contributions/aa1f3b44-4e95-4dc8-83f1-b4c54b40d60b-b5f41bf1-bbd5-4d66-ba0d-be0be4035832.mp4",
+      "libelle": "TPMP (COVID)",
+      "vignette": "contributions/aa1f3b44-4e95-4dc8-83f1-b4c54b40d60b-5e06c1b9-d1dc-454a-8f99-a336db15302a.jpg",
+      "vignette_secondes": 80.95
+    }
+  ]
+}
